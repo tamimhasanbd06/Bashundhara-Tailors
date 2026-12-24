@@ -1,3 +1,4 @@
+import { BRAND_DIRECTORY, toTelHref } from '../../data/brandDirectory';
 import { SiteInfo } from '../../domain/types';
 import { BrandLogo } from './BrandLogo';
 import { getVisibleFooterContacts } from './shellHelpers';
@@ -164,6 +165,48 @@ export function SiteFooter({
               </button>
             </li>
           </ul>
+        </div>
+      </div>
+
+      {/* অনুমোদিত শাখা ও হটলাইন পরিচিতি (J06 মাল্টি-ব্রাঞ্চ গুদাম/ক্যাশ চালু নয়) */}
+      <div className="border-t border-white/10">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-8 space-y-5">
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-gold-light">
+              {BRAND_DIRECTORY.primaryNameBn} / {BRAND_DIRECTORY.alternateNameBn} ({BRAND_DIRECTORY.englishName})
+            </p>
+            <p className="text-xs text-ivory/75">
+              {BRAND_DIRECTORY.tailoringScopeBn} · {BRAND_DIRECTORY.facebookPageNoteBn}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
+            {BRAND_DIRECTORY.branches.map((branch) => (
+              <div
+                key={branch.id}
+                className="border border-white/15 rounded-[10px] p-4 space-y-1.5 bg-white/[0.03]"
+              >
+                <p className="font-semibold text-ivory">{branch.labelBn}</p>
+                <p className="text-ivory/80 leading-relaxed">{branch.addressBn}</p>
+                <p className="text-ivory/90 tabular-nums pt-0.5">
+                  হটলাইন:{' '}
+                  {branch.hotlinesBn.map((phone, idx) => (
+                    <span key={phone}>
+                      {idx > 0 ? ' / ' : ''}
+                      <a
+                        href={toTelHref(phone)}
+                        className="hover:underline text-gold-light whitespace-nowrap"
+                      >
+                        {phone}
+                      </a>
+                    </span>
+                  ))}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-xs text-ivory/70">{BRAND_DIRECTORY.alterationPolicyNoteBn}</p>
         </div>
       </div>
 

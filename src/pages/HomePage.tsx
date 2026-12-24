@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, ChevronDown, FileText, MapPin, Ruler, Scissors } from 'lucide-react';
+import { BRAND_DIRECTORY, toTelHref } from '../data/brandDirectory';
 import { formatBdtFromMinor, toBnDigits } from '../domain/format';
 import { Fabric, Product } from '../domain/types';
 import { tailorService } from '../services';
@@ -444,27 +445,62 @@ export function HomePage() {
         </section>
       )}
 
-      {/* ১০ • দোকানের ঠিকানা — যাচাইয়ের পর ম্যাপ, অন্যথায় /contact লিংক */}
-      <section className="max-w-[1200px] mx-auto px-4 md:px-6 pb-14">
-        <div className="border border-line rounded-[14px] bg-ivory-surface p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <MapPin className="w-6 h-6 text-forest mt-1 shrink-0" aria-hidden="true" />
-            <div>
-              <h2 className="font-display text-2xl font-bold text-ink mb-1">দোকানে আসুন</h2>
-              <p className="text-sm text-ink-muted">
-                {shopVerified
-                  ? site?.address
-                  : 'দোকানের চূড়ান্ত ঠিকানা ও সময়সূচি যাচাইয়ের পর এখানে দেখানো হবে।'}
-              </p>
+      {/* ১০ • দোকানের ঠিকানা — অনুমোদিত শাখা ও হটলাইন তালিকা (J06 চালু নয়) */}
+      <section className="max-w-[1200px] mx-auto px-4 md:px-6 pb-14" aria-label="শাখা ও যোগাযোগ">
+        <div className="border border-line rounded-[14px] bg-ivory-surface p-6 md:p-8 space-y-6">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-line pb-5">
+            <div className="flex items-start gap-3">
+              <MapPin className="w-6 h-6 text-forest mt-1 shrink-0" aria-hidden="true" />
+              <div className="space-y-1">
+                <h2 className="font-display text-2xl font-bold text-ink">দোকানে আসুন</h2>
+                <p className="text-sm font-medium text-ink">
+                  {BRAND_DIRECTORY.primaryNameBn} / {BRAND_DIRECTORY.alternateNameBn} ({BRAND_DIRECTORY.englishName})
+                </p>
+                <p className="text-xs text-ink-muted">
+                  {shopVerified && site?.address ? `${site.address} · ` : ''}
+                  {BRAND_DIRECTORY.tailoringScopeBn}
+                </p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => navigate('/contact')}
+              className="border border-forest text-forest hover:bg-forest hover:text-white px-5 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+            >
+              যোগাযোগ করুন
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate('/contact')}
-            className="border border-forest text-forest hover:bg-forest hover:text-white px-5 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-          >
-            যোগাযোগ করুন
-          </button>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {BRAND_DIRECTORY.branches.map((branch) => (
+              <article
+                key={branch.id}
+                className="border border-line rounded-[10px] bg-white p-4 space-y-1.5"
+              >
+                <h3 className="text-sm font-semibold text-ink">{branch.labelBn}</h3>
+                <p className="text-xs text-ink-muted leading-relaxed">{branch.addressBn}</p>
+                <p className="text-xs font-medium text-ink tabular-nums pt-1">
+                  হটলাইন:{' '}
+                  {branch.hotlinesBn.map((phone, idx) => (
+                    <span key={phone}>
+                      {idx > 0 ? ' / ' : ''}
+                      <a
+                        href={toTelHref(phone)}
+                        className="text-forest hover:underline whitespace-nowrap"
+                      >
+                        {phone}
+                      </a>
+                    </span>
+                  ))}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-muted pt-1">
+            <span>{BRAND_DIRECTORY.facebookPageNoteBn}</span>
+            <span>{BRAND_DIRECTORY.alterationPolicyNoteBn}</span>
+          </div>
         </div>
       </section>
 

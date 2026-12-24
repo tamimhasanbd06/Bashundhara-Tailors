@@ -13,11 +13,16 @@
 বিস্তারিত অবস্থা, বাকি কাজ ও পূর্বের সিদ্ধান্ত দেখুন:
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — স্থাপত্য অডিট ও Next.js App Router মাইগ্রেশন গাইড
 - [`docs/handoff/STATUS.md`](./docs/handoff/STATUS.md) — সম্পন্ন/বাকি ধাপ ও নিয়মের একক খাতা
-- [`docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md`](./docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
-- [`docs/handoff/02-পোশাকের-বিস্তারিত-report.md`](./docs/handoff/02-পোশাকের-বিস্তারিত-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/04-মজুরির-তালিকা-report.md`](./docs/handoff/04-মজুরির-তালিকা-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md`](./docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/02-পোশাকের-বিস্তারিত-report.md`](./docs/handoff/02-পোশাকের-বিস্তারিত-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/01-সকল-পোশাক-report.md`](./docs/handoff/01-সকল-পোশাক-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
 
 ## সর্বশেষ কমিট / আপডেট ইতিহাস
+- **`feat(catalog,brand): implement pricing calculator and add Bashundhara branch directory and hotlines to footer and home address (04-মজুরির-তালিকা)`**
+  - `/pricing` পেজকে `PricingPageSection`-এ মডিউলার করা হয়েছে (`০১-তালিকা`, `০২-হিসাব`, বাংলা/ইংরেজি পূর্ণসংখ্যা যাচাই, পায়জামায় এমব্রয়ডারি বন্ধ, `L05` ছাড়া ২টি মাপ পদ্ধতি, যাচাইসাপেক্ষ ১ বছর অল্টারেশন নীতি নোট ও ত্রুটি/পুনঃচেষ্টা UI)।
+  - `src/data/brandDirectory.ts` যুক্ত করে `SiteFooter.tsx` ও `HomePage.tsx` (`১০-দোকানের-ঠিকানা`)-য় বসুন্ধরা ফেব্রিক্স অ্যান্ড টেইলার্স-এর ৩টি শাখা, হটলাইন, পরিচিতি ও Facebook Page (`লিঙ্ক যাচাইসাপেক্ষ`) দেখানো হয়েছে (`J06` চালু নয়, `নমুনা-তথ্য.json` অপরিবর্তিত)।
+  - `pricingPage.test.ts` (৬/৬ পাস), `docs/handoff/STATUS.md`, `04-মজুরির-তালিকা-report.md` ও `README.md` হালনাগাদ করা হয়েছে।
 - **`feat(catalog): implement fabrics catalog with F1-only weave sprite, URL color filter, and retail policy (03-কাপড়ের-ক্যাটালগ)`**
   - `/fabrics` পেজকে `FabricsPageSection`-এ মডিউলার করা হয়েছে (`০১-কাপড়ের-কার্ড` ও `০২-খুচরা-বিক্রি`)।
   - `পণ্যের-ছবি.png`-এর ৪র্থ ঘরের সবুজ বুনন কেবল `F1` কাপড়ে সীমাবদ্ধ রেখে বাকি কাপড়ে `swatchHex`-সহ `ছবি আসছে` ফলব্যাক, URL রং ছাঁকনি (`?color=...`), `স্টক শেষ` গার্ড, নিজের কাপড়ে অর্ডার CTA (`/custom-order?source=customer`), `L05` ছাড়া ২টি অনুমোদিত মাপ পদ্ধতি, ও `listFabrics` ত্রুটি/পুনঃচেষ্টা UI যুক্ত হয়েছে।
@@ -46,6 +51,7 @@ npm run build    # প্রোডাকশন বিল্ড
 
 ## পরীক্ষা চালানো
 ```bash
+npx tsx src/components/catalog/__tests__/pricingPage.test.ts
 npx tsx src/components/catalog/__tests__/fabricsPage.test.ts
 npx tsx src/components/catalog/__tests__/productDetailPage.test.ts
 npx tsx src/components/catalog/__tests__/productsPage.test.ts
