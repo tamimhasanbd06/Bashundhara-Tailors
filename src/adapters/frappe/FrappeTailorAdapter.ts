@@ -1,0 +1,146 @@
+import {
+  CartLine,
+  CustodyItem,
+  DeliveryMethod,
+  DemoStoreState,
+  DeskSummary,
+  Fabric,
+  FaqItem,
+  GarmentCategory,
+  MeasurementRecord,
+  MeasurementTemplate,
+  OrderRecord,
+  PaymentMethod,
+  PieceStatus,
+  PolicyDoc,
+  Product,
+  QuoteBreakdown,
+  RollRecord,
+  ServiceError,
+  SessionUser,
+  SiteInfo,
+  SupplierRecord,
+  UserRole,
+  Wearer,
+} from '../../domain/types';
+import { OrderRequestPayload, TailorServicePort } from '../../services/contracts';
+
+/**
+ * Frappe / ERPNext v16 অ্যাডাপ্টার চুক্তি
+ * ব্যাকএন্ড পর্বে `/api/method/bashundhara_tailors.api.v1.*` এর সঙ্গে সংযুক্ত হবে।
+ * UI স্তরে কোনো DocType নাম বা message envelope প্রকাশ করা হয় না।
+ */
+export class FrappeTailorAdapter implements TailorServicePort {
+  readonly source = 'frappe' as const;
+  private readonly baseUrl: string;
+
+  constructor(baseUrl = '/api') {
+    this.baseUrl = baseUrl.replace(/\/$/, '');
+  }
+
+  private notConnected(): never {
+    throw new ServiceError(
+      'NETWORK',
+      `Frappe/ERPNext v16 সার্ভার (${this.baseUrl}) এখনো সংযুক্ত নয়। ডেমো মোডে ব্যবহার করুন।`,
+    );
+  }
+
+  async getSiteInfo(): Promise<SiteInfo> {
+    return this.notConnected();
+  }
+  async getSession(): Promise<SessionUser> {
+    return this.notConnected();
+  }
+  async switchDemoRole(_role: UserRole, _customerId?: string): Promise<SessionUser> {
+    throw new ServiceError('FORBIDDEN', 'লাইভ পরিবেশে ডেমো পরিচয় বদল অনুমোদিত নয়।');
+  }
+  async logout(): Promise<SessionUser> {
+    return this.notConnected();
+  }
+  async resetDemoData(): Promise<void> {
+    throw new ServiceError('FORBIDDEN', 'লাইভ পরিবেশে রিসেট অনুমোদিত নয়।');
+  }
+  async listProducts(): Promise<Product[]> {
+    return this.notConnected();
+  }
+  async getProductBySlug(_slug: string): Promise<Product | null> {
+    return this.notConnected();
+  }
+  async listFabrics(_color?: string): Promise<Fabric[]> {
+    return this.notConnected();
+  }
+  async getDesignOptions(_category?: GarmentCategory): Promise<DemoStoreState['designOptions']> {
+    return this.notConnected();
+  }
+  async getMeasurementTemplate(_garment: GarmentCategory): Promise<MeasurementTemplate> {
+    return this.notConnected();
+  }
+  async listWearers(): Promise<Wearer[]> {
+    return this.notConnected();
+  }
+  async saveWearer(_input: { displayName: string; relationship: 'self' | 'family' | 'other' }): Promise<Wearer> {
+    return this.notConnected();
+  }
+  async listMeasurements(_wearerId?: string): Promise<MeasurementRecord[]> {
+    return this.notConnected();
+  }
+  async getCart(): Promise<CartLine[]> {
+    return this.notConnected();
+  }
+  async addToCart(_line: Omit<CartLine, 'id'>): Promise<CartLine[]> {
+    return this.notConnected();
+  }
+  async removeFromCart(_lineId: string): Promise<CartLine[]> {
+    return this.notConnected();
+  }
+  async clearCart(): Promise<void> {
+    return this.notConnected();
+  }
+  async previewQuote(_lines: CartLine[], _deliveryMethod: DeliveryMethod): Promise<QuoteBreakdown> {
+    return this.notConnected();
+  }
+  async submitOrderRequest(_payload: OrderRequestPayload): Promise<OrderRecord> {
+    return this.notConnected();
+  }
+  async trackOrder(_orderId: string, _mobileOrCode: string): Promise<OrderRecord | null> {
+    return this.notConnected();
+  }
+  async listMyOrders(): Promise<OrderRecord[]> {
+    return this.notConnected();
+  }
+  async getOrderDetail(_orderId: string): Promise<OrderRecord | null> {
+    return this.notConnected();
+  }
+  async getDeskSummary(): Promise<DeskSummary> {
+    return this.notConnected();
+  }
+  async listAllOrders(): Promise<OrderRecord[]> {
+    return this.notConnected();
+  }
+  async advancePieceStatus(_orderId: string, _pieceId: string, _nextStatus: PieceStatus): Promise<OrderRecord> {
+    return this.notConnected();
+  }
+  async recordPayment(_input: {
+    orderId: string;
+    amountMinor: number;
+    method: PaymentMethod;
+    reference: string;
+  }): Promise<OrderRecord> {
+    return this.notConnected();
+  }
+  async listRolls(): Promise<RollRecord[]> {
+    return this.notConnected();
+  }
+  async listCustody(): Promise<CustodyItem[]> {
+    return this.notConnected();
+  }
+  async listSuppliers(): Promise<SupplierRecord[]> {
+    return this.notConnected();
+  }
+  async listFaqs(): Promise<FaqItem[]> {
+    return this.notConnected();
+  }
+  async getPolicy(_slug: PolicyDoc['slug']): Promise<PolicyDoc | null> {
+    return this.notConnected();
+  }
+}

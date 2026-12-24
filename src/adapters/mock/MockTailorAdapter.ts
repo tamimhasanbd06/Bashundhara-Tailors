@@ -1,0 +1,653 @@
+import {
+  makeDigest,
+  maskMobile,
+  normalizeDigits,
+  paymentMethodLabelBn,
+  roleLabelBn,
+} from '../../domain/format';
+import {
+  CartLine,
+  CustodyItem,
+  DeliveryMethod,
+  DemoStoreState,
+  DeskSummary,
+  Fabric,
+  FaqItem,
+  GarmentCategory,
+  MeasurementRecord,
+  MeasurementTemplate,
+  OrderPiece,
+  OrderRecord,
+  PaymentMethod,
+  PieceStatus,
+  PolicyDoc,
+  Product,
+  QuoteBreakdown,
+  RollRecord,
+  ServiceError,
+  SessionUser,
+  SiteInfo,
+  SupplierRecord,
+  UserRole,
+  Wearer,
+} from '../../domain/types';
+import { DEMO_SCHEMA_VERSION, INITIAL_DEMO_SEED } from '../../data/seed';
+import { OrderRequestPayload, TailorServicePort } from '../../services/contracts';
+
+const STORAGE_KEY = 'bt.demo.v1';
+
+function cloneSeed(): DemoStoreState {
+  return JSON.parse(JSON.stringify(INITIAL_DEMO_SEED)) as DemoStoreState;
+}
+
+export class MockTailorAdapter implements TailorServicePort {
+  readonly source = 'mock' as const;
+  private memoryFallback: DemoStoreState | null = null;
+  private storageUnavailable = false;
+
+  private loadState(): DemoStoreState {
+    if (typeof window === 'undefined') return cloneSeed();
+    if (this.storageUnavailable && this.memoryFallback) return this.memoryFallback;
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const seeded = cloneSeed();
+        this.saveState(seeded);
+        return seeded;
+      }
+      const parsed = JSON.parse(raw) as DemoStoreState;
+      if (!parsed || parsed.schemaVersion !== DEMO_SCHEMA_VERSION) {
+        const seeded = cloneSeed();
+        this.saveState(seeded);
+        return seeded;
+      }
+      return parsed;
+    } catch {
+      this.storageUnavailable = true;
+      if (!this.memoryFallback) this.memoryFallback = cloneSeed();
+      return this.memoryFallback;
+    }
+  }
+
+  private saveState(state: DemoStoreState): void {
+    this.memoryFallback = state;
+    if (typeof window === 'undefined' || this.storageUnavailable) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      this.storageUnavailable = true;
+    }
+  }
+
+  private sessionKey(state: DemoStoreState): string {
+    if (state.session.role === 'customer' && state.session.customerId) {
+      return `customer:${state.session.customerId}`;
+    }
+    return `role:${state.session.role}`;
+  }
+
+  async getSiteInfo(): Promise<SiteInfo> {
+    return this.loadState().site;
+  }
+
+  async getSession(): Promise<SessionUser> {
+    return this.loadState().session;
+  }
+
+  async switchDemoRole(role: UserRole, customerId?: string): Promise<SessionUser> {
+    const state = this.loadState();
+    let user: SessionUser;
+    if (role === 'customer') {
+      const cid = customerId ?? 'C1';
+      const customer = state.customers.find((c) => c.id === cid) ?? state.customers[0];
+      user = {
+        id: `user-${customer.id}`,
+        role: 'customer',
+        customerId: customer.id,
+        displayName: customer.nameBn,
+        mobileMasked: customer.mobileMasked,
+        roleLabelBn: roleLabelBn('customer'),
+      };
+    } else if (role === 'guest') {
+      user = { id: 'guest', role: 'guest', displayName: 'অতিথি', roleLabelBn: 'অতিথি' };
+    } else {
+      user = {
+        id: `staff-${role}`,
+        role,
+        displayName: `${roleLabelBn(role)} (নমুনা)`,
+        roleLabelBn: roleLabelBn(role),
+      };
+    }
+    state.session = user;
+    this.saveState(state);
+    return user;
+  }
+
+  async logout(): Promise<SessionUser> {
+    return this.switchDemoRole('guest');
+  }
+
+  async resetDemoData(): Promise<void> {
+    const seeded = cloneSeed();
+    this.saveState(seeded);
+  }
+
+  async listProducts(filters?: {
+    category?: GarmentCategory | '';
+    color?: string;
+    query?: string;
+    maxWageMinor?: number | null;
+    sort?: 'price_asc' | 'price_desc' | 'featured';
+  }): Promise<Product[]> {
+    const state = this.loadState();
+    let list = state.products.filter((p) => p.published);
+    if (filters?.category) {
+      list = list.filter((p) => p.category === filters.category);
+    }
+    if (filters?.color) {
+      list = list.filter((p) => p.colorBn === filters.color);
+    }
+    if (filters?.query?.trim()) {
+      const q = filters.query.trim().toLowerCase();
+      list = list.filter(
+        (p) =>
+          p.nameBn.toLowerCase().includes(q) ||
+          p.code.toLowerCase().includes(q) ||
+          p.categoryLabelBn.toLowerCase().includes(q) ||
+          p.colorBn.toLowerCase().includes(q),
+      );
+    }
+    if (typeof filters?.maxWageMinor === 'number' && filters.maxWageMinor > 0) {
+      list = list.filter((p) => p.stitchingMinor <= filters.maxWageMinor!);
+    }
+    if (filters?.sort === 'price_asc') {
+      list = [...list].sort((a, b) => a.stitchingMinor - b.stitchingMinor);
+    } else if (filters?.sort === 'price_desc') {
+      list = [...list].sort((a, b) => b.stitchingMinor - a.stitchingMinor);
+    }
+    return list;
+  }
+
+  async getProductBySlug(slug: string): Promise<Product | null> {
+    const state = this.loadState();
+    return state.products.find((p) => p.slug === slug && p.published) ?? null;
+  }
+
+  async listFabrics(color?: string): Promise<Fabric[]> {
+    const state = this.loadState();
+    let list = state.fabrics.filter((f) => f.published);
+    if (color) list = list.filter((f) => f.colorBn === color);
+    return list;
+  }
+
+  async getDesignOptions(category?: GarmentCategory): Promise<DemoStoreState['designOptions']> {
+    const state = this.loadState();
+    if (!category) return state.designOptions;
+    return state.designOptions.filter((o) => o.categories.includes(category));
+  }
+
+  async getMeasurementTemplate(garment: GarmentCategory): Promise<MeasurementTemplate> {
+    const state = this.loadState();
+    const tpl = state.measurementTemplates.find((t) => t.garment === garment);
+    if (!tpl) throw new ServiceError('NOT_FOUND', 'মাপের ছক পাওয়া যায়নি।');
+    return tpl;
+  }
+
+  async listWearers(): Promise<Wearer[]> {
+    const state = this.loadState();
+    const cid = state.session.customerId;
+    if (state.session.role === 'customer' && cid) {
+      return state.wearers.filter((w) => w.customerId === cid && w.active);
+    }
+    if (state.session.role === 'guest') {
+      return [
+        {
+          id: 'GUEST-SELF',
+          customerId: 'GUEST',
+          displayName: 'নিজের জন্য',
+          relationship: 'self',
+          relationshipLabelBn: 'নিজের জন্য',
+          active: true,
+        },
+        {
+          id: 'GUEST-OTHER',
+          customerId: 'GUEST',
+          displayName: 'অন্য সদস্য',
+          relationship: 'family',
+          relationshipLabelBn: 'পরিবারের সদস্য',
+          active: true,
+        },
+      ];
+    }
+    return state.wearers.filter((w) => w.active);
+  }
+
+  async saveWearer(input: {
+    displayName: string;
+    relationship: 'self' | 'family' | 'other';
+  }): Promise<Wearer> {
+    const state = this.loadState();
+    if (state.session.role !== 'customer' || !state.session.customerId) {
+      throw new ServiceError('UNAUTHENTICATED', 'সদস্য যোগ করতে গ্রাহক হিসেবে প্রবেশ করুন।');
+    }
+    const name = input.displayName.trim();
+    if (!name) throw new ServiceError('VALIDATION', 'সদস্যের নাম লিখুন।', 'displayName');
+    const relMap = { self: 'নিজের জন্য', family: 'পরিবারের সদস্য', other: 'অন্যান্য' };
+    const wearer: Wearer = {
+      id: `W-${Date.now()}`,
+      customerId: state.session.customerId,
+      displayName: name,
+      relationship: input.relationship,
+      relationshipLabelBn: relMap[input.relationship],
+      active: true,
+    };
+    state.wearers.push(wearer);
+    this.saveState(state);
+    return wearer;
+  }
+
+  async listMeasurements(wearerId?: string): Promise<MeasurementRecord[]> {
+    const state = this.loadState();
+    if (state.session.role === 'guest') return [];
+    let list = state.measurements;
+    if (state.session.role === 'customer') {
+      list = list.filter((m) => m.customerId === state.session.customerId);
+    }
+    if (wearerId) list = list.filter((m) => m.wearerId === wearerId);
+    return [...list].sort((a, b) => b.revision - a.revision);
+  }
+
+  async getCart(): Promise<CartLine[]> {
+    const state = this.loadState();
+    return state.cartBySession[this.sessionKey(state)] ?? [];
+  }
+
+  async addToCart(line: Omit<CartLine, 'id'>): Promise<CartLine[]> {
+    const state = this.loadState();
+    const key = this.sessionKey(state);
+    const list = state.cartBySession[key] ?? [];
+    const newItem: CartLine = {
+      ...line,
+      id: `LINE-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    };
+    // Keep distinct lines per wearer / measurement / source — never merge two people
+    list.push(newItem);
+    state.cartBySession[key] = list;
+    this.saveState(state);
+    return list;
+  }
+
+  async removeFromCart(lineId: string): Promise<CartLine[]> {
+    const state = this.loadState();
+    const key = this.sessionKey(state);
+    const next = (state.cartBySession[key] ?? []).filter((l) => l.id !== lineId);
+    state.cartBySession[key] = next;
+    this.saveState(state);
+    return next;
+  }
+
+  async clearCart(): Promise<void> {
+    const state = this.loadState();
+    state.cartBySession[this.sessionKey(state)] = [];
+    this.saveState(state);
+  }
+
+  async previewQuote(lines: CartLine[], deliveryMethod: DeliveryMethod): Promise<QuoteBreakdown> {
+    const state = this.loadState();
+    let stitchingMinor = 0;
+    let fabricMinor = 0;
+    let extrasMinor = 0;
+    for (const l of lines) {
+      const qty = Math.max(1, l.qty);
+      stitchingMinor += l.stitchingMinor * qty;
+      fabricMinor += l.fabricSource === 'shop' ? l.fabricMinor * qty : 0;
+      extrasMinor += l.extraFeeMinor * qty;
+    }
+    const deliveryMinor = lines.length > 0 && deliveryMethod === 'delivery' ? 12000 : 0;
+    const totalMinor = stitchingMinor + fabricMinor + extrasMinor + deliveryMinor;
+    const suggestedAdvanceMinor = Math.round(totalMinor * 0.4);
+    const expires = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    return {
+      quoteVersion: `Q-${state.quoteCounter}`,
+      stitchingMinor,
+      fabricMinor,
+      extrasMinor,
+      deliveryMinor,
+      discountMinor: 0,
+      taxMinor: 0,
+      totalMinor,
+      suggestedAdvanceMinor,
+      expiresAtUtc: expires,
+    };
+  }
+
+  async submitOrderRequest(payload: OrderRequestPayload): Promise<OrderRecord> {
+    const state = this.loadState();
+    const digest = makeDigest({
+      mobile: normalizeDigits(payload.customerMobile),
+      date: payload.requestedDate,
+      method: payload.deliveryMethod,
+      quote: payload.quoteVersion,
+    });
+    const existing = state.idempotencyKeys[payload.idempotencyKey];
+    if (existing) {
+      if (existing.payloadDigest !== digest) {
+        throw new ServiceError('CONFLICT', 'একই অনুরোধ চাবিতে ভিন্ন তথ্য পাঠানো হয়েছে।');
+      }
+      const found = state.orders.find((o) => o.id === existing.orderId);
+      if (found) return found;
+    }
+
+    const cartKey = this.sessionKey(state);
+    const lines = state.cartBySession[cartKey] ?? [];
+    if (lines.length === 0) {
+      throw new ServiceError('VALIDATION', 'আপনার ব্যাগ খালি। আগে পোশাক যোগ করুন।');
+    }
+    if (!payload.customerName.trim()) {
+      throw new ServiceError('VALIDATION', 'নাম লিখুন।', 'customerName');
+    }
+    const mobileNorm = normalizeDigits(payload.customerMobile).replace(/\D/g, '');
+    if (mobileNorm.length < 10) {
+      throw new ServiceError('VALIDATION', 'সঠিক মোবাইল নম্বর দিন।', 'customerMobile');
+    }
+    if (payload.deliveryMethod === 'delivery' && !payload.deliveryAddress?.trim()) {
+      throw new ServiceError('VALIDATION', 'বাসায় ডেলিভারির জন্য ঠিকানা দিন।', 'deliveryAddress');
+    }
+
+    const quote = await this.previewQuote(lines, payload.deliveryMethod);
+    const orderId = `BT-${state.orderCounter}`;
+    state.orderCounter += 1;
+    state.quoteCounter += 1;
+
+    const customerId =
+      state.session.role === 'customer' && state.session.customerId
+        ? state.session.customerId
+        : 'C-GUEST-' + orderId;
+
+    const pieces: OrderPiece[] = [];
+    let pIdx = 0;
+    for (const line of lines) {
+      for (let q = 0; q < Math.max(1, line.qty); q += 1) {
+        pIdx += 1;
+        const suffix = String.fromCharCode(64 + pIdx);
+        pieces.push({
+          id: `PC-${orderId}-${pIdx}`,
+          pieceNo: `${orderId}-${suffix}`,
+          orderId,
+          wearerId: line.wearerId,
+          wearerNameBn: line.wearerNameBn,
+          productId: line.productId,
+          productNameBn: line.productNameBn,
+          category: line.category,
+          fabricSource: line.fabricSource,
+          fabricId: line.fabricId,
+          fabricNameBn: line.fabricNameBn,
+          designSnapshot: line.design,
+          specialNote: line.specialNote,
+          measurementMode: line.measurementMode,
+          measurementSnapshot: line.measurementValues
+            ? Object.values(line.measurementValues)
+            : null,
+          measurementVerified: false,
+          status:
+            line.measurementMode === 'shop' ? 'PendingMeasurement' : 'ReadyToCut',
+          stitchingMinor: line.stitchingMinor,
+          fabricMinor: line.fabricSource === 'shop' ? line.fabricMinor : 0,
+          extrasMinor: line.extraFeeMinor,
+          qcPassed: false,
+        });
+      }
+    }
+
+    const order: OrderRecord = {
+      id: orderId,
+      revision: 1,
+      customerId,
+      customerNameBn: payload.customerName.trim(),
+      customerMobileMasked: maskMobile(mobileNorm),
+      channel: state.session.role === 'sales' ? 'counter' : 'online',
+      state: 'Requested',
+      deliveryMethod: payload.deliveryMethod,
+      deliveryAddress: payload.deliveryAddress?.trim(),
+      requestedDate: payload.requestedDate,
+      promisedDate: null,
+      quoteVersion: quote.quoteVersion,
+      stitchingMinor: quote.stitchingMinor,
+      fabricMinor: quote.fabricMinor,
+      extrasMinor: quote.extrasMinor,
+      deliveryMinor: quote.deliveryMinor,
+      discountMinor: 0,
+      totalMinor: quote.totalMinor,
+      paidMinor: 0,
+      dueMinor: quote.totalMinor,
+      pieces,
+      payments: [],
+      createdAtUtc: new Date().toISOString(),
+      notes: payload.notes,
+    };
+
+    state.orders.unshift(order);
+    state.idempotencyKeys[payload.idempotencyKey] = {
+      payloadDigest: digest,
+      orderId,
+    };
+    state.cartBySession[cartKey] = [];
+    this.saveState(state);
+    return order;
+  }
+
+  async trackOrder(orderId: string, mobileOrCode: string): Promise<OrderRecord | null> {
+    const state = this.loadState();
+    const idClean = orderId.trim().toUpperCase();
+    const order = state.orders.find((o) => o.id.toUpperCase() === idClean);
+    if (!order) return null;
+
+    // Customer identity isolation: if signed in as customer, only own orders match
+    if (state.session.role === 'customer' && state.session.customerId) {
+      if (order.customerId !== state.session.customerId) return null;
+      return order;
+    }
+
+    const cleanMatch = normalizeDigits(mobileOrCode).replace(/\D/g, '');
+    const customer = state.customers.find((c) => c.id === order.customerId);
+    const customerDigits = customer ? normalizeDigits(customer.mobile).replace(/\D/g, '') : '';
+    if (customerDigits && cleanMatch && customerDigits.endsWith(cleanMatch.slice(-4)) && cleanMatch.length >= 4) {
+      return order;
+    }
+    if (order.id.toUpperCase() === idClean && mobileOrCode.trim().toUpperCase() === order.quoteVersion.toUpperCase()) {
+      return order;
+    }
+    return null;
+  }
+
+  async listMyOrders(): Promise<OrderRecord[]> {
+    const state = this.loadState();
+    if (state.session.role !== 'customer' || !state.session.customerId) {
+      return [];
+    }
+    return state.orders.filter((o) => o.customerId === state.session.customerId);
+  }
+
+  async getOrderDetail(orderId: string): Promise<OrderRecord | null> {
+    const state = this.loadState();
+    const order = state.orders.find((o) => o.id === orderId);
+    if (!order) return null;
+    if (state.session.role === 'customer') {
+      if (order.customerId !== state.session.customerId) {
+        throw new ServiceError('FORBIDDEN', 'এই অর্ডার দেখার অনুমতি নেই।');
+      }
+    }
+    if (state.session.role === 'guest') {
+      throw new ServiceError('UNAUTHENTICATED', 'অর্ডার দেখতে প্রবেশ করুন।');
+    }
+    return order;
+  }
+
+  async getDeskSummary(): Promise<DeskSummary> {
+    const state = this.loadState();
+    if (state.session.role === 'guest' || state.session.role === 'customer') {
+      throw new ServiceError('FORBIDDEN', 'শুধু অনুমোদিত কর্মীদের জন্য।');
+    }
+    const active = state.orders.filter((o) => o.state !== 'Cancelled');
+    const newOrders = active.filter((o) => o.state === 'Requested').length;
+    const allPieces = active.flatMap((o) => o.pieces);
+    const pendingMeasurement = allPieces.filter((p) => p.status === 'PendingMeasurement').length;
+    const todaysTrials = allPieces.filter((p) => p.status === 'Trial' || Boolean(p.trialDate)).length;
+    const todaysDeliveries = allPieces.filter((p) => p.status === 'Ready').length;
+    const delayedPieces = allPieces.filter((p) => p.status === 'Alteration').length;
+
+    const totalSalesMinor = active.reduce((acc, o) => acc + o.totalMinor, 0);
+    const totalDueMinor = active.reduce((acc, o) => acc + o.dueMinor, 0);
+    const validPayments = active
+      .flatMap((o) => o.payments)
+      .filter((p) => p.state === 'Succeeded');
+    const cashCollectedMinor = validPayments
+      .filter((p) => p.method === 'cash')
+      .reduce((acc, p) => acc + p.amountMinor, 0);
+    const onlineCollectedMinor = validPayments
+      .filter((p) => p.method !== 'cash')
+      .reduce((acc, p) => acc + p.amountMinor, 0);
+
+    return {
+      newOrders,
+      pendingMeasurement,
+      todaysTrials,
+      todaysDeliveries,
+      delayedPieces,
+      totalSalesMinor,
+      totalCollectedMinor: cashCollectedMinor + onlineCollectedMinor,
+      totalDueMinor,
+      cashCollectedMinor,
+      onlineCollectedMinor,
+    };
+  }
+
+  async listAllOrders(): Promise<OrderRecord[]> {
+    const state = this.loadState();
+    if (state.session.role === 'guest' || state.session.role === 'customer') {
+      throw new ServiceError('FORBIDDEN', 'এই তালিকা দেখার অনুমতি নেই।');
+    }
+    return state.orders;
+  }
+
+  async advancePieceStatus(orderId: string, pieceId: string, nextStatus: PieceStatus): Promise<OrderRecord> {
+    const state = this.loadState();
+    if (state.session.role === 'guest' || state.session.role === 'customer') {
+      throw new ServiceError('FORBIDDEN', 'অবস্থা পরিবর্তনের অনুমতি নেই।');
+    }
+    const order = state.orders.find((o) => o.id === orderId);
+    if (!order) throw new ServiceError('NOT_FOUND', 'অর্ডার পাওয়া যায়নি।');
+    const piece = order.pieces.find((p) => p.id === pieceId);
+    if (!piece) throw new ServiceError('NOT_FOUND', 'পোশাক পাওয়া যায়নি।');
+
+    if (nextStatus === 'Cutting' && !piece.measurementVerified && piece.measurementMode === 'shop') {
+      throw new ServiceError('VALIDATION', 'মাপ যাচাই না হওয়া পর্যন্ত কাটিং শুরু করা যাবে না।');
+    }
+
+    piece.status = nextStatus;
+    if (nextStatus === 'MeasurementVerified') piece.measurementVerified = true;
+    if (nextStatus === 'Ready') piece.qcPassed = true;
+    if (nextStatus === 'Delivered') {
+      piece.deliveredAtUtc = new Date().toISOString();
+      piece.receivedBy = order.customerNameBn;
+    }
+
+    const nonCancelled = order.pieces.filter((p) => p.status !== 'Cancelled');
+    const deliveredCount = nonCancelled.filter((p) => p.status === 'Delivered').length;
+    if (deliveredCount === nonCancelled.length && nonCancelled.length > 0) {
+      order.state = 'Completed';
+    } else if (deliveredCount > 0) {
+      order.state = 'PartiallyDelivered';
+    } else {
+      order.state = 'InProduction';
+    }
+    order.revision += 1;
+    this.saveState(state);
+    return order;
+  }
+
+  async recordPayment(input: {
+    orderId: string;
+    amountMinor: number;
+    method: PaymentMethod;
+    reference: string;
+  }): Promise<OrderRecord> {
+    const state = this.loadState();
+    if (
+      state.session.role !== 'owner' &&
+      state.session.role !== 'manager' &&
+      state.session.role !== 'cashier' &&
+      state.session.role !== 'accountant'
+    ) {
+      throw new ServiceError('FORBIDDEN', 'টাকা গ্রহণের অনুমতি নেই।');
+    }
+    const order = state.orders.find((o) => o.id === input.orderId);
+    if (!order) throw new ServiceError('NOT_FOUND', 'অর্ডার পাওয়া যায়নি।');
+    if (input.amountMinor <= 0) {
+      throw new ServiceError('VALIDATION', 'জমার পরিমাণ শূন্যের বেশি হতে হবে।');
+    }
+    if (input.amountMinor > order.dueMinor) {
+      throw new ServiceError('VALIDATION', 'বকেয়ার চেয়ে বেশি টাকা জমা দেওয়া যাবে না।');
+    }
+
+    const nextBalance = order.dueMinor - input.amountMinor;
+    const receiptNo = `MR-2026-${String(order.payments.length + 10).padStart(3, '0')}`;
+    order.payments.push({
+      id: `PAY-${Date.now()}`,
+      receiptNo,
+      orderId: order.id,
+      customerId: order.customerId,
+      amountMinor: input.amountMinor,
+      method: input.method,
+      methodLabelBn: paymentMethodLabelBn(input.method),
+      reference: input.reference.trim() || 'DEMO-REF',
+      state: 'Succeeded',
+      collectedBy: state.session.displayName,
+      createdAtUtc: new Date().toISOString(),
+      balanceAfterMinor: nextBalance,
+    });
+    order.paidMinor += input.amountMinor;
+    order.dueMinor = nextBalance;
+    order.revision += 1;
+    this.saveState(state);
+    return order;
+  }
+
+  async listRolls(): Promise<RollRecord[]> {
+    const state = this.loadState();
+    if (state.session.role === 'guest' || state.session.role === 'customer') {
+      throw new ServiceError('FORBIDDEN', 'মজুত দেখার অনুমতি নেই।');
+    }
+    const canSeeRates =
+      state.session.role === 'owner' ||
+      state.session.role === 'manager' ||
+      state.session.role === 'accountant' ||
+      state.session.role === 'warehouse';
+    if (canSeeRates) return state.rolls;
+    return state.rolls.map((r) => ({ ...r, purchaseRateMinor: 0 }));
+  }
+
+  async listCustody(): Promise<CustodyItem[]> {
+    const state = this.loadState();
+    if (state.session.role === 'guest' || state.session.role === 'customer') {
+      throw new ServiceError('FORBIDDEN', 'গ্রাহকের কাপড়ের খাতা দেখার অনুমতি নেই।');
+    }
+    return state.custody;
+  }
+
+  async listSuppliers(): Promise<SupplierRecord[]> {
+    const state = this.loadState();
+    if (state.session.role !== 'owner' && state.session.role !== 'manager' && state.session.role !== 'warehouse') {
+      throw new ServiceError('FORBIDDEN', 'সরবরাহকারী তালিকা দেখার অনুমতি নেই।');
+    }
+    return state.suppliers;
+  }
+
+  async listFaqs(): Promise<FaqItem[]> {
+    return this.loadState().faqs;
+  }
+
+  async getPolicy(slug: PolicyDoc['slug']): Promise<PolicyDoc | null> {
+    return this.loadState().policies.find((p) => p.slug === slug) ?? null;
+  }
+}

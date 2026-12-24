@@ -1,0 +1,8 @@
+{
+  "name": "Bashundhara Tailors",
+  "description": "বসুন্ধরা টেইলার্স — কাস্টম পাঞ্জাবি, জুব্বা ও পায়জামা অর্ডার, মাপের খাতা, কাপড়ের মজুত ও দোকান ব্যবস্থাপনার বাংলা-প্রধান ডেমো ওয়েব অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

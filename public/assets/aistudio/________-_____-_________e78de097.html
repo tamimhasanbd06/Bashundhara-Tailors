@@ -1,0 +1,133 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>বসুন্ধরা টেইলার্স • ফিচার নির্বাচন</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f8f3;color:#161a17;font:16px/1.6 "Noto Sans Bengali","Nirmala UI",sans-serif}main,header>div,nav>div{max-width:1000px;margin:auto;padding:0 22px}header{background:#111713;color:#fafbf8;padding:32px 0 28px;border-bottom:4px solid #bca270}header b{color:#e0c797}h1,h2{font-family:"Noto Serif Bengali","Nirmala UI",serif;margin:8px 0}h1{font-size:clamp(28px,5vw,43px)}p{margin:5px 0}header p{max-width:710px;color:#e0e7dd}nav{position:sticky;top:0;background:white;box-shadow:0 3px 16px #13271912;z-index:2}nav>div,.line,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav>div{padding-block:13px}button,select,textarea{font:inherit;border:1px solid #c7d2c8;background:white;color:#172e23;border-radius:8px;padding:8px 14px;cursor:pointer}.primary{background:#184936;color:white;border-color:#184936}button:hover{box-shadow:0 0 0 2px #c0a876}main{padding-bottom:50px}.line{margin:25px 0 18px}section{background:white;border:1px solid #d9e0d7;border-radius:14px;margin-bottom:20px;overflow:hidden}h2{font-size:22px}section>div:first-child{padding:14px 22px;background:#e7efe6}section p,.note{color:#435549;font-size:15px}.row{padding:17px 22px;border-top:1px solid #e5ebe4}.row>div{flex:1;min-width:0}.id{font:600 13px monospace;color:#6a5733;margin-right:12px}fieldset{border:0;display:flex;gap:4px;margin:0;padding:0}label{position:relative;cursor:pointer}label input{opacity:0;position:absolute}label span{display:block;text-align:center;min-width:60px;background:#f2f4f1;padding:7px 10px;border-radius:7px;color:#435549}input:checked+span{background:#184936;color:white}input[value="1"]:checked+span{background:#f4e4be;color:#614509}input[value="2"]:checked+span{background:#634444;color:white}input:focus-visible+span{outline:3px solid #2487bb}textarea{width:100%;cursor:text;resize:vertical}#summary{height:280px}#counts{font-weight:bold;color:#184936}dialog{max-width:min(92%,640px);width:100%;border:0;border-radius:16px;padding:22px}dialog::backdrop{background:#121a15a6}.actions{justify-content:flex-start}.row[hidden],section[hidden]{display:none}
+@media(max-width:650px){main,header>div,nav>div{padding-inline:14px}.row{display:block;padding:15px}fieldset{margin-top:10px}label{flex:1}nav>div{gap:5px;font-size:14px}button,select{padding:7px 9px}h2{font-size:20px}section>div:first-child{padding:10px 15px}.line{gap:8px}header{padding:22px 0}}
+@media print{nav,.line,button,select,label:has(input:not(:checked)){display:none}.row{break-inside:avoid}section{overflow:visible}header,header b,header p,input:checked+span{color:black!important;background:white!important}}
+</style>
+<header><div><b>বসুন্ধরা টেইলার্স　 /　পরিকল্পনা ০২</b><h1>কোন ফিচার কখন চান?</h1><p>৭৬টি ফিচার থেকে নির্বাচন করুন। প্রস্তাবিত নির্বাচন বদলে নিজের তালিকা তৈরি করুন। ‘ডেমো’ মানে নমুনা তথ্য দিয়ে প্রথম ফ্রন্টএন্ডে পরীক্ষা। ‘পরে’ মানে পরবর্তী ধাপে যোগ হবে। ‘বাদ’ দিলে পরিকল্পনা থেকে বাদ যাবে।</p></div></header>
+<nav><div><span id="counts" aria-live="polite"></span><button class="primary" id="show">আমার তালিকা দেখুন</button></div></nav>
+<main><div class="line"><input id="search" type="search" aria-label="খুঁজুন" placeholder="নাম বা কোড খুঁজুন" style="font:inherit;padding:9px;border-radius:8px;border:1px solid #bbc8be;width:min(100%,230px)"><select id="group" aria-label="বিভাগ"><option value="">সব বিভাগ</option></select><select id="filter" aria-label="তালিকা ছাঁকুন"><option value="-1">সব ফিচার</option><option value="0">শুধু ডেমো</option><option value="1">শুধু পরে</option><option value="2">শুধু বাদ</option></select><button id="reset">প্রস্তাবিত নির্বাচন ফিরিয়ে আনুন</button></div>
+<p class="note" id="hint">প্রতিটি মডিউলের নিচে পরীক্ষার শর্ত আছে। ডেমোতে সব লেনদেন ও লগইন কাল্পনিক।</p><br>
+<p id="found" role="status"></p><p id="warn" style="color:#864326"></p><div id="list"></div>
+<h2>দোকানের নিজস্ব নিয়ম</h2><textarea id="notes" rows="4" placeholder="যেমন, অগ্রিম কত নেবেন, কারা ছাড় দিতে পারবেন, কোন পোশাক যোগ করবেন…" aria-label="অতিরিক্ত নির্দেশনা"></textarea>
+<p class="note">নির্বাচন এই ব্রাউজারেই থাকে। পুরোনো ফাইলের ব্যক্তিগত নির্বাচন স্বয়ংক্রিয়ভাবে আসবে না। শেয়ার করার জন্য তালিকা কপি করুন অথবা টেক্সট ফাইল নামিয়ে রাখুন।</p></main>
+<dialog id="dialog"><div class="line"><h2>আপনার ফিচার তালিকা</h2><button id="close">বন্ধ করুন</button></div><textarea readonly id="summary" aria-label="নির্বাচনের সারাংশ"></textarea><div class="actions"><button class="primary" id="copy">কপি করুন</button><button id="save">টেক্সট ফাইল নামান</button></div><p id="status" role="status"></p></dialog>
+<script>
+const data=`A|ওয়েবসাইট ও পরিচিতি|মোবাইল থেকে পছন্দের পোশাক খুঁজে অর্ডার শুরু করা যায়।
+0|হোমপেজ|বাঁয়ে লোগো, মাঝে মেনু, ডানে ‘প্রবেশ’ ও ব্যাগ। ব্যানারে ‘আপনার মাপে, আপনার পছন্দে’ এবং ‘পোশাক বাছুন’।
+0|পোশাকের তালিকা|পাঞ্জাবি, জুব্বা ও পায়জামা। ধরন, রং ও দাম দিয়ে খোঁজা এবং ছাঁকা।
+0|পোশাকের বিস্তারিত|বড় ছবি, নকশা, সেলাই খরচ, সম্ভাব্য সময়। মোবাইলে নিচে ‘নিজের মাপে বানান’।
+0|সেবা ও মজুরির তালিকা|শুধু সেলাই, কাপড়সহ সেলাই ও অতিরিক্ত কাজের আলাদা দাম।
+0|পরিচিতি ও যোগাযোগ|দোকানের গল্প, ঠিকানা, সময়, ফোন ও মানচিত্রের জায়গা। যাচাই না হওয়া তথ্য প্রকাশ হবে না।
+0|সহায়তা ও নীতিমালা|মাপ নেওয়া, অর্ডার বদল, বাতিল, ফেরত, ফিটিং ও গোপনীয়তা নিয়ে সাধারণ প্রশ্ন।
+1|কাজের গ্যালারি ও রিভিউ|অনুমোদিত ছবি ও যাচাই করা ক্রেতার অভিজ্ঞতা।
+B|কাপড় ও নকশা|নিজের কাপড় বাছলে দোকানের কাপড়ের দাম বিলে যোগ হয় না।
+0|কাপড়ের উৎস|‘নিজের কাপড় দেব’ অথবা ‘দোকান থেকে নেব’। নিজের কাপড় জমার তারিখ, পরিমাণ ও ট্যাগ নম্বর।
+0|কাপড়ের ক্যাটালগ|ছবি, রং, উপাদান, প্রস্থ, কোড, প্রতি গজ বা মিটারের দাম ও প্রাপ্যতা।
+0|নকশা বাছাই|পোশাকভেদে কলার, হাতা, কাফ, পকেট, বোতাম ও ফিট। বাড়তি খরচ সঙ্গে সঙ্গে দেখাবে।
+0|বিশেষ নির্দেশনা|পছন্দের ডিজাইনের ছবি প্রিভিউ এবং কারিগরের জন্য নোট। আসল ছবি সংরক্ষণ পরে।
+1|শুধু কাপড় বিক্রি|সেলাই ছাড়াই পরিমাণ দিয়ে কাপড় কেনা ও কাটার হিসাব।
+C|মাপের খাতা|মাপ বদলালেও আগের অর্ডারের মাপ অপরিবর্তিত থাকে।
+0|কার জন্য পোশাক|একজন ক্রেতার অধীনে নিজের ও পরিবারের সদস্যদের আলাদা মাপ।
+0|পোশাকভিত্তিক মাপ|পাঞ্জাবির লম্বা, বুক, কাঁধ, হাতা এবং পায়জামার কোমর, লম্বা, মুহুরি। ইঞ্চি বা সেমি স্পষ্ট থাকবে।
+0|মাপ দেওয়ার পদ্ধতি|‘আগের মাপ নিন’, ‘নতুন মাপ দিন’ বা ‘দোকানে মাপ দেব’। মাপ বাকি থাকলে কাটিং বন্ধ।
+0|মাপের গাইড ও যাচাই|ছবিসহ নির্দেশনা, ভগ্নাংশ, একক, অসম্পূর্ণ ও অস্বাভাবিক মাপ পুনরায় যাচাই।
+0|মাপের ইতিহাস|তারিখ, মাপগ্রহণকারী, অনুমোদন ও অর্ডারভিত্তিক স্থির কপি।
+1|মাপ নেওয়ার সময় বুকিং|খালি সময় বেছে বুকিং, পরিবর্তন ও বাতিল।
+D|অর্ডার ও চেকআউট|এক অর্ডারে দুই ব্যক্তির তিনটি পোশাকের মাপ, দাম ও ডেলিভারি আলাদা থাকে।
+0|অর্ডার ব্যাগ|প্রতি পোশাকের নাম, কার জন্য, পরিমাণ, কাপড়, মাপ ও নকশা সম্পাদনা বা বাদ দেওয়া।
+0|খরচের বিবরণ|কাপড়, মজুরি, বাড়তি কাজ, ছাড়, ডেলিভারি, মোট, অগ্রিম ও বাকি।
+0|ডেলিভারি নির্বাচন|দোকান থেকে সংগ্রহ বা বাসায় ডেলিভারি। চাহিদার তারিখ ও দোকানের নিশ্চিত তারিখ আলাদা।
+0|অর্ডার অনুরোধ|‘অর্ডার অনুরোধ পাঠান’ চাপলে নম্বর ও সারাংশ দেখাবে। দোকান দাম ও সময় নিশ্চিত করবে।
+1|দ্রুত বা উৎসবের অর্ডার|ঈদের শেষ তারিখ, দৈনিক কাজের সীমা, জরুরি মজুরি ও বুকিং বন্ধ।
+E|লগইন ও গ্রাহক প্যানেল|গ্রাহক নিজের অর্ডার খুলে বাকি টাকা ও পরবর্তী কাজ দেখতে পান।
+0|ডেমো প্রবেশ|গ্রাহক, মালিক ও কর্মীর নমুনা পরিচয়ে আলাদা স্ক্রিন দেখা। বাস্তব নিরাপত্তা নয়।
+0|আমার অর্ডার|চলমান, সম্পন্ন, বাতিল। প্রতিটি পোশাকের অগ্রগতি, ট্রায়াল ও ডেলিভারি তারিখ।
+0|আমার মাপ ও ঠিকানা|সদস্যভিত্তিক মাপ দেখা, সংশোধনের অনুরোধ ও ঠিকানা নির্বাচন।
+0|আমার হিসাব|অর্ডারভিত্তিক বিল, জমা, বাকি, রসিদ ও প্রিন্ট।
+1|আবার অর্ডার ও সংশোধন|আগের ডিজাইন থেকে নতুন অর্ডার, বর্তমান দাম ও মাপ পুনর্নিশ্চিত করা। ফিটিং সমস্যা জানানো।
+1|নিরাপদ লগইন|সার্ভারে পরিচয় যাচাই, গ্রাহকের মোবাইল ওটিপি, কর্মীর অনুমতি, সেশন ও লগআউট।
+F|কাউন্টার ও মালিকের ড্যাশবোর্ড|একই ক্রেতার অনলাইন ও দোকানের অর্ডার একসঙ্গে খুঁজে পাওয়া যায়।
+0|আজকের সারাংশ|নতুন অর্ডার, মাপ বাকি, আজকের ট্রায়াল, ডেলিভারি, দেরি, আদায় ও পাওনা। সংখ্যা চাপলে সংশ্লিষ্ট তালিকা।
+0|কাউন্টারে নতুন অর্ডার|মোবাইল দিয়ে ক্রেতা খোঁজা, নতুন ক্রেতা, মাপ, অগ্রিম ও অর্ডার স্লিপ প্রিন্ট।
+0|ক্রেতার খাতা|মোট অর্ডার সংখ্যা, পোশাক সংখ্যা, কার নামে, সর্বশেষ মাপ, মোট জমা ও বাকি।
+0|সব অর্ডার|নম্বর, ক্রেতা, ফোন, তারিখ, কারিগর ও অবস্থা দিয়ে খোঁজা। দাম অনুমোদন, সময় নির্ধারণ, বাতিলের কারণ।
+0|অর্ডারের বিস্তারিত|এক জায়গায় ক্রেতা, পরিধানকারী, কাপড়ের উৎস, কাজের দায়িত্ব, মাপ, নকশা, পেমেন্ট ও পরিবর্তনের ইতিহাস।
+1|দোকান ও ওয়েবসাইট সেটিংস|লোগো, ব্যানার, পণ্য, দাম, সময়সূচি, অগ্রিমের নিয়ম ও কর্মীর অধিকার সম্পাদনা।
+G|কারিগর ও ডেলিভারি|একটি পোশাক ডেলিভারি দিলেও বাকি পোশাক চলমান থাকে।
+0|কাজ বণ্টন|মাস্টার, কাটিং, সেলাই ও ফিনিশিংয়ের দায়িত্ব এবং সময়সীমা পোশাকভিত্তিক নির্ধারণ।
+0|আমার কাজ ও কাজের স্লিপ|কারিগর নিজের কাজ, মাপ, ডিজাইন ও সময় দেখবেন। ক্রয়মূল্য ও লাভ দেখানো হবে না।
+0|কাজের ধাপ|মাপ যাচাই → কাটিং → সেলাই → প্রয়োজন হলে ট্রায়াল → মান পরীক্ষা → প্রস্তুত।
+0|ফিটিং সংশোধন|সমস্যা লিখে কারিগরের কাছে ফেরত পাঠানো, নতুন সময় ও পুনরায় মান পরীক্ষা।
+0|আংশিক ডেলিভারি|কোন পোশাক কে কবে নিয়েছেন, বাকি পোশাক, বকেয়া ও অবশিষ্ট কাপড় ফেরতের হিসাব।
+1|কারিগরের মজুরি|পিসপ্রতি হার, অনুমোদিত কাজ, অগ্রিম, পরিশোধ ও পাওনা।
+H|সরবরাহকারী ও মজুত|কোন রোল কোন সরবরাহকারীর এবং কোন অর্ডারে কতটুকু কেটেছে তা খুঁজে পাওয়া যায়।
+0|সরবরাহকারীর খাতা|নাম, ফোন, কেনা কাপড়, ক্রয় বিল, পরিশোধ ও বাকি।
+0|কাপড় গ্রহণ|সরবরাহকারী, চালান, রোল বা লট নম্বর, রং, পরিমাণ, একক, ক্রয়দর ও গুদাম।
+0|রোলভিত্তিক মজুত|মোট, সংরক্ষিত, কাটার পর ব্যবহৃত, অপচয় ও অবশিষ্ট। সংরক্ষণ ও কাটিংয়ে একই কাপড় দুবার কমবে না।
+0|গ্রাহকের কাপড়|জমা, ব্যবহার, অবশিষ্ট ও ফেরত আলাদা খাতায়। দোকানের বিক্রয়যোগ্য স্টকে যোগ হবে না।
+1|ক্রয় ও ফেরত|ক্রয়াদেশ, আংশিক গ্রহণ, ত্রুটিপূর্ণ কাপড় ফেরত ও বিল সমন্বয়।
+1|স্টক সতর্কতা|কম মজুত, বোতাম, জিপার, সুতা ও অন্যান্য সরঞ্জাম পুনরায় কেনার তালিকা।
+I|বিল, পেমেন্ট ও হিসাব|নমুনা ৩,০০০ টাকার বিলে ১,০০০ ও ৫০০ জমা দিলে বাকি ১,৫০০ টাকা থাকে।
+0|বিল ও মানি রিসিট|অর্ডার স্লিপ, বিক্রয় ইনভয়েস ও প্রতিবার টাকা নেওয়ার রসিদ আলাদা। লোগোসহ A4 ও ৮০ মিমি প্রিন্ট।
+0|পেমেন্ট ডেমো|বিকাশ, নগদ, রকেট, কার্ড, কাউন্টারে নগদ ও ব্যাংক। সফল, অপেক্ষমাণ, ব্যর্থ ও বাতিল অনুকরণ।
+0|অগ্রিম ও বকেয়া|একাধিক আংশিক জমা, পূর্ণ পরিশোধ, লেনদেন নম্বর, তারিখ, সংগ্রহকারী ও বকেয়া তালিকা।
+0|দৈনিক ক্যাশবুক|শুরুর নগদ, ক্যাশ আদায়, খরচ, ফেরত ও দিনশেষের নগদ। অনলাইন আদায় আলাদা।
+1|লাইভ গেটওয়ে|মার্চেন্ট সংযোগ, সার্ভারে অঙ্ক ও লেনদেন যাচাই, একই পেমেন্ট একবারই জমা, রিফান্ড ও মিল যাচাই।
+1|হিসাব ও লাভ-ক্ষতি|বিক্রয়, ক্রয়, কাপড়ের প্রকৃত খরচ, কারিগরের মজুরি, ভাড়া ও অন্যান্য ব্যয়। পাওনা ও দেনার রিপোর্ট।
+J|রিপোর্ট ও পরবর্তী সংযোগ|ডেমোতে তথ্য রিফ্রেশের পর থাকে। লাইভে অন্য গ্রাহকের তথ্য দেখার চেষ্টা সার্ভারে আটকে যায়।
+0|মালিকের রিপোর্ট|তারিখভিত্তিক অর্ডার, বিক্রয়, আদায়, বকেয়া, বিলম্বিত কাজ ও কারিগরের কাজের তালিকা।
+0|ডেমো ডেটা ও পরীক্ষা|নমুনা তথ্য, একই ব্রাউজারে পরিবর্তন রাখা, রিসেট, খালি তালিকা ও ভুল ইনপুট পরীক্ষা।
+1|বার্তা পাঠানো|অর্ডার নিশ্চিত, অগ্রিম গ্রহণ, ট্রায়াল, প্রস্তুত ও বকেয়া স্মরণ করানোর বাংলা বার্তা।
+1|ফ্রাপে ও ইআরপি সংযোগ|গ্রাহক, পণ্য, অর্ডার, ক্রয়, মজুত, বিল ও জমার সঙ্গে মাপ, কাজের স্লিপ ও গ্রাহকের কাপড় যুক্ত করা।
+1|নিরাপত্তা ও পুনরুদ্ধার|ভূমিকা ও রেকর্ডভিত্তিক অনুমতি, পরিবর্তনের লগ, ব্যাকআপ ও পুনরুদ্ধার পরীক্ষা।
+2|একাধিক শাখা|শাখাভিত্তিক অর্ডার, গুদাম, ক্যাশ ও কেন্দ্রীয় রিপোর্ট।
+K|বিক্রয় ও গ্রাহকসেবা|আগের অর্ডারের মাপ ও রসিদ না বদলে নতুন অনুরোধ হয়।
+0|অর্ডার অনুসন্ধান|ডেমো অর্ডার কোড ও মিল থাকা নমুনা পরিচয়। লাইভে মালিকানা যাচাই।
+0|দায়িত্বভেদে কাজের পর্দা|বিক্রয়কর্মী, ম্যানেজার, মাস্টার, কাটিং, সেলাই, মান, ক্যাশ, হিসাব ও ডেলিভারি।
+0|প্রিন্টের আলাদা ছাঁচ|মাপের স্লিপ, কাজের কার্ড, বিল, রসিদ ও হস্তান্তর।
+1|পছন্দের তালিকা|পণ্য রাখা, সরানো, বর্তমান দাম দেখে ব্যাগে যোগ।
+1|অভিযোগ ও সহায়তা|অর্ডার, পোশাক, কারণ, সমাধান ও গ্রাহকের সম্মতি।
+1|প্রচার ও ছাড়|কুপন, মেয়াদ, সীমা ও পুনরায় যাচাই।
+1|বার্তা কেন্দ্র|পড়া ও অপঠিত, বিষয় অনুযায়ী যোগাযোগের পছন্দ।
+L|ঐচ্ছিক সম্প্রসারণ|আলাদা অনুমোদন ছাড়া এই সুবিধাগুলো চালু হবে না।
+1|ক্যালেন্ডার ও ধারণক্ষমতা|কারিগরের শিফট, ছুটি ও কাজের মিনিট মিলিয়ে সম্ভাব্য দিন।
+1|বারকোড ও কিউআর|রোল ও অর্ডারের অস্বচ্ছ পরিচয় স্ক্যান, অনুমতি যাচাই।
+1|প্রাতিষ্ঠানিক অর্ডার|সদস্যদের তালিকা আমদানি, নমুনার সম্মতি, ধাপে ডেলিভারি।
+1|প্রতিবেদন রপ্তানি|অনুমতিসহ পিডিএফ ও স্প্রেডশিট।
+2|বাসায় মাপ|এলাকা, যাতায়াত ফি ও সময়।
+2|লয়্যালটি|পয়েন্ট অর্জন, ব্যবহার ও ফেরত।
+2|অ্যাপের মতো ব্যবহার|ইনস্টল ও অফলাইন পাবলিক ক্যাটালগ।
+2|বাংলা সহকারী|সম্মতিসহ যাচাইকৃত উত্তর ও কর্মীর কাছে পাঠানো।
+2|নকশার পরামর্শ|উপলক্ষ ও বাজেট থেকে বিদ্যমান নকশা বাছাই।
+2|ভার্চুয়াল ট্রায়াল|আলাদা সম্মতি ও ছবি মুছে ফেলার সুবিধাসহ আনুমানিক প্রিভিউ।`;
+const $=s=>document.getElementById(s),bn=n=>n.toLocaleString('bn-BD'),labels=['ডেমো','পরে','বাদ'],key='bt-selection-v2',items=[],groups=[];
+let old={},group;
+try{old=JSON.parse(localStorage.getItem(key))||{}}catch{}
+$('notes').value=old.notes||'';
+for(let line of data.split('\n')){
+let [v,title,desc]=line.split('|');
+if(isNaN(+v)){let el=document.createElement('section');group={el,v,title,n:0};groups.push(group);el.innerHTML='<div><h2>'+v+'　'+title+'</h2><p>পরীক্ষা • '+desc+'</p></div>';$('list').append(el);continue}
+let id=group.v+String(++group.n).padStart(2,'0'),el=document.createElement('div'),value=old[id]??+v;el.className='row';el.innerHTML='<div><b><span class="id">'+id+'</span>'+title+'</b><p>'+desc+'</p></div><fieldset aria-label="'+title+'">'+labels.map((l,i)=>'<label><input type="radio" name="'+id+'" value="'+i+'" '+(value===i?'checked':'')+'><span>'+l+'</span></label>').join('')+'</fieldset>';group.el.append(el);items.push({id,title,el,initial:+v,get value(){return +el.querySelector(':checked').value}})
+}
+groups.forEach(g=>$('group').add(new Option(g.v+' • '+g.title,g.v)));
+$('group').onchange=$('search').oninput=()=>update();
+function update(){
+let out={notes:$('notes').value},counts=[0,0,0],filter=+$('filter').value;
+for(let item of items){let v=item.value;out[item.id]=v;counts[v]++;item.el.hidden=(filter>=0&&filter!==v)||!item.id.startsWith($('group').value)||!item.el.textContent.toLowerCase().normalize().includes($('search').value.trim().toLowerCase().normalize())}
+groups.forEach(g=>g.el.hidden=!g.el.querySelector('.row:not([hidden])'));
+$('counts').textContent=labels.map((l,i)=>l+' '+bn(counts[i])).join(' · ');
+$('found').textContent='দেখানো হচ্ছে '+bn(items.filter(i=>!i.el.hidden).length)+' / '+bn(items.length)+'টি ফিচার। তালিকা কপি করলে সব বিভাগের সিদ্ধান্ত থাকবে।';
+let warns=[];
+for(let [a,b] of [['I05','J04'],['I05','I03'],['I05','E06'],['J04','J05'],['C05','C02'],['G05','F05'],['G03','G01'],['H03','H02'],['D04','D01'],['D04','D02'],['J03','J04']])if(out[a]<out[b])warns.push(a+' রাখতে আগে '+b+' রাখুন।');
+if(['I05','E06','J04','J05','J03'].some(id=>out[id]===0))warns.push('ডেমোতে সার্ভারের কাজ শুধু অনুকরণ করা যাবে।');
+$('warn').textContent=warns.join(' ');
+try{localStorage.setItem(key,JSON.stringify(out))}catch{$('hint').textContent='এই ব্রাউজারে নির্বাচন সংরক্ষণ করা যাচ্ছে না। বন্ধ করার আগে তালিকা কপি করে নিন।'}
+}
+$('list').onchange=$('filter').onchange=$('notes').oninput=update;update();
+$('reset').onclick=()=>{if(confirm('ফিচারগুলোর প্রাথমিক নির্বাচন ফিরিয়ে আনবেন?')){items.forEach(i=>i.el.querySelectorAll('input')[i.initial].checked=true);$('filter').value=-1;$('group').value='';$('search').value='';update()}};
+$('show').onclick=()=>{let text='বসুন্ধরা টেইলার্স • ফিচার নির্বাচন\nপ্রথমে বাংলা ফ্রন্টএন্ড, নমুনা ডেটা। বাস্তব লেনদেন ও পরিচয় যাচাইয়ের জন্য ব্যাকএন্ড আবশ্যক।\n';labels.forEach((l,i)=>{text+='\n'+l+'\n'+items.filter(x=>x.value===i).map(x=>x.id+' — '+x.title).join('\n')+'\n'});$('summary').value=text+'\n'+$('warn').textContent+'\nনিজস্ব নির্দেশনা\n'+$('notes').value;$('status').textContent='';$('dialog').showModal()};
+$('close').onclick=()=>$('dialog').close();
+$('copy').onclick=async()=>{let t=$('summary');t.select();try{await navigator.clipboard.writeText(t.value);$('status').textContent='কপি হয়েছে। এখন চ্যাটে পেস্ট করুন।'}catch{$('status').textContent='নির্বাচিত লেখাটি কপি করুন।'}};
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+$('summary').value],{type:'text/plain;charset=utf-8'}));a.download='বসুন্ধরা-নির্বাচন.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+</script></html>

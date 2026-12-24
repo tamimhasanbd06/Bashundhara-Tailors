@@ -1,0 +1,245 @@
+import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  CartLine,
+  FabricSource,
+  GarmentCategory,
+  MeasurementMode,
+  MeasurementUnit,
+  MeasurementValue,
+  SessionUser,
+  SiteInfo,
+  UserRole,
+} from '../domain/types';
+import { tailorService } from '../services';
+
+export interface CustomDraft {
+  productId: string;
+  category: GarmentCategory;
+  wearerId: string;
+  wearerNameBn: string;
+  fabricSource: FabricSource;
+  fabricId?: string;
+  customerFabricNote: string;
+  design: Record<string, string>;
+  specialNote: string;
+  referencePhotoUrl: string | null;
+  referencePhotoName: string | null;
+  measurementMode: MeasurementMode;
+  measurementUnit: MeasurementUnit;
+  measurementValues: Record<string, MeasurementValue>;
+}
+
+export interface RouteState {
+  path: string;
+  params: Record<string, string>;
+}
+
+interface AppContextValue {
+  route: RouteState;
+  navigate: (to: string) => void;
+  site: SiteInfo | null;
+  session: SessionUser;
+  cart: CartLine[];
+  draft: CustomDraft;
+  setDraft: (updater: (prev: CustomDraft) => CustomDraft) => void;
+  resetDraft: (overrides?: Partial<CustomDraft>) => void;
+  refreshCart: () => Promise<void>;
+  refreshSession: () => Promise<void>;
+  switchRole: (role: UserRole, customerId?: string) => Promise<void>;
+  logout: () => Promise<void>;
+  resetDemo: () => Promise<void>;
+  toast: string | null;
+  showToast: (message: string) => void;
+  clearToast: () => void;
+}
+
+const DEFAULT_DRAFT: CustomDraft = {
+  productId: 'P1',
+  category: 'panjabi',
+  wearerId: 'W1',
+  wearerNameBn: 'নিজের জন্য',
+  fabricSource: 'shop',
+  fabricId: 'F1',
+  customerFabricNote: '',
+  design: {
+    collar: 'ব্যান্ড কলার',
+    sleeve: 'ফুল হাতা',
+    cuff: 'সাধারণ কাফ',
+    pocket: 'দুই পাশে পকেট',
+    button: 'সাধারণ বোতাম',
+    fit: 'রেগুলার ফিট',
+    embroidery: 'নেই',
+  },
+  specialNote: '',
+  referencePhotoUrl: null,
+  referencePhotoName: null,
+  measurementMode: 'shop',
+  measurementUnit: 'in',
+  measurementValues: {},
+};
+
+function parseRoute(hashOrPath: string): RouteState {
+  const cleaned = hashOrPath.replace(/^#/, '') || '/';
+  const [rawPath, queryStr] = cleaned.split('?');
+  const path = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+  const params: Record<string, string> = {};
+  if (queryStr) {
+    const sp = new URLSearchParams(queryStr);
+    sp.forEach((v, k) => {
+      params[k] = v;
+    });
+  }
+  return { path, params };
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [route, setRoute] = useState<RouteState>(() =>
+    typeof window === 'undefined' ? { path: '/', params: {} } : parseRoute(window.location.hash),
+  );
+  const [site, setSite] = useState<SiteInfo | null>(null);
+  const [session, setSession] = useState<SessionUser>({
+    id: 'guest',
+    role: 'guest',
+    displayName: 'অতিথি',
+    roleLabelBn: 'অতিথি',
+  });
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [draft, setDraftState] = useState<CustomDraft>(DEFAULT_DRAFT);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+  }, []);
+
+  const clearToast = useCallback(() => setToast(null), []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 3500);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  const refreshCart = useCallback(async () => {
+    const list = await tailorService.getCart();
+    setCart(list);
+  }, []);
+
+  const refreshSession = useCallback(async () => {
+    const s = await tailorService.getSession();
+    setSession(s);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const [info, sess, lines] = await Promise.all([
+        tailorService.getSiteInfo(),
+        tailorService.getSession(),
+        tailorService.getCart(),
+      ]);
+      if (!active) return;
+      setSite(info);
+      setSession(sess);
+      setCart(lines);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setRoute(parseRoute(window.location.hash));
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigate = useCallback((to: string) => {
+    const target = to.startsWith('/') ? to : `/${to}`;
+    window.location.hash = `#${target}`;
+    setRoute(parseRoute(target));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const setDraft = useCallback((updater: (prev: CustomDraft) => CustomDraft) => {
+    setDraftState((prev) => updater(prev));
+  }, []);
+
+  const resetDraft = useCallback((overrides?: Partial<CustomDraft>) => {
+    setDraftState((prev) => {
+      if (prev.referencePhotoUrl && !overrides?.referencePhotoUrl) {
+        URL.revokeObjectURL(prev.referencePhotoUrl);
+      }
+      return { ...DEFAULT_DRAFT, ...overrides };
+    });
+  }, []);
+
+  const switchRole = useCallback(
+    async (role: UserRole, customerId?: string) => {
+      const next = await tailorService.switchDemoRole(role, customerId);
+      setSession(next);
+      resetDraft();
+      const lines = await tailorService.getCart();
+      setCart(lines);
+      showToast(`${next.roleLabelBn} হিসেবে প্রবেশ করেছেন (ডেমো)`);
+    },
+    [resetDraft, showToast],
+  );
+
+  const logout = useCallback(async () => {
+    const next = await tailorService.logout();
+    setSession(next);
+    resetDraft();
+    const lines = await tailorService.getCart();
+    setCart(lines);
+    showToast('সফলভাবে বের হয়েছেন');
+    navigate('/');
+  }, [navigate, resetDraft, showToast]);
+
+  const resetDemo = useCallback(async () => {
+    await tailorService.resetDemoData();
+    const [sess, lines] = await Promise.all([
+      tailorService.getSession(),
+      tailorService.getCart(),
+    ]);
+    setSession(sess);
+    setCart(lines);
+    resetDraft();
+    showToast('নমুনা তথ্য প্রাথমিক অবস্থায় ফিরিয়ে আনা হয়েছে');
+  }, [resetDraft, showToast]);
+
+  return (
+    <AppContext.Provider
+      value={{
+        route,
+        navigate,
+        site,
+        session,
+        cart,
+        draft,
+        setDraft,
+        resetDraft,
+        refreshCart,
+        refreshSession,
+        switchRole,
+        logout,
+        resetDemo,
+        toast,
+        showToast,
+        clearToast,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useApp must be used inside AppProvider');
+  return ctx;
+}
