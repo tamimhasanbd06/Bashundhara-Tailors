@@ -179,6 +179,7 @@ export class MockTailorAdapter implements TailorServicePort {
     maxWageMinor?: number | null;
     sort?: 'price_asc' | 'price_desc' | 'featured';
   }): Promise<Product[]> {
+    await this.maybeDelayOrFail();
     const state = this.loadState();
     let list = state.products.filter((p) => p.published);
     if (filters?.category) {
@@ -214,6 +215,7 @@ export class MockTailorAdapter implements TailorServicePort {
   }
 
   async listFabrics(color?: string): Promise<Fabric[]> {
+    await this.maybeDelayOrFail();
     const state = this.loadState();
     let list = state.fabrics.filter((f) => f.published);
     if (color) list = list.filter((f) => f.colorBn === color);
@@ -687,6 +689,7 @@ export class MockTailorAdapter implements TailorServicePort {
   }
 
   async listFaqs(): Promise<FaqItem[]> {
+    await this.maybeDelayOrFail();
     return this.loadState().faqs;
   }
 
