@@ -10,9 +10,10 @@
 | `০২-প্রথম-পাতা / ০১-হোমপেজ` | সম্পন্ন | `src/components/home/{homeHelpers.ts,HomeAssets.tsx}`, `src/pages/HomePage.tsx`, `src/adapters/mock/MockTailorAdapter.ts` (`maybeDelayOrFail` চালু) | হোমপেজ ৭/৭ পাস |
 | `০৩-ক্যাটালগ / ০১-সকল-পোশাক` | সম্পন্ন | `src/components/catalog/{catalogHelpers.ts,ProductsPageSection.tsx}`, `src/pages/CatalogPages.tsx` (শুধু `ProductsPage`), `docs/handoff/*`, `README.md`, `ARCHITECTURE.md` | ক্যাটালগ ৫/৫ পাস |
 | `০৩-ক্যাটালগ / ০২-পোশাকের-বিস্তারিত` | সম্পন্ন | `src/components/catalog/{productDetailHelpers.ts,ProductDetailPageSection.tsx}`, `src/pages/CatalogPages.tsx` (শুধু `ProductDetailPage`), `src/adapters/mock/MockTailorAdapter.ts` (`getProductBySlug` ত্রুটি সিমুলেশন), `docs/handoff/02-পোশাকের-বিস্তারিত-report.md`, `README.md` | বিস্তারিত ৬/৬ পাস |
+| `০৩-ক্যাটালগ / ০৩-কাপড়ের-ক্যাটালগ` | সম্পন্ন | `src/components/catalog/{fabricsHelpers.ts,FabricsPageSection.tsx}`, `src/pages/CatalogPages.tsx` (শুধু `FabricsPage` ও অব্যবহৃত ইমপোর্ট অপসারণ), `docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md`, `README.md` | কাপড় ৬/৬ পাস |
 
 ## ২. বাকি ধাপসমূহ (অপরিবর্তিত / পরবর্তী কাজ)
-- `০৩-ক্যাটালগ`: `কাপড়ের-ক্যাটালগ` (`FabricsPage`), `মজুরির-তালিকা` (`PricingPage`) — এখনো পুরোনো `GarmentArt` SVG ব্যবহৃত হচ্ছে।
+- `০৩-ক্যাটালগ`: `মজুরির-তালিকা` (`PricingPage`)।
 - `০৪-কাস্টম-অর্ডার` ও `০৫-চেকআউট` (`CustomOrderPages.tsx`, `CheckoutPages.tsx`)।
 - `০৬-অ্যাকাউন্ট` ও `০৭-ডেস্ক` (`LoginPage.tsx`, `AccountPage.tsx`, `DeskPage.tsx`)।
 - `০৮-তথ্য-পাতা` (`InfoPages.tsx`)।
@@ -31,6 +32,7 @@
 ```bash
 npm run lint
 npm run build
+npx tsx src/components/catalog/__tests__/fabricsPage.test.ts
 npx tsx src/components/catalog/__tests__/productDetailPage.test.ts
 npx tsx src/components/catalog/__tests__/productsPage.test.ts
 npx tsx src/components/home/__tests__/homePage.test.ts

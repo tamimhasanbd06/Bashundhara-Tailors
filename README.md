@@ -13,10 +13,15 @@
 বিস্তারিত অবস্থা, বাকি কাজ ও পূর্বের সিদ্ধান্ত দেখুন:
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — স্থাপত্য অডিট ও Next.js App Router মাইগ্রেশন গাইড
 - [`docs/handoff/STATUS.md`](./docs/handoff/STATUS.md) — সম্পন্ন/বাকি ধাপ ও নিয়মের একক খাতা
-- [`docs/handoff/02-পোশাকের-বিস্তারিত-report.md`](./docs/handoff/02-পোশাকের-বিস্তারিত-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
-- [`docs/handoff/01-সকল-পোশাক-report.md`](./docs/handoff/01-সকল-পোশাক-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md`](./docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/02-পোশাকের-বিস্তারিত-report.md`](./docs/handoff/02-পোশাকের-বিস্তারিত-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/01-সকল-পোশাক-report.md`](./docs/handoff/01-সকল-পোশাক-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
 
 ## সর্বশেষ কমিট / আপডেট ইতিহাস
+- **`feat(catalog): implement fabrics catalog with F1-only weave sprite, URL color filter, and retail policy (03-কাপড়ের-ক্যাটালগ)`**
+  - `/fabrics` পেজকে `FabricsPageSection`-এ মডিউলার করা হয়েছে (`০১-কাপড়ের-কার্ড` ও `০২-খুচরা-বিক্রি`)।
+  - `পণ্যের-ছবি.png`-এর ৪র্থ ঘরের সবুজ বুনন কেবল `F1` কাপড়ে সীমাবদ্ধ রেখে বাকি কাপড়ে `swatchHex`-সহ `ছবি আসছে` ফলব্যাক, URL রং ছাঁকনি (`?color=...`), `স্টক শেষ` গার্ড, নিজের কাপড়ে অর্ডার CTA (`/custom-order?source=customer`), `L05` ছাড়া ২টি অনুমোদিত মাপ পদ্ধতি, ও `listFabrics` ত্রুটি/পুনঃচেষ্টা UI যুক্ত হয়েছে।
+  - `fabricsPage.test.ts` (৬/৬ পাস), `docs/handoff/STATUS.md`, `03-কাপড়ের-ক্যাটালগ-report.md` ও `README.md` হালনাগাদ করা হয়েছে।
 - **`feat(catalog): implement product detail view with approved sprite fallback, measurement checklist, and zoom modal (02-পোশাকের-বিস্তারিত)`**
   - `/products/:slug` পেজকে `ProductDetailPageSection`-এ মডিউলার করা হয়েছে (`০১-ছবি`, `০২-বিবরণ`, `০৩-করণীয়`)।
   - `পণ্যের-ছবি.png`-এর অনুমোদিত ঘর (`P1/P2/P3`) ও ভিন্ন রঙের পণ্যে (`P4`) `ছবি আসছে` ফলব্যাক, `Esc` ফোকাস ফেরতসহ বড় ছবির মোডাল, `মাপের-ছক.json` থেকে আবশ্যিক/ঐচ্ছিক মাপের তালিকা, `L05` ছাড়া ২টি অনুমোদিত মাপ পদ্ধতি, এবং ৪০৪/ত্রুটি-পুনঃচেষ্টা UI যুক্ত হয়েছে।
@@ -41,6 +46,7 @@ npm run build    # প্রোডাকশন বিল্ড
 
 ## পরীক্ষা চালানো
 ```bash
+npx tsx src/components/catalog/__tests__/fabricsPage.test.ts
 npx tsx src/components/catalog/__tests__/productDetailPage.test.ts
 npx tsx src/components/catalog/__tests__/productsPage.test.ts
 npx tsx src/components/home/__tests__/homePage.test.ts

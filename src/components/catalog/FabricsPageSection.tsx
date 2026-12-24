@@ -1,0 +1,293 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { RotateCw, Scissors, X } from 'lucide-react';
+import { toBnDigits } from '../../domain/format';
+import { Fabric } from '../../domain/types';
+import { tailorService } from '../../services';
+import { useApp } from '../../state/AppContext';
+import { DemoNotice, MoneyText } from '../DesignPrimitives';
+import { ProductSpriteTile } from '../home/HomeAssets';
+import {
+  buildCustomerFabricHref,
+  buildFabricQueryString,
+  FABRIC_COLOR_OPTIONS,
+  FABRIC_RETAIL_POLICY_NOTES,
+  getCatalogFabricSpriteCell,
+  isFabricAvailable,
+  parseFabricColorQuery,
+} from './fabricsHelpers';
+
+/**
+ * বসুন্ধরা টেইলার্স — ০৩-ক্যাটালগ / ০৩-কাপড়ের-ক্যাটালগ (/fabrics)
+ * ক্রম: শিরোনাম ও রং ছাঁকনি → ০১ কাপড়ের কার্ড (৪র্থ ঘর কেবল F1) → ০২ খুচরা বিক্রি ও নিজের কাপড়ের নীতি।
+ * UI থেকে সরাসরি fetch বা localStorage নিষিদ্ধ; কেবল tailorService পোর্ট ব্যবহৃত।
+ */
+export function FabricsPageSection() {
+  const { route, navigate, setDraft } = useApp();
+  const [color, setColor] = useState<string>(() => parseFabricColorQuery(route.params));
+  const [fabrics, setFabrics] = useState<Fabric[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const requestSeq = useRef(0);
+
+  // বাইরের লিংক থেকে query param বদলালে সিঙ্ক রাখা
+  const routeColor = parseFabricColorQuery(route.params);
+  useEffect(() => {
+    setColor((prev) => (prev === routeColor ? prev : routeColor));
+  }, [routeColor]);
+
+  const updateColor = useCallback((nextColor: string) => {
+    setColor(nextColor);
+    if (typeof window !== 'undefined') {
+      const targetHash = `#/fabrics${buildFabricQueryString(nextColor)}`;
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, '', targetHash);
+      }
+    }
+  }, []);
+
+  const loadFabrics = useCallback(async (selectedColor: string) => {
+    const seq = (requestSeq.current += 1);
+    setLoading(true);
+    setError(null);
+    try {
+      const list = await tailorService.listFabrics(selectedColor || undefined);
+      if (requestSeq.current !== seq) return;
+      setFabrics(list);
+    } catch {
+      if (requestSeq.current !== seq) return;
+      setError('কাপড়ের তালিকা লোড করা যায়নি। আপনার নির্বাচিত রং রেখেই আবার চেষ্টা করুন।');
+    } finally {
+      if (requestSeq.current === seq) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadFabrics(color);
+  }, [color, loadFabrics]);
+
+  return (
+    <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 space-y-10">
+      {/* শিরোনাম ও রং ছাঁকনি */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="font-display text-3xl font-bold text-ink">কাপড়ের ক্যাটালগ</h1>
+          <p className="text-sm text-ink-muted max-w-2xl">
+            দোকান থেকে কাপড় নিলে প্রতি গজের বিক্রয়মূল্য ও প্রাপ্যতা নিচে দেখুন। ক্রয়মূল্য গোপন রাখা হয় এবং সেলাই মজুরি আলাদাভাবে হিসাব করা হয়।
+          </p>
+        </div>
+
+        <div className="flex items-end gap-2 shrink-0">
+          <div className="space-y-1">
+            <label htmlFor="bt-fabric-color" className="block text-xs font-medium text-ink-muted">
+              রং অনুযায়ী ছাঁকুন
+            </label>
+            <select
+              id="bt-fabric-color"
+              value={color}
+              onChange={(e) => updateColor(e.target.value)}
+              className="border border-line-strong rounded-[10px] px-3 min-h-[44px] bg-white text-ink text-sm min-w-[160px]"
+            >
+              <option value="">সব রং</option>
+              {FABRIC_COLOR_OPTIONS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+          {color && (
+            <button
+              type="button"
+              onClick={() => updateColor('')}
+              className="inline-flex items-center gap-1 border border-line rounded-[10px] px-3 min-h-[44px] text-xs font-medium text-forest hover:bg-forest-soft cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>মুছুন</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ফলাফল সংখ্যা */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted border-b border-line pb-3">
+        <span aria-live="polite" className="tabular-nums">
+          {loading
+            ? 'কাপড়ের তালিকা লোড হচ্ছে…'
+            : error
+              ? 'তথ্য লোড করা যায়নি'
+              : `${toBnDigits(fabrics.length)}টি কাপড় পাওয়া গেছে`}
+        </span>
+        <span>অনুমোদিত সবুজ বুননের নমুনা ছবি কেবল F1 কাপড়ে দেখানো হয়।</span>
+      </div>
+
+      {/* উপাদান ০১ • কাপড়ের কার্ড */}
+      <section aria-label="কাপড়ের তালিকা">
+        {error ? (
+          <div
+            role="alert"
+            className="py-12 px-5 text-center border border-danger/40 rounded-[14px] bg-danger-soft space-y-4"
+          >
+            <p className="text-sm font-medium text-danger">{error}</p>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void loadFabrics(color)}
+              className="inline-flex items-center gap-2 bg-forest hover:bg-forest-hover text-white px-5 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer disabled:opacity-60"
+            >
+              <RotateCw className="w-4 h-4" aria-hidden="true" />
+              <span>আবার চেষ্টা করুন</span>
+            </button>
+          </div>
+        ) : loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" aria-busy="true">
+            {[1, 2, 3, 4].map((n) => (
+              <div
+                key={n}
+                className="h-80 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse"
+              />
+            ))}
+          </div>
+        ) : fabrics.length === 0 ? (
+          <div className="py-16 px-4 text-center border border-line rounded-[14px] bg-ivory-surface space-y-3">
+            <p className="text-lg font-semibold text-ink">এই রঙের কাপড় পাওয়া যায়নি</p>
+            <p className="text-sm text-ink-muted">
+              অন্য রং নির্বাচন করুন অথবা সব কাপড় দেখতে ছাঁকনি মুছে দিন।
+            </p>
+            <button
+              type="button"
+              onClick={() => updateColor('')}
+              className="bg-forest hover:bg-forest-hover text-white px-5 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer mt-2"
+            >
+              সব রং দেখুন
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {fabrics.map((fab) => {
+              const spriteCell = getCatalogFabricSpriteCell(fab);
+              const available = isFabricAvailable(fab);
+              return (
+                <article
+                  key={fab.id}
+                  className="border border-line rounded-[14px] overflow-hidden bg-ivory-surface flex flex-col"
+                >
+                  <ProductSpriteTile
+                    cell={spriteCell}
+                    alt={`${fab.nameBn} — ${fab.colorBn}`}
+                    swatchHex={fab.swatchHex}
+                    showSampleTag={Boolean(spriteCell)}
+                    className="w-full aspect-[4/3]"
+                  />
+
+                  <div className="p-4 flex flex-col flex-1">
+                    <div className="flex items-center justify-between gap-2 text-xs text-ink-muted mb-1">
+                      <span className="tabular-nums">{fab.code}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          aria-hidden="true"
+                          className="w-3 h-3 rounded-full border border-line-strong inline-block shrink-0"
+                          style={{ backgroundColor: fab.swatchHex }}
+                        />
+                        <span>{fab.colorBn}</span>
+                      </span>
+                    </div>
+
+                    <h2 className="font-semibold text-base text-ink mb-2">{fab.nameBn}</h2>
+
+                    <dl className="text-xs text-ink-muted space-y-1 mb-4 tabular-nums">
+                      <div className="flex justify-between gap-2">
+                        <dt>ধরন</dt>
+                        <dd className="text-ink text-right">{fab.typeBn}</dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt>প্রস্থ</dt>
+                        <dd className="text-ink">{toBnDigits(fab.widthIn)} ইঞ্চি</dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt>প্রাপ্য</dt>
+                        <dd className={available ? 'text-ink font-medium' : 'text-danger font-medium'}>
+                          {available ? `${toBnDigits(fab.availableYards)} গজ` : 'স্টক শেষ'}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="font-bold text-base text-ink mb-3 mt-auto">
+                      <MoneyText minor={fab.pricePerYardMinor} />
+                      <span className="text-xs font-normal text-ink-muted"> / গজ</span>
+                    </div>
+
+                    {available ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraft((prev) => ({
+                            ...prev,
+                            fabricSource: 'shop',
+                            fabricId: fab.id,
+                          }));
+                          navigate('/custom-order');
+                        }}
+                        className="w-full border border-forest text-forest bg-ivory-surface hover:bg-forest hover:text-white min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer transition-colors"
+                      >
+                        এই কাপড় নেব
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full border border-line bg-ivory text-ink-subtle min-h-[44px] rounded-[10px] text-sm font-medium cursor-not-allowed"
+                      >
+                        {fab.published ? 'স্টক শেষ' : 'বন্ধ — অর্ডার অযোগ্য'}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* উপাদান ০২ • খুচরা বিক্রি ও নিজের কাপড়ের নীতি */}
+      <section
+        aria-label="খুচরা বিক্রি ও কাপড়ের নীতি"
+        className="border border-line rounded-[14px] bg-ivory-surface p-6 md:p-8 space-y-6"
+      >
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-ink">
+              নিজের কাপড় আছে? সেলাইয়ের অর্ডার দিন
+            </h2>
+            <p className="text-sm text-ink-muted mt-1">
+              দোকান থেকে কাপড় কেনার বাধ্যবাধকতা নেই—আপনার পছন্দের কাপড়েও তৈরি করতে পারবেন।
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setDraft((prev) => ({ ...prev, fabricSource: 'customer', fabricId: undefined }));
+              navigate(buildCustomerFabricHref());
+            }}
+            className="inline-flex items-center justify-center gap-2 bg-forest hover:bg-forest-hover text-white px-5 min-h-[48px] rounded-[10px] text-sm font-semibold whitespace-nowrap cursor-pointer shrink-0"
+          >
+            <Scissors className="w-4 h-4" aria-hidden="true" />
+            <span>নিজের কাপড়ে অর্ডার করুন</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {FABRIC_RETAIL_POLICY_NOTES.map((note) => (
+            <div key={note.id} className="space-y-1.5 border-l-2 border-forest pl-4">
+              <h3 className="text-sm font-semibold text-ink">{note.titleBn}</h3>
+              <p className="text-xs text-ink-muted leading-relaxed">{note.descBn}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <DemoNotice />
+    </div>
+  );
+}

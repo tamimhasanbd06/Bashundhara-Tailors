@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { GarmentArt } from '../components/GarmentArt';
 import { ProductsPageSection } from '../components/catalog/ProductsPageSection';
 import { ProductDetailPageSection } from '../components/catalog/ProductDetailPageSection';
+import { FabricsPageSection } from '../components/catalog/FabricsPageSection';
 import { formatBdtFromMinor, parseLocaleDecimal, toBnDigits } from '../domain/format';
-import { Fabric, Product } from '../domain/types';
+import { Product } from '../domain/types';
 import { tailorService } from '../services';
 import { useApp } from '../state/AppContext';
 
@@ -16,83 +16,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
 }
 
 export function FabricsPage() {
-  const { navigate, setDraft } = useApp();
-  const [fabrics, setFabrics] = useState<Fabric[]>([]);
-  const [color, setColor] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      const list = await tailorService.listFabrics(color || undefined);
-      if (active) setFabrics(list);
-    })();
-    return () => {
-      active = false;
-    };
-  }, [color]);
-
-  return (
-    <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-ink mb-2">কাপড়ের ক্যাটালগ</h1>
-          <p className="text-sm text-ink-muted">
-            দোকান থেকে কাপড় নিলে প্রতি গজের দর ও প্রাপ্যতা নিচে দেখুন। ক্রয়মূল্য গোপন রাখা হয়।
-          </p>
-        </div>
-        <select
-          value={color}
-          onChange={(e) => setColor(e.target.value)}
-          aria-label="রং ছাঁকুন"
-          className="border border-line-strong rounded-md px-3 min-h-[44px] bg-white text-sm"
-        >
-          <option value="">সব রং</option>
-          <option value="গাঢ় সবুজ">গাঢ় সবুজ</option>
-          <option value="আইভরি">আইভরি</option>
-          <option value="সাদা">সাদা</option>
-          <option value="কালো">কালো</option>
-        </select>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {fabrics.map((fab) => (
-          <div key={fab.id} className="border border-line rounded-lg overflow-hidden bg-ivory-surface flex flex-col">
-            <GarmentArt
-              category="fabric"
-              tone={fab.swatchHex}
-              accent="#bca270"
-              label={fab.nameBn}
-              className="w-full h-40"
-            />
-            <div className="p-4 flex flex-col flex-1">
-              <div className="text-xs text-ink-muted mb-1">
-                {fab.code} · {fab.colorBn}
-              </div>
-              <h2 className="font-semibold text-base text-ink mb-2">{fab.nameBn}</h2>
-              <div className="text-xs text-ink-muted space-y-1 mb-4 tabular-nums">
-                <div>ধরন: {fab.typeBn}</div>
-                <div>প্রস্থ: {toBnDigits(fab.widthIn)} ইঞ্চি</div>
-                <div>প্রাপ্য: {toBnDigits(fab.availableYards)} গজ</div>
-              </div>
-              <div className="font-bold text-ink tabular-nums mb-3 mt-auto">
-                {formatBdtFromMinor(fab.pricePerYardMinor)} / গজ
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setDraft((prev) => ({ ...prev, fabricSource: 'shop', fabricId: fab.id }));
-                  navigate('/custom-order');
-                }}
-                className="w-full border border-forest text-forest hover:bg-forest hover:text-white min-h-[44px] rounded-md text-sm font-medium cursor-pointer"
-              >
-                এই কাপড় নেব
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  return <FabricsPageSection />;
 }
 
 export function PricingPage() {
