@@ -1,0 +1,76 @@
+A01 • হোমপেজ • সকল পাবলিক পেজ, /
+A02 • পোশাকের তালিকা • /, /products
+A03 • পোশাকের বিস্তারিত • /products/[slug]
+A04 • সেবা ও মজুরির তালিকা • /, /pricing, /desk/catalog
+A05 • পরিচিতি ও যোগাযোগ • সকল পাবলিক পেজ, /, /about, /contact
+A06 • সহায়তা ও নীতিমালা • /, /faq, /privacy-policy, /terms, /return-policy
+A07 • কাজের গ্যালারি ও রিভিউ • /, /gallery
+B01 • কাপড়ের উৎস • /custom-order
+B02 • কাপড়ের ক্যাটালগ • /fabrics
+B03 • নকশা বাছাই • /custom-order
+B04 • বিশেষ নির্দেশনা • /custom-order
+B05 • শুধু কাপড় বিক্রি • /fabrics
+C01 • কার জন্য পোশাক • /custom-order, /measure, /account/family, /desk/counter
+C02 • পোশাকভিত্তিক মাপ • /measure
+C03 • মাপ দেওয়ার পদ্ধতি • /measure
+C04 • মাপের গাইড ও যাচাই • /measurement-guide, /measure
+C05 • মাপের ইতিহাস • /measure, /account/measurements, /work/measure
+C06 • মাপ নেওয়ার সময় বুকিং • /account/appointments, /work/trial
+D01 • অর্ডার ব্যাগ • /cart
+D02 • খরচের বিবরণ • /cart, /checkout
+D03 • ডেলিভারি নির্বাচন • /checkout
+D04 • অর্ডার অনুরোধ • /checkout, /confirmation, /desk/order
+D05 • দ্রুত বা উৎসবের অর্ডার • /checkout, /desk/settings
+E01 • ডেমো প্রবেশ • /login, /account/profile
+E02 • আমার অর্ডার • /account, /account/orders, /account/order
+E03 • আমার মাপ ও ঠিকানা • /account/measurements, /account/addresses
+E04 • আমার হিসাব • /account, /account/bills
+E05 • আবার অর্ডার ও সংশোধন • /account/order, /account/support
+E06 • নিরাপদ লগইন • /login, /register, /help, /account/profile
+F01 • আজকের সারাংশ • /desk
+F02 • কাউন্টারে নতুন অর্ডার • /desk/counter
+F03 • ক্রেতার খাতা • /desk/customers
+F04 • সব অর্ডার • /desk/orders
+F05 • অর্ডারের বিস্তারিত • /desk/order
+F06 • দোকান ও ওয়েবসাইট সেটিংস • /desk/settings, /desk/catalog, /desk/team
+G01 • কাজ বণ্টন • /work/assign
+G02 • আমার কাজ ও কাজের স্লিপ • /work, /work/sew, /print/job
+G03 • কাজের ধাপ • /work, /work/measure, /work/cut, /work/sew, /work/quality
+G04 • ফিটিং সংশোধন • /work/trial, /work/quality
+G05 • আংশিক ডেলিভারি • /work/delivery, /print/delivery
+G06 • কারিগরের মজুরি • /work/wages
+H01 • সরবরাহকারীর খাতা • /stock/suppliers
+H02 • কাপড় গ্রহণ • /stock/receive
+H03 • রোলভিত্তিক মজুত • /work/cut, /stock/rolls
+H04 • গ্রাহকের কাপড় • /work/cut, /stock/custody
+H05 • ক্রয় ও ফেরত • /stock/purchase
+H06 • স্টক সতর্কতা • /stock/rolls
+I01 • বিল ও মানি রিসিট • /desk/counter, /finance/invoices, /print/order, /print/bill, /print/receipt
+I02 • পেমেন্ট ডেমো • /account/pay, /finance/receive
+I03 • অগ্রিম ও বকেয়া • /account/bills, /finance/receive
+I04 • দৈনিক ক্যাশবুক • /finance/cash
+I05 • লাইভ গেটওয়ে • /account/pay
+I06 • হিসাব ও লাভ-ক্ষতি • /finance/expenses, /finance/accounts
+J01 • মালিকের রিপোর্ট • /desk, /desk/reports
+J02 • ডেমো ডেটা ও পরীক্ষা • সকল পাবলিক পেজ
+J03 • বার্তা পাঠানো • /account/messages
+J04 • ফ্রাপে ও ইআরপি সংযোগ • স্থাপত্য বা সম্প্রসারণের নথি দেখুন
+J05 • নিরাপত্তা ও পুনরুদ্ধার • স্থাপত্য বা সম্প্রসারণের নথি দেখুন
+J06 • একাধিক শাখা • স্থাপত্য বা সম্প্রসারণের নথি দেখুন
+K01 • অর্ডার অনুসন্ধান • /track-order
+K02 • দায়িত্বভেদে কাজের পর্দা • /desk/team
+K03 • প্রিন্টের আলাদা ছাঁচ • /print/order, /print/measure, /print/job, /print/bill, /print/receipt, /print/delivery
+K04 • পছন্দের তালিকা • /products/[slug], /account/favorites
+K05 • অভিযোগ ও সহায়তা • /account/support, /desk/support
+K06 • প্রচার ও ছাড় • /checkout
+K07 • বার্তা কেন্দ্র • /account/messages
+L01 • ক্যালেন্ডার ও ধারণক্ষমতা • /work/assign
+L02 • বারকোড ও কিউআর • /stock/receive
+L03 • প্রাতিষ্ঠানিক অর্ডার • স্থাপত্য বা সম্প্রসারণের নথি দেখুন
+L04 • প্রতিবেদন রপ্তানি • /desk/reports
+L05 • বাসায় মাপ • স্থাপত্য বা সম্প্রসারণের নথি দেখুন
+L06 • লয়্যালটি • স্থাপত্য বা সম্প্রসারণের নথি দেখুন
+L07 • অ্যাপের মতো ব্যবহার • স্থাপত্য বা সম্প্রসারণের নথি দেখুন
+L08 • বাংলা সহকারী • স্থাপত্য বা সম্প্রসারণের নথি দেখুন
+L09 • নকশার পরামর্শ • স্থাপত্য বা সম্প্রসারণের নথি দেখুন
+L10 • ভার্চুয়াল ট্রায়াল • স্থাপত্য বা সম্প্রসারণের নথি দেখুন

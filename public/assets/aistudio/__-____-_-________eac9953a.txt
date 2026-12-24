@@ -1,0 +1,12 @@
+বসুন্ধরা টেইলার্স • সার্ভার ধাপ ০৮ • অর্ডার-ও-অনুমোদন
+দায়িত্ব • ক্রেতা, কাউন্টার ও ম্যানেজার
+পূর্বশর্ত • ০৭-মাপ-ও-সংস্করণ এর ফল মিলিয়ে নিন।
+
+প্রস্তাবিত স্কিমা ও কনফিগারেশন
+BT Order(customer,channel,state,quote_version,requested_date,promised_date,sales_order Link,revision)
+BT Piece(order Link,wearer,item,source,design_snapshot,measurement_snapshot,status,piece_no)
+unique order+piece_no
+BT Request(actor,action,key,payload_digest,result_ref) unique actor+action+key
+
+এই সংজ্ঞা ইনস্টল করা স্ট্যান্ডার্ড ফিল্ডের সঙ্গে তুলনা করুন। BT উপসর্গেরগুলো প্রস্তাবিত কাস্টম DocType। Link এর গন্তব্য, আবশ্যকতা, অনুমোদিত মান, সূচি ও মুছে ফেলার আচরণ লিখে মাইগ্রেশন তৈরি করুন। অর্থের জন্য Currency, পরিমাণের জন্য নির্ধারিত দশমিক নির্ভুলতা। পুরোনো ডেটায় নতুন আবশ্যক ফিল্ড হলে আগে ঐচ্ছিক, যাচাইকৃত মান বসিয়ে তারপর বাধ্যতামূলক করুন।
+নিয়ম • এক চাবিতে ভিন্ন তথ্য প্রত্যাখ্যান। পুরোনো revision এ দ্বন্দ্ব। কাটিংয়ের পরে বাতিলে উপকরণ ও ফেরত পর্যালোচনা

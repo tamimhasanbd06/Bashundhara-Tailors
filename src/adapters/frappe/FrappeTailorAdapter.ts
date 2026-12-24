@@ -4,6 +4,7 @@ import {
   DeliveryMethod,
   DemoStoreState,
   DeskSummary,
+  ErrorCode,
   Fabric,
   FaqItem,
   GarmentCategory,
@@ -28,8 +29,63 @@ import { OrderRequestPayload, TailorServicePort } from '../../services/contracts
 /**
  * Frappe / ERPNext v16 অ্যাডাপ্টার চুক্তি
  * ব্যাকএন্ড পর্বে `/api/method/bashundhara_tailors.api.v1.*` এর সঙ্গে সংযুক্ত হবে।
- * UI স্তরে কোনো DocType নাম বা message envelope প্রকাশ করা হয় না।
+ * UI স্তরে কোনো DocType নাম বা কাঁচা Frappe message envelope প্রকাশ করা হয় না।
  */
+
+export interface FrappeOrderSummaryPayload {
+  id: string;
+  revision: number;
+  state: OrderRecord['state'];
+  total_minor: number;
+}
+
+export interface FrappeEnvelope<T> {
+  message: {
+    data: T;
+  };
+}
+
+export function mapFrappeHttpError(status: number, errorCode?: string, field?: string): ServiceError {
+  if (status === 401 || errorCode === 'UNAUTHENTICATED') {
+    return new ServiceError('UNAUTHENTICATED', 'প্রবেশ করুন।');
+  }
+  if (status === 403 || errorCode === 'FORBIDDEN') {
+    return new ServiceError('FORBIDDEN', 'অনুমতি নেই।');
+  }
+  if (status === 409 && errorCode === 'STALE_VERSION') {
+    return new ServiceError('STALE_VERSION', 'নতুন তথ্য দেখে আবার নিশ্চিত করুন।');
+  }
+  if (errorCode === 'OUT_OF_STOCK') {
+    return new ServiceError('OUT_OF_STOCK', 'পর্যাপ্ত কাপড় নেই।');
+  }
+  if (status === 422 || status === 400 || errorCode === 'VALIDATION') {
+    return new ServiceError('VALIDATION', 'সংশ্লিষ্ট ঘরের তথ্য সঠিকভাবে দিন।', field);
+  }
+  if (status === 404) {
+    return new ServiceError('NOT_FOUND', 'তথ্য পাওয়া যায়নি।');
+  }
+  return new ServiceError('NETWORK', 'সার্ভারের সঙ্গে সংযোগ পাওয়া যায়নি। পরে আবার চেষ্টা করুন।');
+}
+
+export function unwrapFrappeEnvelope<T>(envelope: FrappeEnvelope<T>): T {
+  if (!envelope || typeof envelope !== 'object' || !('message' in envelope) || !envelope.message?.data) {
+    throw new ServiceError('NETWORK', 'সার্ভার থেকে অপ্রত্যাশিত উত্তর পাওয়া গেছে।');
+  }
+  return envelope.message.data;
+}
+
+export function mapFrappeOrderSummaryToDomain(
+  envelope: FrappeEnvelope<FrappeOrderSummaryPayload>,
+): Pick<OrderRecord, 'id' | 'revision' | 'state' | 'totalMinor'> {
+  const data = unwrapFrappeEnvelope(envelope);
+  return {
+    id: data.id,
+    revision: data.revision,
+    state: data.state,
+    totalMinor: data.total_minor,
+  };
+}
+
 export class FrappeTailorAdapter implements TailorServicePort {
   readonly source = 'frappe' as const;
   private readonly baseUrl: string;
@@ -144,3 +200,5 @@ export class FrappeTailorAdapter implements TailorServicePort {
     return this.notConnected();
   }
 }
+
+export type FrappeMappedErrorCode = ErrorCode;

@@ -1,7 +1,140 @@
-import { DemoStoreState } from '../domain/types';
+import seedAsset from './নমুনা-তথ্য.json';
+import measurementAsset from './মাপের-ছক.json';
+import {
+  DemoStoreState,
+  GarmentCategory,
+  MeasurementTemplate,
+  OrderPiece,
+  PaymentEntry,
+  PaymentMethod,
+} from '../domain/types';
+import { paymentMethodLabelBn } from '../domain/format';
 
-export const DEMO_SCHEMA_VERSION = 1;
-export const DEMO_SEED_VERSION = 2;
+/**
+ * বসুন্ধরা টেইলার্স — একমাত্র প্রাথমিক Seed উৎস
+ * সরাসরি ০৫-অ্যাসেট/নমুনা-তথ্য.json ও ০৫-অ্যাসেট/মাপের-ছক.json থেকে গঠিত।
+ * বাসায় গিয়ে মাপ নেওয়া (L05) চূড়ান্ত সিদ্ধান্তে সম্পূর্ণ বাদ।
+ */
+
+export const DEMO_SCHEMA_VERSION = seedAsset.schemaVersion;
+export const DEMO_SEED_VERSION = 3;
+
+const GARMENT_LABEL_BN: Record<GarmentCategory, string> = {
+  panjabi: 'পাঞ্জাবি',
+  jubba: 'জুব্বা',
+  pajama: 'পায়জামা',
+};
+
+const MEASUREMENT_GUIDE_BY_LABEL: Record<string, { guideBn: string; minIn: number; maxIn: number }> = {
+  'লম্বা': { guideBn: 'কাঁধের শীর্ষ থেকে নিচের পাড় পর্যন্ত সোজা মাপ (পায়জামায় কোমর থেকে গোড়ালি)।', minIn: 24, maxIn: 66 },
+  'বুক': { guideBn: 'বুকের প্রশস্ত অংশে ফিতা পিঠে সমান্তরাল রেখে গোল মাপ।', minIn: 24, maxIn: 60 },
+  'পেট': { guideBn: 'পেটের স্বাভাবিক অংশে আরামদায়ক গোল মাপ।', minIn: 22, maxIn: 58 },
+  'কাঁধ': { guideBn: 'এক কাঁধের প্রান্ত থেকে অন্য কাঁধের প্রান্ত পর্যন্ত।', minIn: 12, maxIn: 26 },
+  'হাতা': { guideBn: 'কাঁধ থেকে পছন্দের দৈর্ঘ্য বা কবজি পর্যন্ত।', minIn: 14, maxIn: 30 },
+  'গলা': { guideBn: 'গলার চারপাশে এক আঙুল ফাঁকা রেখে মাপ।', minIn: 11, maxIn: 22 },
+  'কবজি': { guideBn: 'কবজির আরামদায়ক গোল মাপ।', minIn: 6, maxIn: 14 },
+  'নিচের ঘের': { guideBn: 'পোশাকের নিচের অংশের মোট ঘের।', minIn: 28, maxIn: 80 },
+  'হিপ': { guideBn: 'হিপের সবচেয়ে প্রশস্ত অংশে সমান্তরাল গোল মাপ।', minIn: 26, maxIn: 64 },
+  'কোমর': { guideBn: 'যেখানে পায়জামা বাঁধবেন সেই অংশের গোল মাপ।', minIn: 20, maxIn: 56 },
+  'রান': { guideBn: 'উরুর প্রশস্ত অংশের আরামদায়ক মাপ।', minIn: 14, maxIn: 38 },
+  'মুহুরি': { guideBn: 'পায়ের নিচের ঘের বা মুখের মাপ।', minIn: 5, maxIn: 22 },
+};
+
+const baseProductFee = new Map<string, number>(
+  seedAsset.products.map((p) => [p.id, p.fee_minor]),
+);
+const wearerById = new Map(seedAsset.wearers.map((w) => [w.id, w]));
+const customerById = new Map(seedAsset.customers.map((c) => [c.id, c]));
+const productTitleById = new Map(seedAsset.products.map((p) => [p.id, p.title]));
+const primarySupplier = seedAsset.suppliers[0];
+const primaryRoll = seedAsset.rolls[0];
+const primaryOrder = seedAsset.orders[0];
+
+const derivedTemplates: MeasurementTemplate[] = measurementAsset.map((tpl) => {
+  const garment = tpl.garment as GarmentCategory;
+  return {
+    garment,
+    labelBn: GARMENT_LABEL_BN[garment],
+    version: tpl.version,
+    dimensions: tpl.fields.map((f) => {
+      const meta = MEASUREMENT_GUIDE_BY_LABEL[f.label] ?? {
+        guideBn: 'মাস্টারের নির্দেশনা অনুযায়ী ফিতা সমান্তরাল রেখে মাপ নিন। নিজে থেকে সেলাইয়ের ছাড় যোগ করবেন না।',
+        minIn: 4,
+        maxIn: 80,
+      };
+      return {
+        code: f.code,
+        labelBn: f.label,
+        guideBn: meta.guideBn,
+        required: f.required,
+        minIn: meta.minIn,
+        maxIn: meta.maxIn,
+      };
+    }),
+  };
+});
+
+const derivedPayments: PaymentEntry[] = (() => {
+  let runningDue = primaryOrder.total_minor;
+  return seedAsset.payments.map((pay, idx) => {
+    const method: PaymentMethod = pay.mode.toLowerCase() === 'cash' ? 'cash' : 'bkash';
+    runningDue -= pay.amount_minor;
+    return {
+      id: pay.id,
+      receiptNo: `MR-2026-00${idx + 1}`,
+      orderId: pay.order,
+      customerId: primaryOrder.customer,
+      amountMinor: pay.amount_minor,
+      method,
+      methodLabelBn:
+        pay.mode === 'Cash'
+          ? paymentMethodLabelBn('cash')
+          : 'ডেমো ওয়ালেট (নমুনা)',
+      reference: `${pay.mode.toUpperCase()}-${pay.id}`,
+      state: pay.state === 'Received' ? 'Succeeded' : 'Pending',
+      collectedBy: pay.mode === 'Cash' ? 'ক্যাশিয়ার (নমুনা)' : 'অনলাইন ডেমো',
+      createdAtUtc: idx === 0 ? '2026-12-18T08:15:00Z' : '2026-12-20T10:30:00Z',
+      balanceAfterMinor: runningDue,
+    };
+  });
+})();
+
+const totalPaidMinor = derivedPayments
+  .filter((p) => p.state === 'Succeeded')
+  .reduce((sum, p) => sum + p.amountMinor, 0);
+
+const derivedPieces: OrderPiece[] = primaryOrder.pieces.map((pc, idx) => {
+  const category = pc.item as GarmentCategory;
+  const feeMinor = baseProductFee.get(pc.item) ?? 80000;
+  const wearer = wearerById.get(pc.wearer);
+  return {
+    id: pc.id,
+    pieceNo: `${primaryOrder.id}-${String.fromCharCode(65 + idx)}`,
+    orderId: primaryOrder.id,
+    wearerId: pc.wearer,
+    wearerNameBn: wearer?.name ?? pc.wearer,
+    productId: category === 'panjabi' ? 'P1' : category === 'jubba' ? 'P2' : 'P3',
+    productNameBn: productTitleById.get(pc.item) ?? GARMENT_LABEL_BN[category],
+    category,
+    fabricSource: pc.source === 'customer' ? 'customer' : 'shop',
+    custodyTag: pc.source === 'customer' ? 'CUST-001' : undefined,
+    designSnapshot:
+      category === 'jubba'
+        ? { collar: 'ব্যান্ড কলার', fit: 'রিল্যাক্সড ফিট' }
+        : { collar: 'ব্যান্ড কলার', sleeve: 'ফুল হাতা', fit: 'রেগুলার ফিট' },
+    specialNote: 'মাপ বাকি — দোকানে বা অনলাইনে মাপ পাওয়ার পর কাটিং শুরু হবে',
+    measurementMode: 'shop',
+    measurementSnapshot: null,
+    measurementVerified: false,
+    status: 'PendingMeasurement',
+    assignedTo: 'মাস্টার (নমুনা)',
+    dueDate: '2026-12-29',
+    stitchingMinor: feeMinor,
+    fabricMinor: 0,
+    extrasMinor: 0,
+    qcPassed: false,
+  };
+});
 
 export const INITIAL_DEMO_SEED: DemoStoreState = {
   schemaVersion: DEMO_SCHEMA_VERSION,
@@ -24,55 +157,35 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
     displayName: 'অতিথি',
     roleLabelBn: 'অতিথি',
   },
-  customers: [
-    {
-      id: 'C1',
-      nameBn: 'রাহুল আহমেদ (নমুনা)',
-      mobile: '01700000001',
-      mobileMasked: '০১৭••••০০১',
-    },
-    {
-      id: 'C2',
-      nameBn: 'ফারহান করিম (নমুনা)',
-      mobile: '01700000002',
-      mobileMasked: '০১৭••••০০২',
-    },
-  ],
-  wearers: [
-    {
-      id: 'W1',
-      customerId: 'C1',
-      displayName: 'রাহুল আহমেদ',
-      relationship: 'self',
-      relationshipLabelBn: 'নিজের জন্য',
-      active: true,
-    },
-    {
-      id: 'W2',
-      customerId: 'C1',
-      displayName: 'সাদিক আহমেদ (পুত্র)',
-      relationship: 'family',
-      relationshipLabelBn: 'পরিবারের সদস্য',
-      active: true,
-    },
-    {
-      id: 'W3',
-      customerId: 'C2',
-      displayName: 'ফারহান করিম',
-      relationship: 'self',
-      relationshipLabelBn: 'নিজের জন্য',
-      active: true,
-    },
-  ],
+  customers: seedAsset.customers.map((c, idx) => ({
+    id: c.id,
+    nameBn: c.name,
+    mobile: idx === 0 ? '01700000001' : '01700000002',
+    mobileMasked: idx === 0 ? '০১৭••••০০১' : '০১৭••••০০২',
+  })),
+  wearers: seedAsset.customers.flatMap((c) =>
+    c.wearers.map((wid) => {
+      const w = wearerById.get(wid);
+      const isSelf = (w?.name ?? '') === 'নিজে';
+      return {
+        id: wid,
+        customerId: c.id,
+        displayName: w?.name ?? wid,
+        relationship: isSelf ? 'self' : 'family',
+        relationshipLabelBn: isSelf ? 'নিজের জন্য' : 'পরিবারের সদস্য',
+        active: true,
+      };
+    }),
+  ),
   addresses: [
     {
       id: 'ADDR-1',
       customerId: 'C1',
-      recipient: 'রাহুল আহমেদ',
+      recipient: customerById.get('C1')?.name ?? 'নমুনা ক্রেতা',
       phone: '01700000001',
       district: 'ঢাকা',
       area: 'নমুনা এলাকা',
-      details: 'বাড়ি ১২, সড়ক ৪ (কাল্পনিক ঠিকানা)',
+      details: 'বাড়ি ১২, সড়ক ৪ (কাল্পনিক ডেলিভারি ঠিকানা)',
       isPrimary: true,
     },
   ],
@@ -81,12 +194,12 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
       id: 'P1',
       slug: 'classic-emerald-panjabi',
       code: 'BT-PNJ-01',
-      nameBn: 'ক্লাসিক গাঢ় সবুজ পাঞ্জাবি',
+      nameBn: 'পাঞ্জাবি (ক্লাসিক গাঢ় সবুজ)',
       category: 'panjabi',
       categoryLabelBn: 'পাঞ্জাবি',
       colorBn: 'গাঢ় সবুজ',
       materialBn: 'মিশরীয় সুতি (নমুনা)',
-      stitchingMinor: 80000,
+      stitchingMinor: baseProductFee.get('panjabi') ?? 80000,
       estimatedDaysMin: 5,
       estimatedDaysMax: 7,
       fitBn: 'রেগুলার ফিট',
@@ -95,19 +208,19 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
       featured: true,
       published: true,
       visualTone: '#184936',
-      visualAccent: '#bca270',
+      visualAccent: '#b89b63',
       requiredFabricYards: '2.5',
     },
     {
       id: 'P2',
       slug: 'royal-ivory-jubba',
       code: 'BT-JUB-01',
-      nameBn: 'রাজকীয় আইভরি জুব্বা',
+      nameBn: 'জুব্বা (আইভরি)',
       category: 'jubba',
       categoryLabelBn: 'জুব্বা',
       colorBn: 'আইভরি',
       materialBn: 'লিনেন ব্লেন্ড (নমুনা)',
-      stitchingMinor: 110000,
+      stitchingMinor: baseProductFee.get('jubba') ?? 140000,
       estimatedDaysMin: 7,
       estimatedDaysMax: 10,
       fitBn: 'রিল্যাক্সড ফিট',
@@ -123,12 +236,12 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
       id: 'P3',
       slug: 'tailored-cotton-pajama',
       code: 'BT-PJM-01',
-      nameBn: 'টেইলার্ড সুতি পায়জামা',
+      nameBn: 'পায়জামা (সুতি সাদা)',
       category: 'pajama',
       categoryLabelBn: 'পায়জামা',
       colorBn: 'সাদা',
       materialBn: 'নরম সুতি (নমুনা)',
-      stitchingMinor: 40000,
+      stitchingMinor: baseProductFee.get('pajama') ?? 40000,
       estimatedDaysMin: 3,
       estimatedDaysMax: 5,
       fitBn: 'স্ট্রেট ফিট',
@@ -144,12 +257,12 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
       id: 'P4',
       slug: 'heritage-charcoal-panjabi',
       code: 'BT-PNJ-02',
-      nameBn: 'হেরিটেজ চারকোল পাঞ্জাবি',
+      nameBn: 'পাঞ্জাবি (হেরিটেজ চারকোল)',
       category: 'panjabi',
       categoryLabelBn: 'পাঞ্জাবি',
       colorBn: 'কালো',
       materialBn: 'টেক্সচার্ড কটন (নমুনা)',
-      stitchingMinor: 95000,
+      stitchingMinor: baseProductFee.get('panjabi') ?? 80000,
       estimatedDaysMin: 6,
       estimatedDaysMax: 8,
       fitBn: 'স্লিম ফিট',
@@ -158,7 +271,7 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
       featured: true,
       published: true,
       visualTone: '#1d2420',
-      visualAccent: '#bca270',
+      visualAccent: '#b89b63',
       requiredFabricYards: '2.5',
     },
   ],
@@ -171,9 +284,9 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
       colorBn: 'গাঢ় সবুজ',
       swatchHex: '#184936',
       widthIn: '56',
-      pricePerYardMinor: 45000,
-      availableYards: '75',
-      reservedYards: '25',
+      pricePerYardMinor: primaryRoll.sell_minor,
+      availableYards: String(Number(primaryRoll.qty) - Number(primaryRoll.reserved)),
+      reservedYards: String(Number(primaryRoll.reserved)),
       published: true,
     },
     {
@@ -238,41 +351,7 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
     { id: 'muh-plain', group: 'muhuri', groupLabelBn: 'মুহুরি', labelBn: 'সাধারণ মুহুরি', feeMinor: 0, categories: ['pajama'] },
     { id: 'muh-stiff', group: 'muhuri', groupLabelBn: 'মুহুরি', labelBn: 'বখরম মুহুরি', feeMinor: 4000, categories: ['pajama'] },
   ],
-  measurementTemplates: [
-    {
-      garment: 'panjabi',
-      labelBn: 'পাঞ্জাবি',
-      version: 1,
-      dimensions: [
-        { code: 'length', labelBn: 'লম্বা', guideBn: 'কাঁধের শীর্ষ থেকে নিচের পাড় পর্যন্ত সোজা মাপ।', required: true, minIn: 30, maxIn: 52 },
-        { code: 'chest', labelBn: 'বুক', guideBn: 'বুকের সবচেয়ে প্রশস্ত অংশে ফিতা সমান রেখে গোল মাপ।', required: true, minIn: 24, maxIn: 58 },
-        { code: 'shoulder', labelBn: 'কাঁধ', guideBn: 'এক কাঁধের সেলাই থেকে অন্য কাঁধের সেলাই পর্যন্ত।', required: true, minIn: 12, maxIn: 25 },
-        { code: 'sleeve', labelBn: 'হাতা', guideBn: 'কাঁধের সেলাই থেকে কবজি পর্যন্ত মাপ।', required: true, minIn: 14, maxIn: 30 },
-        { code: 'neck', labelBn: 'গলা', guideBn: 'গলার চারপাশে এক আঙুল ফাঁকা রেখে মাপ।', required: false, minIn: 11, maxIn: 22 },
-      ],
-    },
-    {
-      garment: 'jubba',
-      labelBn: 'জুব্বা',
-      version: 1,
-      dimensions: [
-        { code: 'length', labelBn: 'লম্বা', guideBn: 'কাঁধের শীর্ষ থেকে গোড়ালি পর্যন্ত মাপ।', required: true, minIn: 40, maxIn: 66 },
-        { code: 'chest', labelBn: 'বুক', guideBn: 'বুকের প্রশস্ত অংশে আরামদায়ক গোল মাপ।', required: true, minIn: 28, maxIn: 60 },
-        { code: 'shoulder', labelBn: 'কাঁধ', guideBn: 'দুই কাঁধের প্রান্তের মধ্যবর্তী দূরত্ব।', required: true, minIn: 13, maxIn: 25 },
-        { code: 'sleeve', labelBn: 'হাতা', guideBn: 'কাঁধ থেকে কবজি পর্যন্ত।', required: true, minIn: 16, maxIn: 30 },
-      ],
-    },
-    {
-      garment: 'pajama',
-      labelBn: 'পায়জামা',
-      version: 1,
-      dimensions: [
-        { code: 'waist', labelBn: 'কোমর', guideBn: 'যেখানে পায়জামা বাঁধবেন সেই অংশের গোল মাপ।', required: true, minIn: 20, maxIn: 54 },
-        { code: 'length', labelBn: 'লম্বা', guideBn: 'কোমর থেকে গোড়ালির নিচ পর্যন্ত।', required: true, minIn: 24, maxIn: 48 },
-        { code: 'muhuri', labelBn: 'মুহুরি', guideBn: 'পায়ের নিচের ঘের বা মুখের মাপ।', required: true, minIn: 5, maxIn: 22 },
-      ],
-    },
-  ],
+  measurementTemplates: derivedTemplates,
   measurements: [
     {
       id: 'M-101',
@@ -282,13 +361,14 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
       revision: 1,
       unit: 'in',
       values: {
-        length: { code: 'length', rawInput: '42', unit: 'in', canonicalMm: 1066.8 },
-        chest: { code: 'chest', rawInput: '38', unit: 'in', canonicalMm: 965.2 },
-        shoulder: { code: 'shoulder', rawInput: '17.5', unit: 'in', canonicalMm: 444.5 },
-        sleeve: { code: 'sleeve', rawInput: '24', unit: 'in', canonicalMm: 609.6 },
+        panjabi_1: { code: 'panjabi_1', rawInput: '42', unit: 'in', canonicalMm: 1066.8 },
+        panjabi_2: { code: 'panjabi_2', rawInput: '38', unit: 'in', canonicalMm: 965.2 },
+        panjabi_3: { code: 'panjabi_3', rawInput: '35', unit: 'in', canonicalMm: 889.0 },
+        panjabi_4: { code: 'panjabi_4', rawInput: '17.5', unit: 'in', canonicalMm: 444.5 },
+        panjabi_5: { code: 'panjabi_5', rawInput: '24', unit: 'in', canonicalMm: 609.6 },
       },
-      measuredBy: 'মাস্টার করিম (নমুনা)',
-      verifiedBy: 'মাস্টার করিম (নমুনা)',
+      measuredBy: 'মাস্টার (নমুনা)',
+      verifiedBy: 'মাস্টার (নমুনা)',
       verifiedAtUtc: '2026-12-10T06:00:00Z',
       createdAtUtc: '2026-12-10T05:30:00Z',
       status: 'Verified',
@@ -301,12 +381,13 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
       revision: 1,
       unit: 'in',
       values: {
-        waist: { code: 'waist', rawInput: '32', unit: 'in', canonicalMm: 812.8 },
-        length: { code: 'length', rawInput: '39', unit: 'in', canonicalMm: 990.6 },
-        muhuri: { code: 'muhuri', rawInput: '14', unit: 'in', canonicalMm: 355.6 },
+        pajama_1: { code: 'pajama_1', rawInput: '32', unit: 'in', canonicalMm: 812.8 },
+        pajama_2: { code: 'pajama_2', rawInput: '38', unit: 'in', canonicalMm: 965.2 },
+        pajama_3: { code: 'pajama_3', rawInput: '39', unit: 'in', canonicalMm: 990.6 },
+        pajama_5: { code: 'pajama_5', rawInput: '14', unit: 'in', canonicalMm: 355.6 },
       },
-      measuredBy: 'মাস্টার করিম (নমুনা)',
-      verifiedBy: 'মাস্টার করিম (নমুনা)',
+      measuredBy: 'মাস্টার (নমুনা)',
+      verifiedBy: 'মাস্টার (নমুনা)',
       verifiedAtUtc: '2026-12-10T06:10:00Z',
       createdAtUtc: '2026-12-10T05:45:00Z',
       status: 'Verified',
@@ -314,177 +395,64 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
   ],
   orders: [
     {
-      id: 'BT-1001',
-      revision: 2,
-      customerId: 'C1',
-      customerNameBn: 'রাহুল আহমেদ (নমুনা)',
+      id: primaryOrder.id,
+      revision: primaryOrder.revision,
+      customerId: primaryOrder.customer,
+      customerNameBn: customerById.get(primaryOrder.customer)?.name ?? 'নমুনা ক্রেতা',
       customerMobileMasked: '০১৭••••০০১',
       channel: 'counter',
-      state: 'InProduction',
+      state: 'Confirmed',
       deliveryMethod: 'pickup',
       requestedDate: '2026-12-28',
       promisedDate: '2026-12-29',
-      quoteVersion: 'Q-1001',
-      stitchingMinor: 200000,
-      fabricMinor: 100000,
+      quoteVersion: 'Q1',
+      stitchingMinor: primaryOrder.total_minor,
+      fabricMinor: 0,
       extrasMinor: 0,
       deliveryMinor: 0,
       discountMinor: 0,
-      totalMinor: 300000,
-      paidMinor: 150000,
-      dueMinor: 150000,
+      totalMinor: primaryOrder.total_minor,
+      paidMinor: totalPaidMinor,
+      dueMinor: primaryOrder.total_minor - totalPaidMinor,
       createdAtUtc: '2026-12-18T08:00:00Z',
-      pieces: [
-        {
-          id: 'PC-1001-1',
-          pieceNo: 'BT-1001-A',
-          orderId: 'BT-1001',
-          wearerId: 'W1',
-          wearerNameBn: 'রাহুল আহমেদ',
-          productId: 'P1',
-          productNameBn: 'ক্লাসিক গাঢ় সবুজ পাঞ্জাবি',
-          category: 'panjabi',
-          fabricSource: 'shop',
-          fabricId: 'F1',
-          fabricNameBn: 'গাঢ় সবুজ প্রিমিয়াম সুতি',
-          designSnapshot: { collar: 'ব্যান্ড কলার', sleeve: 'ফুল হাতা', fit: 'রেগুলার ফিট' },
-          specialNote: 'গলায় সাধারণ সেলাই',
-          measurementMode: 'previous',
-          measurementSnapshot: [
-            { code: 'length', rawInput: '42', unit: 'in', canonicalMm: 1066.8 },
-            { code: 'chest', rawInput: '38', unit: 'in', canonicalMm: 965.2 },
-            { code: 'shoulder', rawInput: '17.5', unit: 'in', canonicalMm: 444.5 },
-            { code: 'sleeve', rawInput: '24', unit: 'in', canonicalMm: 609.6 },
-          ],
-          measurementVerified: true,
-          status: 'Sewing',
-          assignedTo: 'দর্জি জামাল',
-          trialDate: '2026-12-26',
-          dueDate: '2026-12-29',
-          stitchingMinor: 80000,
-          fabricMinor: 100000,
-          extrasMinor: 0,
-          qcPassed: false,
-        },
-        {
-          id: 'PC-1001-2',
-          pieceNo: 'BT-1001-B',
-          orderId: 'BT-1001',
-          wearerId: 'W1',
-          wearerNameBn: 'রাহুল আহমেদ',
-          productId: 'P3',
-          productNameBn: 'টেইলার্ড সুতি পায়জামা',
-          category: 'pajama',
-          fabricSource: 'customer',
-          custodyTag: 'CUST-001',
-          designSnapshot: { waist: 'ফিতা (ড্র-স্ট্রিং)', muhuri: 'সাধারণ মুহুরি' },
-          specialNote: 'নিজের কাপড় ৫ গজ থেকে কাটা হবে',
-          measurementMode: 'previous',
-          measurementSnapshot: [
-            { code: 'waist', rawInput: '32', unit: 'in', canonicalMm: 812.8 },
-            { code: 'length', rawInput: '39', unit: 'in', canonicalMm: 990.6 },
-            { code: 'muhuri', rawInput: '14', unit: 'in', canonicalMm: 355.6 },
-          ],
-          measurementVerified: true,
-          status: 'Ready',
-          assignedTo: 'দর্জি রফিক',
-          dueDate: '2026-12-29',
-          stitchingMinor: 40000,
-          fabricMinor: 0,
-          extrasMinor: 0,
-          qcPassed: true,
-        },
-        {
-          id: 'PC-1001-3',
-          pieceNo: 'BT-1001-C',
-          orderId: 'BT-1001',
-          wearerId: 'W2',
-          wearerNameBn: 'সাদিক আহমেদ (পুত্র)',
-          productId: 'P1',
-          productNameBn: 'ক্লাসিক গাঢ় সবুজ পাঞ্জাবি',
-          category: 'panjabi',
-          fabricSource: 'customer',
-          custodyTag: 'CUST-001',
-          designSnapshot: { collar: 'ব্যান্ড কলার', fit: 'রেগুলার ফিট' },
-          specialNote: 'দোকানে মাপ নেওয়া হবে',
-          measurementMode: 'shop',
-          measurementSnapshot: null,
-          measurementVerified: false,
-          status: 'PendingMeasurement',
-          assignedTo: 'মাস্টার করিম',
-          dueDate: '2026-12-29',
-          stitchingMinor: 80000,
-          fabricMinor: 0,
-          extrasMinor: 0,
-          qcPassed: false,
-        },
-      ],
-      payments: [
-        {
-          id: 'PAY-1',
-          receiptNo: 'MR-2026-001',
-          orderId: 'BT-1001',
-          customerId: 'C1',
-          amountMinor: 100000,
-          method: 'cash',
-          methodLabelBn: 'কাউন্টারে নগদ',
-          reference: 'CASH-01',
-          state: 'Succeeded',
-          collectedBy: 'ক্যাশিয়ার নাসিম',
-          createdAtUtc: '2026-12-18T08:15:00Z',
-          balanceAfterMinor: 200000,
-        },
-        {
-          id: 'PAY-2',
-          receiptNo: 'MR-2026-002',
-          orderId: 'BT-1001',
-          customerId: 'C1',
-          amountMinor: 50000,
-          method: 'bkash',
-          methodLabelBn: 'বিকাশ (ডেমো)',
-          reference: 'BKS-DEMO-902',
-          state: 'Succeeded',
-          collectedBy: 'অনলাইন ডেমো',
-          createdAtUtc: '2026-12-20T10:30:00Z',
-          balanceAfterMinor: 150000,
-        },
-      ],
+      pieces: derivedPieces,
+      payments: derivedPayments,
     },
   ],
   rolls: [
     {
-      id: 'R1',
-      code: 'ROLL-GRN-01',
+      id: primaryRoll.id,
+      code: primaryRoll.id,
       fabricId: 'F1',
       fabricNameBn: 'গাঢ় সবুজ প্রিমিয়াম সুতি',
-      supplierId: 'SUP-1',
-      supplierNameBn: 'ঢাকা টেক্সটাইল হাউস (নমুনা)',
+      supplierId: primaryRoll.supplier,
+      supplierNameBn: primarySupplier.name,
       colorBn: 'গাঢ় সবুজ',
       widthIn: '56',
-      totalYards: '100',
-      reservedYards: '25',
-      usedYards: '0',
-      wasteYards: '0',
+      totalYards: primaryRoll.qty,
+      reservedYards: primaryRoll.reserved,
+      usedYards: '0.000',
+      wasteYards: '0.000',
       uom: 'yd',
-      purchaseRateMinor: 31000,
-      lowStockThreshold: '15',
+      purchaseRateMinor: 21000,
+      lowStockThreshold: '15.000',
     },
     {
       id: 'R2',
-      code: 'ROLL-IVR-02',
+      code: 'R2',
       fabricId: 'F2',
       fabricNameBn: 'আইভরি কটন লিনেন',
-      supplierId: 'SUP-1',
-      supplierNameBn: 'ঢাকা টেক্সটাইল হাউস (নমুনা)',
+      supplierId: primaryRoll.supplier,
+      supplierNameBn: primarySupplier.name,
       colorBn: 'আইভরি',
       widthIn: '58',
-      totalYards: '48',
-      reservedYards: '0',
-      usedYards: '0',
-      wasteYards: '0',
+      totalYards: '48.000',
+      reservedYards: '0.000',
+      usedYards: '0.000',
+      wasteYards: '0.000',
       uom: 'yd',
       purchaseRateMinor: 36000,
-      lowStockThreshold: '12',
+      lowStockThreshold: '12.000',
     },
   ],
   custody: [
@@ -492,27 +460,27 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
       id: 'CUST-1',
       tag: 'CUST-001',
       customerId: 'C1',
-      customerNameBn: 'রাহুল আহমেদ (নমুনা)',
-      orderId: 'BT-1001',
-      pieceId: 'PC-1001-2',
-      descriptionBn: 'সাদা সুতি কাপড় (গ্রাহকের নিজস্ব)',
-      receivedYards: '5',
-      usedYards: '4',
-      wasteYards: '0',
-      returnedYards: '1',
+      customerNameBn: customerById.get('C1')?.name ?? 'নমুনা ক্রেতা',
+      orderId: primaryOrder.id,
+      pieceId: primaryOrder.pieces[0].id,
+      descriptionBn: 'গ্রাহকের নিজস্ব কাপড় (নমুনা)',
+      receivedYards: '5.000',
+      usedYards: '4.000',
+      wasteYards: '0.000',
+      returnedYards: '1.000',
       uom: 'yd',
       receivedAtUtc: '2026-12-18T08:05:00Z',
     },
   ],
   suppliers: [
     {
-      id: 'SUP-1',
-      nameBn: 'ঢাকা টেক্সটাইল হাউস (নমুনা)',
+      id: primarySupplier.id,
+      nameBn: primarySupplier.name,
       phone: '০১৭••••৯০১',
       addressBn: 'নমুনা মার্কেট, ঢাকা',
-      totalPurchaseMinor: 4828000,
-      paidMinor: 3500000,
-      dueMinor: 1328000,
+      totalPurchaseMinor: 2100000,
+      paidMinor: 1500000,
+      dueMinor: 600000,
     },
   ],
   cartBySession: {},
@@ -531,8 +499,8 @@ export const INITIAL_DEMO_SEED: DemoStoreState = {
       id: 'faq-2',
       topic: 'measurement',
       topicLabelBn: 'মাপ',
-      questionBn: 'আগের মাপ কোথায় পাব?',
-      answerBn: 'প্রবেশ করে আমার মাপ খুলুন। সেখানে আপনার ও পরিবারের সদস্যদের আগের যাচাইকৃত মাপ সংস্করণসহ দেখা যাবে।',
+      questionBn: 'কীভাবে মাপ দেব?',
+      answerBn: 'আপনি অনলাইনে নিজেই মাপ দিতে পারবেন (নতুন অথবা আগের সংরক্ষিত মাপ বেছে) অথবা সরাসরি দোকানে এসে মাপ দিয়ে যেতে পারবেন। বাসায় গিয়ে মাপ নেওয়ার সেবা নেই।',
     },
     {
       id: 'faq-3',

@@ -1,0 +1,175 @@
+import { SiteInfo } from '../../domain/types';
+import { BrandLogo } from './BrandLogo';
+import { getVisibleFooterContacts } from './shellHelpers';
+
+/**
+ * উপাদান ০৪ • ফুটার
+ * কালো পটভূমিতে চার কলাম, ফোনে ভাঁজ। আইভরি প্যানেলে লোগো ১১২ পিক্সেল।
+ * অনুপস্থিত ফোন, ইমেইল, ঠিকানা ও সোশ্যাল লিংক লুকানো থাকবে।
+ */
+export function SiteFooter({
+  site,
+  onNavigate,
+}: {
+  site: SiteInfo | null;
+  onNavigate: (to: string) => void;
+}) {
+  const brandName = site?.brandName ?? 'বসুন্ধরা টেইলার্স';
+  const contacts = getVisibleFooterContacts(site);
+  const hasContactDetails = Boolean(
+    contacts.address || contacts.phone || contacts.email || contacts.hours,
+  );
+
+  return (
+    <footer className="bg-obsidian text-ivory mt-16 border-t-4 border-gold no-print">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+        {/* কলাম ১: আইভরি প্যানেলে ১১২ পিক্সেল লোগো ও সংক্ষিপ্ত পরিচয় */}
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => onNavigate('/')}
+            aria-label={`${brandName} — হোমপেইজ`}
+            className="inline-block bg-ivory px-3 py-2 rounded-[10px] cursor-pointer"
+          >
+            <BrandLogo width={112} brandName={brandName} />
+          </button>
+          <p className="text-sm text-ivory/85 leading-relaxed">
+            {site?.tagline ?? 'আপনার মাপে, আপনার পছন্দে'}। কাপড় ও নকশা বাছাই থেকে শুরু করে ডেলিভারি পর্যন্ত সব হিসাব এক জায়গায়।
+          </p>
+          {hasContactDetails && (
+            <div className="pt-1 space-y-1 text-xs text-ivory/75">
+              {contacts.address && <p>{contacts.address}</p>}
+              {contacts.hours && <p>{contacts.hours}</p>}
+              {contacts.phone && <p className="tabular-nums">{contacts.phone}</p>}
+              {contacts.email && <p>{contacts.email}</p>}
+            </div>
+          )}
+        </div>
+
+        {/* কলাম ২: দোকান */}
+        <div>
+          <h3 className="text-sm font-semibold text-gold-light mb-3">বসুন্ধরা টেইলার্স</h3>
+          <ul className="space-y-2 text-sm text-ivory/85">
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/about')}
+                className="hover:underline min-h-[32px] text-left cursor-pointer"
+              >
+                আমাদের সম্পর্কে
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/products')}
+                className="hover:underline min-h-[32px] text-left cursor-pointer"
+              >
+                সকল পোশাক
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/fabrics')}
+                className="hover:underline min-h-[32px] text-left cursor-pointer"
+              >
+                কাপড়ের সংগ্রহ
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/custom-order')}
+                className="hover:underline min-h-[32px] text-left cursor-pointer"
+              >
+                নিজের মাপে বানান
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        {/* কলাম ৩: সহায়তা */}
+        <div>
+          <h3 className="text-sm font-semibold text-gold-light mb-3">সহায়তা</h3>
+          <ul className="space-y-2 text-sm text-ivory/85">
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/measurement-guide')}
+                className="hover:underline min-h-[32px] text-left cursor-pointer"
+              >
+                মাপের নিয়ম
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/track-order')}
+                className="hover:underline min-h-[32px] text-left cursor-pointer"
+              >
+                অর্ডার অনুসন্ধান
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/faq')}
+                className="hover:underline min-h-[32px] text-left cursor-pointer"
+              >
+                সহায়তা ও প্রশ্নোত্তর
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/contact')}
+                className="hover:underline min-h-[32px] text-left cursor-pointer"
+              >
+                যোগাযোগ
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        {/* কলাম ৪: নীতিমালা */}
+        <div>
+          <h3 className="text-sm font-semibold text-gold-light mb-3">নীতিমালা (খসড়া)</h3>
+          <ul className="space-y-2 text-sm text-ivory/85">
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/privacy-policy')}
+                className="hover:underline min-h-[32px] text-left cursor-pointer"
+              >
+                গোপনীয়তা
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/terms')}
+                className="hover:underline min-h-[32px] text-left cursor-pointer"
+              >
+                শর্ত
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/return-policy')}
+                className="hover:underline min-h-[32px] text-left cursor-pointer"
+              >
+                ফেরত
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10 py-4 px-4 text-center text-xs text-ivory/75">
+        {brandName} • ডেমো সংস্করণ (বাস্তব লেনদেন বা চূড়ান্ত মূল্য নয়)
+      </div>
+    </footer>
+  );
+}

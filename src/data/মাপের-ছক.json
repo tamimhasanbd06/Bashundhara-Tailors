@@ -1,0 +1,123 @@
+[
+  {
+    "garment": "panjabi",
+    "version": 1,
+    "unit": "in",
+    "fields": [
+      {
+        "code": "panjabi_1",
+        "label": "লম্বা",
+        "required": true
+      },
+      {
+        "code": "panjabi_2",
+        "label": "বুক",
+        "required": true
+      },
+      {
+        "code": "panjabi_3",
+        "label": "পেট",
+        "required": true
+      },
+      {
+        "code": "panjabi_4",
+        "label": "কাঁধ",
+        "required": false
+      },
+      {
+        "code": "panjabi_5",
+        "label": "হাতা",
+        "required": false
+      },
+      {
+        "code": "panjabi_6",
+        "label": "গলা",
+        "required": false
+      },
+      {
+        "code": "panjabi_7",
+        "label": "কবজি",
+        "required": false
+      },
+      {
+        "code": "panjabi_8",
+        "label": "নিচের ঘের",
+        "required": false
+      }
+    ]
+  },
+  {
+    "garment": "jubba",
+    "version": 1,
+    "unit": "in",
+    "fields": [
+      {
+        "code": "jubba_1",
+        "label": "লম্বা",
+        "required": true
+      },
+      {
+        "code": "jubba_2",
+        "label": "বুক",
+        "required": true
+      },
+      {
+        "code": "jubba_3",
+        "label": "কাঁধ",
+        "required": true
+      },
+      {
+        "code": "jubba_4",
+        "label": "হাতা",
+        "required": false
+      },
+      {
+        "code": "jubba_5",
+        "label": "গলা",
+        "required": false
+      },
+      {
+        "code": "jubba_6",
+        "label": "হিপ",
+        "required": false
+      },
+      {
+        "code": "jubba_7",
+        "label": "নিচের ঘের",
+        "required": false
+      }
+    ]
+  },
+  {
+    "garment": "pajama",
+    "version": 1,
+    "unit": "in",
+    "fields": [
+      {
+        "code": "pajama_1",
+        "label": "কোমর",
+        "required": true
+      },
+      {
+        "code": "pajama_2",
+        "label": "হিপ",
+        "required": true
+      },
+      {
+        "code": "pajama_3",
+        "label": "লম্বা",
+        "required": true
+      },
+      {
+        "code": "pajama_4",
+        "label": "রান",
+        "required": false
+      },
+      {
+        "code": "pajama_5",
+        "label": "মুহুরি",
+        "required": false
+      }
+    ]
+  }
+]

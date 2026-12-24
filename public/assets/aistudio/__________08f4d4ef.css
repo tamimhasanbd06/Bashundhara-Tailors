@@ -1,0 +1,10 @@
+/* বসুন্ধরা টেইলার্স • প্রস্তাবিত রং */
+:root{--ink:#111111;--paper:#f7f9f5;--gold:#b89b63;--action:#184936;--body:#292929;--muted:#526057;--panel:#fff;--error:#9a3027;--line:#d8dfd8;--round:14px;--space:clamp(16px,4vw,48px)}
+.bt{background:var(--paper);color:var(--body);font:1rem/1.65 "Hind Siliguri","Noto Sans Bengali",sans-serif}
+.bt h1,.bt h2{font-family:"Noto Serif Bengali",serif;color:var(--ink);line-height:1.35}
+.bt .wrap{max-width:1200px;margin:auto;padding-inline:var(--space)}
+.bt .cta{background:var(--action);color:white;border:0;border-radius:10px;padding:10px 20px;min-height:44px;font:inherit}
+.bt :focus-visible{outline:3px solid #22678a;outline-offset:4px}
+.bt .tile{background-image:url("./পণ্যের-ছবি.png");aspect-ratio:1;background-size:200% 200%}
+.bt .panjabi{background-position:0 0}.bt .jubba{background-position:100% 0}.bt .pajama{background-position:0 100%}.bt .fabric{background-position:100% 100%}
+@media(prefers-reduced-motion:reduce){.bt *{transition:none!important;animation:none!important}}

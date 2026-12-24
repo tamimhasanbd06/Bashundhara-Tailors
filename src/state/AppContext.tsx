@@ -38,13 +38,18 @@ interface AppContextValue {
   route: RouteState;
   navigate: (to: string) => void;
   site: SiteInfo | null;
+  siteLoading: boolean;
+  siteError: string | null;
   session: SessionUser;
   cart: CartLine[];
+  cartLoading: boolean;
+  cartError: string | null;
   draft: CustomDraft;
   setDraft: (updater: (prev: CustomDraft) => CustomDraft) => void;
   resetDraft: (overrides?: Partial<CustomDraft>) => void;
   refreshCart: () => Promise<void>;
   refreshSession: () => Promise<void>;
+  reloadShellData: () => Promise<void>;
   switchRole: (role: UserRole, customerId?: string) => Promise<void>;
   logout: () => Promise<void>;
   resetDemo: () => Promise<void>;
@@ -99,6 +104,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     typeof window === 'undefined' ? { path: '/', params: {} } : parseRoute(window.location.hash),
   );
   const [site, setSite] = useState<SiteInfo | null>(null);
+  const [siteLoading, setSiteLoading] = useState<boolean>(true);
+  const [siteError, setSiteError] = useState<string | null>(null);
   const [session, setSession] = useState<SessionUser>({
     id: 'guest',
     role: 'guest',
@@ -106,6 +113,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     roleLabelBn: 'অতিথি',
   });
   const [cart, setCart] = useState<CartLine[]>([]);
+  const [cartLoading, setCartLoading] = useState<boolean>(true);
+  const [cartError, setCartError] = useState<string | null>(null);
   const [draft, setDraftState] = useState<CustomDraft>(DEFAULT_DRAFT);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -122,8 +131,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const refreshCart = useCallback(async () => {
-    const list = await tailorService.getCart();
-    setCart(list);
+    setCartLoading(true);
+    setCartError(null);
+    try {
+      const list = await tailorService.getCart();
+      setCart(list);
+    } catch {
+      setCartError('ব্যাগের তথ্য লোড করা যায়নি');
+    } finally {
+      setCartLoading(false);
+    }
   }, []);
 
   const refreshSession = useCallback(async () => {
@@ -131,23 +148,40 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSession(s);
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      const [info, sess, lines] = await Promise.all([
-        tailorService.getSiteInfo(),
-        tailorService.getSession(),
-        tailorService.getCart(),
-      ]);
-      if (!active) return;
-      setSite(info);
-      setSession(sess);
-      setCart(lines);
-    })();
-    return () => {
-      active = false;
-    };
+  const reloadShellData = useCallback(async () => {
+    setSiteLoading(true);
+    setSiteError(null);
+    setCartLoading(true);
+    setCartError(null);
+
+    const [infoRes, sessRes, cartRes] = await Promise.allSettled([
+      tailorService.getSiteInfo(),
+      tailorService.getSession(),
+      tailorService.getCart(),
+    ]);
+
+    if (infoRes.status === 'fulfilled') {
+      setSite(infoRes.value);
+    } else {
+      setSiteError('ঘোষণার তথ্য লোড করা যায়নি');
+    }
+    setSiteLoading(false);
+
+    if (sessRes.status === 'fulfilled') {
+      setSession(sessRes.value);
+    }
+
+    if (cartRes.status === 'fulfilled') {
+      setCart(cartRes.value);
+    } else {
+      setCartError('ব্যাগের তথ্য লোড করা যায়নি');
+    }
+    setCartLoading(false);
   }, []);
+
+  useEffect(() => {
+    void reloadShellData();
+  }, [reloadShellData]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -218,13 +252,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
         route,
         navigate,
         site,
+        siteLoading,
+        siteError,
         session,
         cart,
+        cartLoading,
+        cartError,
         draft,
         setDraft,
         resetDraft,
         refreshCart,
         refreshSession,
+        reloadShellData,
         switchRole,
         logout,
         resetDemo,

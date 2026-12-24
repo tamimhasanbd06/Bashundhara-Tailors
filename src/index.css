@@ -1,37 +1,51 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #f5f8f3;
-  --color-ivory-surface: #fafcf9;
-  --color-ink: #161a17;
-  --color-ink-muted: #435549;
+  --color-ivory: #f7f9f5;
+  --color-ivory-surface: #ffffff;
+  --color-ink: #111111;
+  --color-ink-muted: #526057;
+  --color-ink-subtle: #78847c;
   --color-obsidian: #111713;
   --color-forest: #184936;
   --color-forest-hover: #123829;
   --color-forest-soft: #e7efe6;
-  --color-gold: #bca270;
+  --color-gold: #b89b63;
+  --color-gold-border: #cbb486;
   --color-gold-light: #ecd69f;
-  --color-line: #d5ddd4;
+  --color-line: #d8dfd8;
   --color-line-strong: #bcc8bc;
-  --color-danger: #862c2c;
+  --color-danger: #9a3027;
   --color-danger-soft: #f7ecec;
   --color-warn: #6e4f12;
   --color-warn-soft: #f6eed9;
-  --font-sans: "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+  --font-sans: "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
   --font-serif: "Noto Serif Bengali", "Noto Sans Bengali", "Nirmala UI", Georgia, serif;
 }
 
+/* বসুন্ধরা টেইলার্স • ০৫-অ্যাসেট/ব্র্যান্ড.css */
 :root {
   color-scheme: light;
-  background-color: var(--color-ivory);
-  color: var(--color-ink);
+  --ink: #111111;
+  --paper: #f7f9f5;
+  --gold: #b89b63;
+  --action: #184936;
+  --body: #292929;
+  --muted: #526057;
+  --panel: #ffffff;
+  --error: #9a3027;
+  --line: #d8dfd8;
+  --round: 14px;
+  --space: clamp(16px, 4vw, 48px);
+  background-color: var(--paper);
+  color: var(--body);
   font-family: var(--font-sans);
 }
 
 body {
   margin: 0;
-  background-color: var(--color-ivory);
-  color: var(--color-ink);
+  background-color: var(--paper);
+  color: var(--body);
   font-size: 16px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -39,7 +53,54 @@ body {
 
 h1, h2, h3, .font-display {
   font-family: var(--font-serif);
+  color: var(--ink);
+  line-height: 1.35;
   text-wrap: balance;
+}
+
+.bt {
+  background: var(--paper);
+  color: var(--body);
+  font: 1rem/1.65 "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+}
+
+.bt .wrap {
+  max-width: 1200px;
+  margin: auto;
+  padding-inline: var(--space);
+}
+
+.bt .cta {
+  background: var(--action);
+  color: #ffffff;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 20px;
+  min-height: 44px;
+  font: inherit;
+}
+
+.bt .tile {
+  background-image: url("/assets/aistudio/______-____989d9f1c.png");
+  aspect-ratio: 1;
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+}
+
+.bt .panjabi {
+  background-position: 0 0;
+}
+
+.bt .jubba {
+  background-position: 100% 0;
+}
+
+.bt .pajama {
+  background-position: 0 100%;
+}
+
+.bt .fabric {
+  background-position: 100% 100%;
 }
 
 .tabular-nums {
@@ -47,8 +108,8 @@ h1, h2, h3, .font-display {
 }
 
 *:focus-visible {
-  outline: 3px solid #184936;
-  outline-offset: 2px;
+  outline: 3px solid #22678a;
+  outline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -60,12 +121,56 @@ h1, h2, h3, .font-display {
   }
 }
 
+/* বসুন্ধরা টেইলার্স • ০৫-অ্যাসেট/প্রিন্ট.css */
+@page small {
+  size: 80mm 210mm;
+  margin: 4mm;
+}
+
+@page sheet {
+  size: A4;
+  margin: 12mm;
+}
+
 @media print {
+  nav,
+  aside,
+  button,
   .no-print {
     display: none !important;
   }
   body {
     background: #ffffff !important;
     color: #000000 !important;
+  }
+  .receipt {
+    page: small;
+    width: 71mm;
+    font: 11pt/1.45 "Noto Sans Bengali", sans-serif;
+  }
+  .invoice {
+    page: sheet;
+    width: 100%;
+  }
+  tr,
+  .total {
+    break-inside: avoid;
+  }
+  thead {
+    display: table-header-group;
+  }
+  td {
+    overflow-wrap: anywhere;
+  }
+  .money {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .demo::before {
+    content: "নমুনা • বাস্তব লেনদেন নয়";
+    display: block;
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 4mm;
   }
 }

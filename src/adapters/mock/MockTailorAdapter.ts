@@ -40,13 +40,52 @@ function cloneSeed(): DemoStoreState {
   return JSON.parse(JSON.stringify(INITIAL_DEMO_SEED)) as DemoStoreState;
 }
 
+export interface MockAdapterOptions {
+  latencyMs?: number;
+  failNextWith?: 'NETWORK' | 'UNAUTHENTICATED' | 'FORBIDDEN';
+}
+
 export class MockTailorAdapter implements TailorServicePort {
   readonly source = 'mock' as const;
   private memoryFallback: DemoStoreState | null = null;
   private storageUnavailable = false;
+  private readonly latencyMs: number;
+  private pendingFailure: MockAdapterOptions['failNextWith'];
+
+  constructor(options: MockAdapterOptions = {}) {
+    this.latencyMs = options.latencyMs ?? 0;
+    this.pendingFailure = options.failNextWith;
+  }
+
+  simulateNextFailure(code: MockAdapterOptions['failNextWith']): void {
+    this.pendingFailure = code;
+  }
+
+  getStorageWarning(): string | null {
+    return this.storageUnavailable
+      ? 'ব্রাউজারের স্থায়ী স্টোরেজ পাওয়া যায়নি; পরিবর্তনগুলো কেবল এই সেশনে সংরক্ষিত থাকবে।'
+      : null;
+  }
+
+  private async maybeDelayOrFail(): Promise<void> {
+    if (this.latencyMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, this.latencyMs));
+    }
+    if (this.pendingFailure) {
+      const code = this.pendingFailure;
+      this.pendingFailure = undefined;
+      if (code === 'UNAUTHENTICATED') {
+        throw new ServiceError('UNAUTHENTICATED', 'প্রবেশ করুন।');
+      }
+      if (code === 'FORBIDDEN') {
+        throw new ServiceError('FORBIDDEN', 'অনুমতি নেই।');
+      }
+      throw new ServiceError('NETWORK', 'নমুনা নেটওয়ার্ক ত্রুটি অনুকরণ করা হয়েছে।');
+    }
+  }
 
   private loadState(): DemoStoreState {
-    if (typeof window === 'undefined') return cloneSeed();
+    if (typeof window === 'undefined') return this.memoryFallback ?? (this.memoryFallback = cloneSeed());
     if (this.storageUnavailable && this.memoryFallback) return this.memoryFallback;
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -87,6 +126,7 @@ export class MockTailorAdapter implements TailorServicePort {
   }
 
   async getSiteInfo(): Promise<SiteInfo> {
+    await this.maybeDelayOrFail();
     return this.loadState().site;
   }
 
@@ -324,9 +364,12 @@ export class MockTailorAdapter implements TailorServicePort {
   async submitOrderRequest(payload: OrderRequestPayload): Promise<OrderRecord> {
     const state = this.loadState();
     const digest = makeDigest({
+      name: payload.customerName.trim(),
       mobile: normalizeDigits(payload.customerMobile),
       date: payload.requestedDate,
       method: payload.deliveryMethod,
+      address: payload.deliveryAddress?.trim() ?? '',
+      notes: payload.notes?.trim() ?? '',
       quote: payload.quoteVersion,
     });
     const existing = state.idempotencyKeys[payload.idempotencyKey];

@@ -1,0 +1,11 @@
+বসুন্ধরা টেইলার্স • সার্ভার ধাপ ০২ • কাস্টম-অ্যাপ
+দায়িত্ব • ফ্রাপে ডেভেলপার
+পূর্বশর্ত • ০১-পরিবেশ এর ফল মিলিয়ে নিন।
+
+চুক্তি বা অপারেশন
+bench new-app bashundhara_tailors
+bench --site bt.localhost install-app bashundhara_tailors
+bench --site bt.localhost set-config developer_mode 1
+
+ওয়েব পদ্ধতির সংক্ষিপ্ত নামগুলো প্রস্তাবিত। /api/method/bashundhara_tailors.api.v1. এর পরে প্রতিটি পূর্ণ পদ্ধতির নাম বসবে। GET শুধু পড়া, POST পরিবর্তন। বেঞ্চ কমান্ড, ব্যাকগ্রাউন্ড কাজ বা অভ্যন্তরীণ সেবাকে পাবলিক API বানাবেন না। ভূমিকা ও নথির মালিকানা পুনরায় যাচাই করুন। সফল ফল message.data থেকে অ্যাডাপ্টারে নিন। ব্যর্থতা কোড ও ক্ষেত্রভিত্তিক বাংলা বার্তায় রূপান্তর করুন।
+প্রতিরোধ • সব সাইটে migrate নয়। configuration বা private file গিটে নয়
