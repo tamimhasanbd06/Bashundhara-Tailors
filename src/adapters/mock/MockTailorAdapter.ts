@@ -210,6 +210,7 @@ export class MockTailorAdapter implements TailorServicePort {
   }
 
   async getProductBySlug(slug: string): Promise<Product | null> {
+    await this.maybeDelayOrFail();
     const state = this.loadState();
     return state.products.find((p) => p.slug === slug && p.published) ?? null;
   }

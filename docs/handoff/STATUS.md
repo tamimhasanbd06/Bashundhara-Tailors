@@ -1,0 +1,39 @@
+# বসুন্ধরা টেইলার্স — এজেন্ট হ্যান্ডঅফ ও অগ্রগতির খাতা
+
+শেষ হালনাগাদ: `২৪ ডিসেম্বর ২০২৬`
+
+## ১. সম্পন্ন ধাপসমূহ
+| ধাপ | অবস্থা | মূল ফাইল / পরিবর্তন | পরীক্ষা |
+| :--- | :--- | :--- | :--- |
+| `০০-ভিত্তি` | সম্পন্ন | `src/domain/`, `src/services/`, `src/adapters/`, `src/data/`, `src/index.css`, `src/components/DesignPrimitives.tsx` | অ্যাডাপ্টার চুক্তি ১১/১১ পাস |
+| `০১-কাঠামো / ০১-সাইটের-আবরণ` | সম্পন্ন | `public/assets/brand-logo.webp`, `src/components/shell/{BrandLogo,AnnouncementBar,SiteHeader,MobileMenu,SiteFooter,shellHelpers}.ts(x)`, `src/components/LayoutShell.tsx`, `src/state/AppContext.tsx` | শেল ইউনিট ৬/৬ পাস |
+| `০২-প্রথম-পাতা / ০১-হোমপেজ` | সম্পন্ন | `src/components/home/{homeHelpers.ts,HomeAssets.tsx}`, `src/pages/HomePage.tsx`, `src/adapters/mock/MockTailorAdapter.ts` (`maybeDelayOrFail` চালু) | হোমপেজ ৭/৭ পাস |
+| `০৩-ক্যাটালগ / ০১-সকল-পোশাক` | সম্পন্ন | `src/components/catalog/{catalogHelpers.ts,ProductsPageSection.tsx}`, `src/pages/CatalogPages.tsx` (শুধু `ProductsPage`), `docs/handoff/*`, `README.md`, `ARCHITECTURE.md` | ক্যাটালগ ৫/৫ পাস |
+| `০৩-ক্যাটালগ / ০২-পোশাকের-বিস্তারিত` | সম্পন্ন | `src/components/catalog/{productDetailHelpers.ts,ProductDetailPageSection.tsx}`, `src/pages/CatalogPages.tsx` (শুধু `ProductDetailPage`), `src/adapters/mock/MockTailorAdapter.ts` (`getProductBySlug` ত্রুটি সিমুলেশন), `docs/handoff/02-পোশাকের-বিস্তারিত-report.md`, `README.md` | বিস্তারিত ৬/৬ পাস |
+
+## ২. বাকি ধাপসমূহ (অপরিবর্তিত / পরবর্তী কাজ)
+- `০৩-ক্যাটালগ`: `কাপড়ের-ক্যাটালগ` (`FabricsPage`), `মজুরির-তালিকা` (`PricingPage`) — এখনো পুরোনো `GarmentArt` SVG ব্যবহৃত হচ্ছে।
+- `০৪-কাস্টম-অর্ডার` ও `০৫-চেকআউট` (`CustomOrderPages.tsx`, `CheckoutPages.tsx`)।
+- `০৬-অ্যাকাউন্ট` ও `০৭-ডেস্ক` (`LoginPage.tsx`, `AccountPage.tsx`, `DeskPage.tsx`)।
+- `০৮-তথ্য-পাতা` (`InfoPages.tsx`)।
+- আলাদা `/gallery` রুট এখনো যোগ করা হয়নি (বর্তমানে হোমপেজের `নকশা দেখুন` নিরাপদভাবে `/products`-এ যায়)।
+- ব্রাউজারে `৩৬০`, `৭৬৮` ও `১৪৪০` px লাইভ স্ক্রিনশট ও ম্যানুয়াল কিবোর্ড (`Esc`/`Tab`) যাচাই বাকি।
+- বাইরে প্রোডাকশন বিল্ডের জন্য Vite → Next.js App Router (`src/app/`) স্থানান্তর (বিস্তারিত `ARCHITECTURE.md`-এ)।
+
+## ৩. স্থায়ী নিয়ম (ভাঙা নিষিদ্ধ)
+1. **এক ধাপে একটিই কাজ** — নির্দেশনা ছাড়া অন্য রুট বা ড্যাশবোর্ড ফাইল বদলানো যাবে না।
+2. **`L05` (বাসায় গিয়ে মাপ) সম্পূর্ণ বাদ** — মাপ দেওয়ার পদ্ধতি কেবল ২টি: অনলাইনে নিজে বা সরাসরি দোকানে।
+3. **একক উৎস:** `src/data/নমুনা-তথ্য.json` ও `src/data/মাপের-ছক.json`।
+4. **UI থেকে সরাসরি `fetch` / `localStorage` নিষিদ্ধ** — কেবল `tailorService` পোর্ট ব্যবহার।
+5. **কোনো কল্পিত রিভিউ, তারকা, ফোন বা দাম নয়।**
+
+## ৪. যাচাইয়ের কমান্ডসমূহ
+```bash
+npm run lint
+npm run build
+npx tsx src/components/catalog/__tests__/productDetailPage.test.ts
+npx tsx src/components/catalog/__tests__/productsPage.test.ts
+npx tsx src/components/home/__tests__/homePage.test.ts
+npx tsx src/components/shell/__tests__/layoutShell.test.ts
+npx tsx src/adapters/__tests__/adapter.contract.test.ts
+```
