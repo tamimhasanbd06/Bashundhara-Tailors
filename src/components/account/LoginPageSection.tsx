@@ -68,7 +68,12 @@ export function LoginPageSection() {
     setError(null);
     try {
       const nextSession = await loginWithCredentials(cleanId, cleanPin);
-      const fallback = nextSession.role === 'customer' ? '/account' : '/desk';
+      const fallback =
+        nextSession.role === 'customer'
+          ? '/account'
+          : nextSession.role === 'owner' || nextSession.role === 'manager'
+            ? '/admin'
+            : '/employee';
       const safeTarget = resolvePostLoginTarget(route.params.next, nextSession.role, fallback);
       navigate(safeTarget);
     } catch (err) {
@@ -86,7 +91,13 @@ export function LoginPageSection() {
     setError(null);
     try {
       await switchRole(option.role, option.customerId);
-      const safeTarget = resolvePostLoginTarget(route.params.next, option.role, option.targetPath);
+      const roleHome =
+        option.role === 'customer'
+          ? '/account'
+          : option.role === 'owner' || option.role === 'manager'
+            ? '/admin'
+            : '/employee';
+      const safeTarget = resolvePostLoginTarget(route.params.next, option.role, roleHome);
       navigate(safeTarget);
     } catch {
       setError('ভূমিকা পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।');
@@ -122,7 +133,7 @@ export function LoginPageSection() {
   };
 
   const fillCredentials = (acc: DemoAuthAccountPreview) => {
-    setIdentifier(acc.mobile);
+    setIdentifier(acc.email);
     setPin(acc.demoPinHint);
     setError(null);
   };
@@ -189,8 +200,8 @@ export function LoginPageSection() {
         <form onSubmit={(e) => void handleCredentialSubmit(e)} noValidate className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <CustomInput
-              label="মোবাইল নম্বর অথবা ইমেইল"
-              placeholder="01700000001 বা owner@demo.bashundhara.test"
+              label="ইমেইল (প্রধান) অথবা মোবাইল নম্বর"
+              placeholder="admin@gmail.com / employee@gmail.com / customer@gmail.com"
               value={identifier}
               onValueChange={setIdentifier}
               clearable
@@ -201,7 +212,7 @@ export function LoginPageSection() {
               label="ডেমো পিন"
               type="password"
               inputMode="numeric"
-              placeholder="যেমন: 1234"
+              placeholder="ডিফল্ট পিন: 1234"
               value={pin}
               onValueChange={setPin}
               required
@@ -213,14 +224,14 @@ export function LoginPageSection() {
             <Button type="submit" disabled={busyKey !== null}>
               {busyKey === 'form' ? 'যাচাই হচ্ছে...' : 'প্রবেশ করুন'}
             </Button>
-            {demoAccounts.slice(0, 4).map((acc) => (
+            {demoAccounts.slice(0, 3).map((acc) => (
               <button
                 key={acc.id}
                 type="button"
                 onClick={() => fillCredentials(acc)}
                 className="text-xs px-3 min-h-[40px] rounded-[8px] border border-line text-ink-muted hover:border-forest hover:text-ink transition-colors cursor-pointer"
               >
-                {acc.displayNameBn} ({acc.demoPinHint})
+                {acc.email} ({acc.demoPinHint})
               </button>
             ))}
           </div>
@@ -239,10 +250,22 @@ export function LoginPageSection() {
             <button
               type="button"
               disabled={busyKey !== null}
-              onClick={() => navigate(session.role === 'customer' ? '/account' : '/desk')}
+              onClick={() =>
+                navigate(
+                  session.role === 'customer'
+                    ? '/account'
+                    : session.role === 'owner' || session.role === 'manager'
+                      ? '/admin'
+                      : '/employee',
+                )
+              }
               className="bg-forest hover:bg-forest-hover text-white px-4 min-h-[44px] rounded-[10px] text-sm font-medium whitespace-nowrap cursor-pointer disabled:opacity-60"
             >
-              {session.role === 'customer' ? 'আমার অ্যাকাউন্টে যান' : 'দপ্তর প্যানেলে যান'}
+              {session.role === 'customer'
+                ? 'আমার অ্যাকাউন্টে যান'
+                : session.role === 'owner' || session.role === 'manager'
+                  ? 'অ্যাডমিন প্যানেলে যান'
+                  : 'এমপ্লয়ি প্যানেলে যান'}
             </button>
             <button
               type="button"

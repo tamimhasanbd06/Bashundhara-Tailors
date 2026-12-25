@@ -65,7 +65,7 @@ async function runCatalogTests() {
       maxWageMinor: null,
       sort: DEFAULT_CATALOG_FILTERS.sort,
     });
-    assert.equal(restored.length, 4);
+    assert.equal(restored.length, 16);
 
     const sortedAsc = await mock.listProducts({ sort: 'price_asc' });
     assert.ok(sortedAsc[0].stitchingMinor <= sortedAsc[sortedAsc.length - 1].stitchingMinor);

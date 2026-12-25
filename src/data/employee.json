@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "isDemoOnly": true,
+  "noticeBn": "এটি কেবল ফ্রন্টএন্ড ডেমোর কর্মী ও কাজের তালিকা (৪ জন কর্মী)। এখানে কোনো অ্যাডমিন সিক্রেট বা বাস্তব বেতন তথ্য নেই।",
+  "employees": [
+    {
+      "id": "EMP-01",
+      "email": "employee@gmail.com",
+      "mobile": "01711000002",
+      "mobileMasked": "০১৭১১••••০০২",
+      "nameBn": "রফিকুল ইসলাম",
+      "designationBn": "প্রধান মাস্টার টেইলার",
+      "role": "master",
+      "demoPin": "1234",
+      "redirectPath": "/employee",
+      "branchBn": "বাসাবো শাখা",
+      "shiftBn": "সকাল ১০:০০ – রাত ০৮:০০",
+      "statusBn": "সক্রিয়",
+      "specialtyBn": "পাঞ্জাবি, শেরওয়ানি, প্রিন্স কোট ও জুব্বা প্যাটার্ন",
+      "weeklyCapacityPieces": 24,
+      "completedThisWeek": 14,
+      "pendingTasksCount": 3,
+      "permissions": [
+        "desk.read",
+        "measurements.verify",
+        "pieces.advance",
+        "custody.tag",
+        "jobcard.print"
+      ],
+      "assignedOrderIds": ["BT-1001"],
+      "dailyChecklistBn": [
+        "অর্ডার BT-1001-এর ৩টি পোশাকের মাপ যাচাই করা",
+        "নতুন শেরওয়ানি ও কোটি অর্ডারের কাঁধের ছাড় মিলিয়ে নেওয়া",
+        "কাটিং টেবিলে যাওয়ার আগে মাপের ট্যাগ স্বাক্ষর করা"
+      ]
+    },
+    {
+      "id": "EMP-02",
+      "email": "cutter@demo.bashundhara.test",
+      "mobile": "01800000015",
+      "mobileMasked": "০১৮০০••••০১৫",
+      "nameBn": "মাহবুব আলম",
+      "designationBn": "সিনিয়র কাটিং মাস্টার",
+      "role": "cutting",
+      "demoPin": "1234",
+      "redirectPath": "/employee",
+      "branchBn": "বাসাবো শাখা",
+      "shiftBn": "সকাল ১০:৩০ – রাত ০৮:৩০",
+      "statusBn": "সক্রিয়",
+      "specialtyBn": "সুতি, লিনেন, জ্যাকার্ড ও ভেলভেট নিখুঁত কাটিং",
+      "weeklyCapacityPieces": 32,
+      "completedThisWeek": 19,
+      "pendingTasksCount": 4,
+      "permissions": [
+        "desk.read",
+        "rolls.read",
+        "pieces.advance",
+        "jobcard.print"
+      ],
+      "assignedOrderIds": ["BT-1001"],
+      "dailyChecklistBn": [
+        "রোল R1 থেকে সংরক্ষিত ২৫ গজের হিসাব মিলানো",
+        "যাচাইকৃত মাপ ছাড়া কোনো কাপড়ে কাঁচি না চালানো",
+        "অপচয় ও অবশিষ্ট কাপড় আলাদা খাতায় তোলা"
+      ]
+    },
+    {
+      "id": "EMP-03",
+      "email": "finisher@demo.bashundhara.test",
+      "mobile": "01800000016",
+      "mobileMasked": "০১৮০০••••০১৬",
+      "nameBn": "সোহেল মিয়া",
+      "designationBn": "দর্জি ও ফিনিশিং কারিগর",
+      "role": "tailor",
+      "demoPin": "1234",
+      "redirectPath": "/employee",
+      "branchBn": "মাদারটেক শাখা",
+      "shiftBn": "সকাল ১১:০০ – রাত ০৯:০০",
+      "statusBn": "সক্রিয়",
+      "specialtyBn": "হ্যান্ড-স্টিচ, কলার, কাফ ও পকেট ফিনিশিং",
+      "weeklyCapacityPieces": 28,
+      "completedThisWeek": 17,
+      "pendingTasksCount": 2,
+      "permissions": [
+        "desk.read",
+        "pieces.advance",
+        "jobcard.print"
+      ],
+      "assignedOrderIds": [],
+      "dailyChecklistBn": [
+        "প্রস্তুত পাঞ্জাবির বোতাম ও কাফ সেলাই পরীক্ষা",
+        "স্টিম প্রেস শেষে কোয়ালিটি চেকে পাঠানো",
+        "কোনো অল্টারেশন নোট থাকলে অগ্রাধিকার দেওয়া"
+      ]
+    },
+    {
+      "id": "EMP-04",
+      "email": "counter@demo.bashundhara.test",
+      "mobile": "01800000018",
+      "mobileMasked": "০১৮০০••••০১৮",
+      "nameBn": "নাজমুল হাসান",
+      "designationBn": "কাউন্টার স্টাফ ও ক্যাশিয়ার",
+      "role": "cashier",
+      "demoPin": "1234",
+      "redirectPath": "/employee",
+      "branchBn": "বনশ্রী শাখা",
+      "shiftBn": "সকাল ১০:০০ – রাত ০৮:০০",
+      "statusBn": "সক্রিয়",
+      "specialtyBn": "ক্রেতার কাপড় হেফাজত ট্যাগিং, রসিদ ও ডেলিভারি সমন্বয়",
+      "weeklyCapacityPieces": 40,
+      "completedThisWeek": 26,
+      "pendingTasksCount": 5,
+      "permissions": [
+        "desk.read",
+        "custody.tag",
+        "custody.return",
+        "payments.record",
+        "jobcard.print"
+      ],
+      "assignedOrderIds": ["BT-1001"],
+      "dailyChecklistBn": [
+        "গ্রাহকের নিজস্ব কাপড় এলে CUST ট্যাগ লাগানো",
+        "অতিরিক্ত জমা প্রতিরোধ করে রসিদ ইস্যু করা",
+        "অবশিষ্ট কাপড় ফেরতের সময় স্বাক্ষর নেওয়া"
+      ]
+    }
+  ]
+}

@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import {
   addDaysIso,
+  createSubmitGuard,
   isValidCalendarIsoDate,
   maskBangladeshMobile,
   sanitizeTextInput,
   validateBangladeshMobile,
+  validateEmail,
   validateEnumSelection,
+  validatePinCode,
   validatePositiveNumber,
   validateSafeDate,
   validateSafeText,
@@ -99,6 +102,25 @@ async function runFieldSecurityTests() {
     assert.equal(validateEnumSelection('home', allowed, 'মাপের পদ্ধতি').valid, false);
     assert.equal(validateEnumSelection('L05', allowed, 'মাপের পদ্ধতি').valid, false);
     assert.equal(validateEnumSelection('', allowed, 'মাপের পদ্ধতি').valid, false);
+  });
+
+  check('ইমেইল, পিন ও ডাবল-সাবমিট গার্ড এবং প্রোটোকল স্ট্রিপিং', () => {
+    assert.equal(sanitizeTextInput('javascript:alert(1) onclick=evil() নিরাপদ').includes('javascript:'), false);
+    assert.equal(sanitizeTextInput('onload=alert(1) নাম').includes('onload='), false);
+
+    assert.equal(validateEmail('ADMIN@GMAIL.COM').valid, true);
+    assert.equal(validateEmail('bad-email').valid, false);
+    assert.equal(validateEmail('').valid, false);
+
+    assert.equal(validatePinCode('১২৩৪').value, '1234');
+    assert.equal(validatePinCode('12').valid, false);
+    assert.equal(validatePinCode('abcd').valid, false);
+
+    const guard = createSubmitGuard();
+    assert.equal(guard.tryAcquire(), true);
+    assert.equal(guard.tryAcquire(), false);
+    guard.release();
+    assert.equal(guard.tryAcquire(), true);
   });
 
   console.log(`\nALL ${passed} FIELD SECURITY TESTS PASSED`);

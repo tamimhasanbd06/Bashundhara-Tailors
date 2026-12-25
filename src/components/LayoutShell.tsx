@@ -39,8 +39,10 @@ export function LayoutShell({ children }: { children: ReactNode }) {
       navigate('/login');
     } else if (session.role === 'customer') {
       navigate('/account');
+    } else if (session.role === 'owner' || session.role === 'manager') {
+      navigate('/admin');
     } else {
-      navigate('/desk');
+      navigate('/employee');
     }
   };
 

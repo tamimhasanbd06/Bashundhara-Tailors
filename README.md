@@ -5,16 +5,28 @@
 ## বর্তমান স্থাপত্য ও নীতি
 - **রানটাইম ও স্থাপত্য:** `Next.js 15 (App Router) + React 19 + Tailwind CSS v4 + TypeScript 5 (strict)`।
 - **Vercel `ERESOLVE` ফিক্স নোট:** পূর্ববর্তী `vite@8.x` / `@vitejs/plugin-react` / পিনকৃত `esbuild` কনফ্লিক্ট দূর করতে Vite ও অব্যবহৃত প্যাকেজ সম্পূর্ণ সরিয়ে স্ট্যান্ডার্ড Next.js + পরিষ্কার `package-lock.json` সেটআপ করা হয়েছে—কোনো `--legacy-peer-deps` বা `--force` ছাড়াই `npm ci` ও `next build` পরিষ্কারভাবে চলে।
-- **পরিবেশ চলক:** `NEXT_PUBLIC_DATA_SOURCE="mock" | "frappe"` এবং `NEXT_PUBLIC_FRAPPE_BASE_URL="/api"` (বিস্তারিত `.env.example`-এ)।
+- **পরিবেশ চলক:** `NEXT_PUBLIC_DATA_SOURCE="mock" | "frappe"` এবং `NEXT_PUBLIC_FRAPPE_BASE_URL="/api"` (`.env.example` কপি করে `.env.local` তৈরি করুন; `.env.local` গিটইগনোরে থাকে)।
+- **Vercel ডিপ্লয়মেন্ট:** রুটে `vercel.json` (`{ "framework": "nextjs" }`) থাকায় কোনো `dist` এরর ছাড়াই সরাসরি বিল্ড হয়।
 - **মাপের নীতি (`L05` স্থায়ীভাবে বাদ):** বাসায় গিয়ে মাপ নেওয়া হবে না; মাপ দেওয়ার দুটি অনুমোদিত পদ্ধতি—অনলাইনে নিজে মাপ দেওয়া অথবা দোকানে এসে মাপ দেওয়া।
-- **একক তথ্য উৎস:** `src/data/নমুনা-তথ্য.json`, `src/data/মাপের-ছক.json`, `src/data/brandDirectory.ts` এবং ডেমো লগইনের জন্য `src/data/auth-users.json`।
+- **একক তথ্য উৎস:** `src/data/নমুনা-তথ্য.json`, `src/data/মাপের-ছক.json`, `src/data/brandDirectory.ts`, `src/data/auth-users.json`, `src/data/admin.json`, `src/data/employee.json` এবং `src/data/customer.json`।
 - **ডেটা স্তরের নিয়ম:** UI থেকে সরাসরি `fetch` বা ছড়ানো `localStorage` ব্যবহার করা হয় না; কেবল টাইপযুক্ত `tailorService` পোর্ট, কেন্দ্রীয় `src/services/localStorageStore.ts`, এবং `MockTailorAdapter` / `FrappeTailorAdapter`।
+
+## ডিফল্ট ডেমো লগইন ক্রেডেনশিয়াল (`/login`)
+| ভূমিকা | ইমেইল | পিন | ড্যাশবোর্ড রুট |
+| :--- | :--- | :--- | :--- |
+| অ্যাডমিন | `admin@gmail.com` | `1234` | `/admin` |
+| কর্মী (মাস্টার) | `employee@gmail.com` | `1234` | `/employee` |
+| গ্রাহক (`C1`) | `customer@gmail.com` | `1234` | `/account` |
+
+> এছাড়াও পূর্বের মোবাইল/পিন ও ১৩টি ডেমো ভূমিকা `src/data/auth-users.json`-এ সক্রিয় আছে।
 
 ## অগ্রগতি ও হ্যান্ডঅফ ডকুমেন্টেশন
 বিস্তারিত অবস্থা, বাকি কাজ ও পূর্বের সিদ্ধান্ত দেখুন:
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — স্থাপত্য অডিট ও Next.js App Router মাইগ্রেশন গাইড
 - [`docs/handoff/STATUS.md`](./docs/handoff/STATUS.md) — সম্পন্ন/বাকি ধাপ ও নিয়মের একক খাতা
-- [`docs/handoff/13-ক্যাটালগ-সিলেক্ট-ও-Vercel-কনফিগ-report.md`](./docs/handoff/13-ক্যাটালগ-সিলেক্ট-ও-Vercel-কনফিগ-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/15-পূর্ণাঙ্গ-অডিট-ENV-ও-SEO-ফিক্স-report.md`](./docs/handoff/15-পূর্ণাঙ্গ-অডিট-ENV-ও-SEO-ফিক্স-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/14-রোল-ড্যাশবোর্ড-কাপড়-SEO-ও-অ্যানিমেশন-report.md`](./docs/handoff/14-রোল-ড্যাশবোর্ড-কাপড়-SEO-ও-অ্যানিমেশন-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/13-ক্যাটালগ-সিলেক্ট-ও-Vercel-কনফিগ-report.md`](./docs/handoff/13-ক্যাটালগ-সিলেক্ট-ও-Vercel-কনফিগ-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/12-NextJS-মাইগ্রেশন-ও-ডেস্ক-সমৃদ্ধকরণ-report.md`](./docs/handoff/12-NextJS-মাইগ্রেশন-ও-ডেস্ক-সমৃদ্ধকরণ-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/11-কাস্টমার-ড্যাশবোর্ড-report.md`](./docs/handoff/11-কাস্টমার-ড্যাশবোর্ড-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md`](./docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
@@ -30,6 +42,14 @@
 - [`docs/handoff/01-সকল-পোশাক-report.md`](./docs/handoff/01-সকল-পোশাক-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
 
 ## সর্বশেষ কমিট / আপডেট ইতিহাস
+- **`fix(audit,env,seo): sync all env vars, fix metadataBase, checkout hydration ref, adapter fallback, and quick-login RBAC routing`** (ব্রাঞ্চ: `main` ও `feat/info-pages-2026-12-25`)
+  - `.env`, `.env.local` ও `.env.example`-এ ১১টি পরিবেশ চলক বসানো হয়েছে (`.env` ও `.env.local` গিটইগনোরে সুরক্ষিত)।
+  - `src/lib/seo.ts`-এ `metadataBase`, `src/services/index.ts`-এ `NEXT_PUBLIC_DATA_ADAPTER` ও খালি URL ফলব্যাক, `CheckoutPageSection.tsx`-এ লেজি `idempotencyKey`, এবং `LoginPageSection.tsx`-এ রোল-ভিত্তিক `/admin`/`/employee`/`/account` রিডাইরেক্ট ফিক্স করা হয়েছে।
+  - পূর্ণাঙ্গ অডিটে ০টি ব্রোকেন লিংক, ০টি মিসিং অ্যাসেট, ০টি মিসিং `metadata`, ০টি নেটিভ `<select>`/`<input type="date">`, `tsc`, ১৬/১৬ টেস্ট ও `next build` (৪৩/৪৩, ০ ওয়ার্নিং) পাস করেছে।
+- **`feat(dashboards,fabrics,seo): add /admin and /employee dashboards, 3 role JSONs, 28 fabric assets, 12 garments, Next.js SEO metadata, favicon, and hardened security`** (ব্রাঞ্চ: `main` ও `feat/info-pages-2026-12-25`)
+  - ৩টি আলাদা ড্যাশবোর্ড (`/admin`, `/employee`, `/account`), ৩টি আলাদা JSON (`admin.json`, `employee.json`, `customer.json`) ও ইমেইল-ভিত্তিক ডিফল্ট লগইন (`PIN: 1234`) যুক্ত করা হয়েছে।
+  - `public/assets/fabrics/`-এ ২৮টি নতুন স্থানীয় কাপড়ের ছবি, `seed.ts`-এ ১২টি নতুন পোশাক (`P5`–`P16`) ও ৮টি নতুন কাপড় (`F5`–`F12`), ২৪টি রুটে Next.js SEO `metadata`/JSON-LD/ফ্যাভিকন, সূক্ষ্ম অ্যানিমেশন (`prefers-reduced-motion`-সহ) ও হার্ডেন্ড `fieldSecurity.ts` যুক্ত হয়েছে।
+  - `npx tsc --noEmit`, ১৬/১৬ টেস্ট সুইট ও `NODE_ENV=production npx next build` (৪৩/৪৩ রুট) পাস করেছে।
 - **`feat(catalog,vercel): replace final 6 native selects with CustomSelect and add vercel.json`** (ব্রাঞ্চ: `feat/info-pages-2026-12-25`)
   - ক্যাটালগ পাতার বাকি ৬টি নেটিভ `<select>` (`ProductsPageSection`, `PricingPageSection`, `FabricsPageSection`) কিবোর্ড-অ্যাক্সেসিবল `CustomSelect` (`≥44px`)-এ রূপান্তর করা হয়েছে—এখন পুরো `src/`-এ ০টি নেটিভ `<select>`/`<input type="date">` আছে।
   - Vercel-এ `No Output Directory named "dist" found` এড়াতে রুটে `vercel.json` (`{ "framework": "nextjs" }`) যুক্ত এবং `package.json`-এর `clean` স্ক্রিপ্ট থেকে `dist` অপসারণ করা হয়েছে।
@@ -94,6 +114,7 @@ npm run build    # প্রোডাকশন বিল্ড
 
 ## পরীক্ষা চালানো
 ```bash
+npx tsx src/services/__tests__/roleDashboards.test.ts
 npx tsx src/adapters/__tests__/authAndStorage.test.ts
 npx tsx src/components/assets/__tests__/assetsAndGallery.test.ts
 npx tsx src/components/forms/__tests__/fieldSecurity.test.ts

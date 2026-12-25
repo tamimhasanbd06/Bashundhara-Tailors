@@ -7,7 +7,20 @@
 import { Fabric } from '../../domain/types';
 import { getFabricSpriteCell, SpriteCell } from '../home/homeHelpers';
 
-export const FABRIC_COLOR_OPTIONS: readonly string[] = ['গাঢ় সবুজ', 'আইভরি', 'সাদা', 'কালো'];
+export const FABRIC_COLOR_OPTIONS: readonly string[] = [
+  'গাঢ় সবুজ',
+  'আইভরি',
+  'সাদা',
+  'কালো',
+  'মেরুন',
+  'সোনালি',
+  'নেভি',
+  'ইন্ডিগো',
+  'সেজ',
+  'ব্রোঞ্জ',
+  'বার্গান্ডি',
+  'টিল',
+];
 
 /**
  * ০১-কাপড়ের-কার্ড: ৪র্থ ঘরের সবুজ বুনন কেবল F1-এর জন্য;

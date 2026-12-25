@@ -107,7 +107,7 @@ export function SiteHeader({
             type="button"
             onClick={() => onNavigate('/cart')}
             aria-label={cartError ? 'ব্যাগের সংখ্যা লোড হয়নি, ব্যাগ খুলুন' : badgeText}
-            className="inline-flex items-center gap-2 bg-forest hover:bg-forest-hover text-white text-sm font-medium px-4 min-h-[44px] rounded-[10px] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="bt-btn-lift inline-flex items-center gap-2 bg-forest hover:bg-forest-hover text-white text-sm font-medium px-4 min-h-[44px] rounded-[10px] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="tabular-nums">{badgeText}</span>

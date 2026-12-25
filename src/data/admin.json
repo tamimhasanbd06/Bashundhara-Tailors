@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "isDemoOnly": true,
+  "noticeBn": "এটি কেবল ফ্রন্টএন্ড ডেমোর অ্যাডমিন কনফিগারেশন ও ড্যাশবোর্ড তথ্য। কোনো বাস্তব ডাটাবেজ বা পাসওয়ার্ড এখানে সংরক্ষিত নয়।",
+  "adminProfile": {
+    "id": "ADM-01",
+    "displayNameBn": "প্রধান অ্যাডমিন (বসুন্ধরা টেইলার্স)",
+    "titleBn": "প্রতিষ্ঠান পরিচালক ও সিস্টেম অ্যাডমিন",
+    "email": "admin@gmail.com",
+    "mobile": "01711000001",
+    "mobileMasked": "০১৭১১••••০০১",
+    "branchBn": "সকল শাখা (৩টি শাখা)",
+    "branchScope": "ALL",
+    "role": "owner",
+    "demoPin": "1234",
+    "redirectPath": "/admin",
+    "permissions": [
+      "admin.all",
+      "desk.all",
+      "customers.manage",
+      "employees.manage",
+      "orders.manage",
+      "measurements.verify",
+      "payments.record",
+      "rolls.manage",
+      "custody.manage",
+      "suppliers.read",
+      "rates.read",
+      "reports.export",
+      "settings.manage"
+    ]
+  },
+  "shopSettings": {
+    "brandNameBn": "বসুন্ধরা টেইলার্স",
+    "taglineBn": "আপনার মাপে, আপনার পছন্দে",
+    "currency": "BDT",
+    "measurementPolicyBn": "কেবল ২টি অনুমোদিত পথ: অনলাইনে নিজে মাপ দেওয়া অথবা সরাসরি দোকানে এসে মাপ দেওয়া (বাসায় গিয়ে মাপ সেবা নেই)।",
+    "defaultAdvancePercent": 50,
+    "lowStockAlertThresholdYards": 15,
+    "printHeaderBn": "বসুন্ধরা ফেব্রিক্স অ্যান্ড টেইলার্স • নমুনা রসিদ ও কার্যপত্র",
+    "printFooterBn": "নমুনা সংস্করণ • কোনো বাস্তব আর্থিক লেনদেন নয় • অল্টারেশন নীতি যাচাইসাপেক্ষ",
+    "branches": [
+      {
+        "id": "BR-1",
+        "nameBn": "বাসাবো শাখা (প্রধান কেন্দ্র)",
+        "targetMonthlyOrders": 120,
+        "activeStaffCount": 2,
+        "statusBn": "চালু (নমুনা)"
+      },
+      {
+        "id": "BR-2",
+        "nameBn": "মাদারটেক শাখা",
+        "targetMonthlyOrders": 85,
+        "activeStaffCount": 1,
+        "statusBn": "চালু (নমুনা)"
+      },
+      {
+        "id": "BR-3",
+        "nameBn": "বনশ্রী শাখা",
+        "targetMonthlyOrders": 95,
+        "activeStaffCount": 1,
+        "statusBn": "চালু (নমুনা)"
+      }
+    ]
+  },
+  "dashboardMetrics": {
+    "monthlyTargetRevenueMinor": 45000000,
+    "onTimeDeliveryRatePercent": 96,
+    "repeatCustomerRatePercent": 68,
+    "qualityPassRatePercent": 98
+  },
+  "reportPresets": [
+    {
+      "id": "RPT-DAILY-CASH",
+      "titleBn": "দৈনিক আদায় ও বকেয়া সারসংক্ষেপ",
+      "descriptionBn": "নগদ, মোবাইল ওয়ালেট ও ব্যাংক অনুযায়ী মোট আদায় ও বাকি টাকার হিসাব।"
+    },
+    {
+      "id": "RPT-STOCK-ALERT",
+      "titleBn": "কম মজুত কাপড়ের রোল তালিকা",
+      "descriptionBn": "১৫ গজের নিচে থাকা রোল ও সরবরাহকারীর বকেয়া বিবরণ।"
+    },
+    {
+      "id": "RPT-CUSTODY-LEDGER",
+      "titleBn": "ক্রেতার হেফাজত কাপড়ের খাতা",
+      "descriptionBn": "ট্যাগ নম্বর অনুযায়ী জমা, ব্যবহৃত, অপচয় ও অবশিষ্ট ফেরত কাপড়।"
+    },
+    {
+      "id": "RPT-STAFF-LOAD",
+      "titleBn": "কর্মী ও কাজের চাপ রিপোর্ট",
+      "descriptionBn": "মাস্টার, কাটিং, ফিনিশার ও কাউন্টার স্টাফের চলমান কাজের তালিকা।"
+    }
+  ],
+  "auditHighlights": [
+    {
+      "id": "AUD-1",
+      "timestampBn": "২৫ ডিসেম্বর ২০২৬, সকাল ১০:০০",
+      "actorBn": "প্রধান অ্যাডমিন",
+      "actionBn": "ক্যাটালগে ২৪টি নতুন কাপড়ের নমুনা ছবি ও ১২টি পোশাকের অপশন যুক্ত।"
+    },
+    {
+      "id": "AUD-2",
+      "timestampBn": "২৪ ডিসেম্বর ২০২৬, বিকাল ০৫:৩০",
+      "actorBn": "মাস্টার টেইলার",
+      "actionBn": "অর্ডার BT-1001-এর ৩টি পোশাকের মাপ যাচাইয়ের অপেক্ষায় তালিকাভুক্ত।"
+    },
+    {
+      "id": "AUD-3",
+      "timestampBn": "২২ ডিসেম্বর ২০২৬, দুপুর ০২:১৫",
+      "actorBn": "কাউন্টার স্টাফ",
+      "actionBn": "গ্রাহকের কাপড় CUST-001 আলাদা ট্যাগে সংরক্ষণ ও রোল R1 মজুত মিলানো।"
+    }
+  ]
+}

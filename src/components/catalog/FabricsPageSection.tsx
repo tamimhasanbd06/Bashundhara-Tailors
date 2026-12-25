@@ -168,15 +168,26 @@ export function FabricsPageSection() {
               return (
                 <article
                   key={fab.id}
-                  className="border border-line rounded-[14px] overflow-hidden bg-ivory-surface flex flex-col"
+                  className="group bt-card-hover border border-line rounded-[14px] overflow-hidden bg-ivory-surface flex flex-col"
                 >
-                  <ProductSpriteTile
-                    cell={spriteCell}
-                    alt={`${fab.nameBn} — ${fab.colorBn}`}
-                    swatchHex={fab.swatchHex}
-                    showSampleTag={Boolean(spriteCell)}
-                    className="w-full aspect-[4/3]"
-                  />
+                  {fab.imageSrc ? (
+                    <div className="relative w-full aspect-[4/3] overflow-hidden bg-forest-soft/30">
+                      <img
+                        src={fab.imageSrc}
+                        alt={`${fab.nameBn} — ${fab.colorBn}`}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                    </div>
+                  ) : (
+                    <ProductSpriteTile
+                      cell={spriteCell}
+                      alt={`${fab.nameBn} — ${fab.colorBn}`}
+                      swatchHex={fab.swatchHex}
+                      showSampleTag={Boolean(spriteCell)}
+                      className="w-full aspect-[4/3]"
+                    />
+                  )}
 
                   <div className="p-4 flex flex-col flex-1">
                     <div className="flex items-center justify-between gap-2 text-xs text-ink-muted mb-1">

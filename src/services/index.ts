@@ -16,7 +16,9 @@ export function resolveDataSource(raw?: string): 'mock' | 'frappe' {
 }
 
 const envDataSource =
-  typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_DATA_SOURCE : undefined;
+  typeof process !== 'undefined'
+    ? process.env.NEXT_PUBLIC_DATA_SOURCE || process.env.NEXT_PUBLIC_DATA_ADAPTER
+    : undefined;
 const envFrappeBaseUrl =
   typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_FRAPPE_BASE_URL : undefined;
 
@@ -24,5 +26,5 @@ const source = resolveDataSource(envDataSource);
 
 export const tailorService: TailorServicePort =
   source === 'frappe'
-    ? new FrappeTailorAdapter(envFrappeBaseUrl ?? '/api')
+    ? new FrappeTailorAdapter(envFrappeBaseUrl?.trim() || '/api')
     : new MockTailorAdapter();

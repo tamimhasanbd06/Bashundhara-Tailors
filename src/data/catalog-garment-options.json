@@ -1,0 +1,14 @@
+[
+  { "id": "G-01", "name": "শেরওয়ানি", "category": "ceremonial", "fabricHint": "জ্যাকার্ড / সিল্ক" },
+  { "id": "G-02", "name": "কোটি / ওয়েস্টকোট", "category": "ceremonial", "fabricHint": "জ্যাকার্ড / ভেলভেট" },
+  { "id": "G-03", "name": "কাবলি সেট", "category": "ethnic", "fabricHint": "কটন / লিনেন" },
+  { "id": "G-04", "name": "প্রিন্স কোট", "category": "formal", "fabricHint": "উলেন / ব্লেন্ড" },
+  { "id": "G-05", "name": "ফতুয়া", "category": "casual", "fabricHint": "খাদি / সুতি" },
+  { "id": "G-06", "name": "সাফারি স্যুট", "category": "formal", "fabricHint": "টুইল / কটন" },
+  { "id": "G-07", "name": "চিনো প্যান্ট", "category": "bottoms", "fabricHint": "স্ট্রেচ কটন" },
+  { "id": "G-08", "name": "কুর্তি / কামিজ", "category": "ethnic", "fabricHint": "সিল্ক / জামদানি বুনন" },
+  { "id": "G-09", "name": "টু-পিস স্যুট", "category": "formal", "fabricHint": "প্রিমিয়াম উলেন" },
+  { "id": "G-10", "name": "থ্রি-পিস স্যুট", "category": "formal", "fabricHint": "ফরমাল সুটিং" },
+  { "id": "G-11", "name": "ব্লেজার", "category": "formal", "fabricHint": "ভেলভেট / উলেন" },
+  { "id": "G-12", "name": "বিশেষ কাটিং পায়জামা", "category": "bottoms", "fabricHint": "লিনেন / কটন" }
+]

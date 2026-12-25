@@ -65,8 +65,18 @@ export function resolvePostLoginTarget(
   if (!nextParam.startsWith('/') || nextParam.startsWith('//')) return fallback;
   if (nextParam.startsWith('/login')) return fallback;
   // Prevent cross-role redirect dead ends
-  if (role === 'customer' && nextParam.startsWith('/desk')) return '/account';
-  if (role !== 'customer' && role !== 'guest' && nextParam.startsWith('/account')) return '/desk';
+  if (
+    role === 'customer' &&
+    (nextParam.startsWith('/desk') || nextParam.startsWith('/admin') || nextParam.startsWith('/employee'))
+  ) {
+    return '/account';
+  }
+  if (role !== 'customer' && role !== 'guest' && nextParam.startsWith('/account')) {
+    return role === 'owner' || role === 'manager' ? '/admin' : '/employee';
+  }
+  if (role !== 'owner' && role !== 'manager' && nextParam.startsWith('/admin')) {
+    return '/employee';
+  }
   return nextParam;
 }
 

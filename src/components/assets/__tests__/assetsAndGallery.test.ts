@@ -16,16 +16,18 @@ async function runAssetsTests() {
     console.log(`PASS • ${name}`);
   };
 
-  check('ম্যানিফেস্ট সংখ্যা: ১০–২০ সীমার মধ্যে ১৪টি স্থানীয় নমুনা অ্যাসেট', () => {
-    assert.ok(TAILOR_ASSET_MANIFEST.length >= 10 && TAILOR_ASSET_MANIFEST.length <= 20);
-    assert.equal(TAILOR_ASSET_MANIFEST.length, 14);
+  check('ম্যানিফেস্ট সংখ্যা: ১৪টি পূর্বের ও ২৮টি নতুন কাপড়সহ মোট ৪২টি স্থানীয় অ্যাসেট', () => {
+    assert.equal(TAILOR_ASSET_MANIFEST.length, 42);
     const ids = new Set(TAILOR_ASSET_MANIFEST.map((a) => a.id));
     assert.equal(ids.size, TAILOR_ASSET_MANIFEST.length);
   });
 
   check('প্রতিটি অ্যাসেট ফাইল public/ ফোল্ডারে সত্যিই বিদ্যমান ও বাহ্যিক URL-মুক্ত', () => {
     for (const entry of TAILOR_ASSET_MANIFEST) {
-      assert.ok(entry.src.startsWith('/assets/tailoring/'), `অবৈধ পথ: ${entry.src}`);
+      assert.ok(
+        entry.src.startsWith('/assets/tailoring/') || entry.src.startsWith('/assets/fabrics/'),
+        `অবৈধ পথ: ${entry.src}`,
+      );
       const fullPath = path.join(process.cwd(), 'public', entry.src.replace(/^\//, ''));
       assert.ok(fs.existsSync(fullPath), `ফাইল অনুপস্থিত: ${fullPath}`);
       const stat = fs.statSync(fullPath);
@@ -36,15 +38,16 @@ async function runAssetsTests() {
   });
 
   check('ক্যাটাগরি ছাঁকনি ও getAssetById সঠিকভাবে কাজ করে', () => {
-    assert.equal(getAssetsByCategory('all').length, 14);
+    assert.equal(getAssetsByCategory('all').length, 42);
     const filterKeys = new Set(ASSET_CATEGORY_FILTERS.map((f) => f.key));
     for (const entry of TAILOR_ASSET_MANIFEST) {
       assert.ok(filterKeys.has(entry.category));
     }
     assert.ok(getAssetsByCategory('panjabi').length >= 2);
-    assert.ok(getAssetsByCategory('fabric').length >= 4);
+    assert.ok(getAssetsByCategory('fabric').length >= 32);
     assert.ok(getAssetsByCategory('craft').length >= 3);
     assert.equal(getAssetById('panjabi-forest-cotton')?.category, 'panjabi');
+    assert.equal(getAssetById('fab-25-editorial-jamdani')?.category, 'fabric');
     assert.equal(getAssetById('non-existent-id'), undefined);
   });
 

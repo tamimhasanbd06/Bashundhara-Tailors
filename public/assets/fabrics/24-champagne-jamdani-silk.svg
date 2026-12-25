@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="জামদানি সিল্ক • শ্যাম্পেন">
+  <defs>
+    <pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse">
+        <rect width="48" height="48" fill="#dfd1b4"/>
+        <line x1="0" y1="12" x2="48" y2="12" stroke="#f3ead6" stroke-opacity="0.28" stroke-width="0.8"/>
+        <line x1="0" y1="24" x2="48" y2="24" stroke="#f3ead6" stroke-opacity="0.28" stroke-width="0.8"/>
+        <line x1="0" y1="36" x2="48" y2="36" stroke="#f3ead6" stroke-opacity="0.28" stroke-width="0.8"/>
+        <line x1="12" y1="0" x2="12" y2="48" stroke="#c4b28f" stroke-opacity="0.25" stroke-width="0.8"/>
+        <line x1="36" y1="0" x2="36" y2="48" stroke="#c4b28f" stroke-opacity="0.25" stroke-width="0.8"/>
+        <polygon points="24,14 31,24 24,34 17,24" fill="#9e7c3e" fill-opacity="0.45"/>
+        <polygon points="24,18 27.5,24 24,30 20.5,24" fill="#dfd1b4"/>
+        <circle cx="0" cy="0" r="3" fill="#9e7c3e" opacity="0.45"/>
+        <circle cx="48" cy="0" r="3" fill="#9e7c3e" opacity="0.45"/>
+        <circle cx="0" cy="48" r="3" fill="#9e7c3e" opacity="0.45"/>
+        <circle cx="48" cy="48" r="3" fill="#9e7c3e" opacity="0.45"/>
+      </pattern>
+    <linearGradient id="drape" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="28%" stop-color="#000000" stop-opacity="0.08"/>
+      <stop offset="52%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="76%" stop-color="#000000" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.34"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#p)"/>
+  <rect width="800" height="600" fill="url(#drape)"/>
+  <rect width="800" height="600" fill="url(#vignette)"/>
+  <path d="M0 490 Q240 440 480 495 T800 470 L800 600 L0 600 Z" fill="#c4b28f" opacity="0.28"/>
+  <rect x="24" y="24" width="752" height="552" rx="18" fill="none" stroke="#9e7c3e" stroke-opacity="0.35" stroke-width="2"/>
+  <rect x="34" y="34" width="732" height="532" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1"/>
+</svg>

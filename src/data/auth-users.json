@@ -1,8 +1,60 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "isDemoOnly": true,
   "noticeBn": "এটি কেবল ফ্রন্টএন্ড ডেমোর জন্য কাল্পনিক প্রবেশ তথ্য। কোনো বাস্তব পাসওয়ার্ড বা সার্ভার অথেনটিকেশন এখানে নেই।",
   "users": [
+    {
+      "id": "demo-admin-main",
+      "role": "owner",
+      "displayNameBn": "প্রধান অ্যাডমিন",
+      "subtitleBn": "সকল কাস্টমার, এমপ্লয়ি, অর্ডার, রোল, হেফাজত, রিপোর্ট ও সেটিংস",
+      "mobile": "01711000001",
+      "email": "admin@gmail.com",
+      "demoPin": "1234",
+      "permissions": [
+        "admin.all",
+        "desk.all",
+        "customers.manage",
+        "employees.manage",
+        "payments.record",
+        "suppliers.read",
+        "rates.read",
+        "orders.manage",
+        "measurements.verify",
+        "custody.manage",
+        "rolls.manage"
+      ],
+      "redirectPath": "/admin"
+    },
+    {
+      "id": "demo-employee-main",
+      "role": "master",
+      "displayNameBn": "প্রধান এমপ্লয়ি (মাস্টার টেইলার)",
+      "subtitleBn": "পিসভিত্তিক কাজ, মাপ যাচাই, হেফাজত ট্যাগিং ও কার্যপত্র প্রিন্ট",
+      "mobile": "01711000002",
+      "email": "employee@gmail.com",
+      "demoPin": "1234",
+      "permissions": [
+        "desk.read",
+        "measurements.verify",
+        "pieces.advance",
+        "custody.tag",
+        "jobcard.print"
+      ],
+      "redirectPath": "/employee"
+    },
+    {
+      "id": "demo-customer-main",
+      "role": "customer",
+      "customerId": "C1",
+      "displayNameBn": "প্রধান কাস্টমার (গ্রাহক ১)",
+      "subtitleBn": "অর্ডার BT-1001 · ২ সদস্য · মাপের খাতা · ঠিকানা ও রসিদ",
+      "mobile": "01711000003",
+      "email": "customer@gmail.com",
+      "demoPin": "1234",
+      "permissions": ["account.read", "orders.own", "wearers.own", "measurements.own"],
+      "redirectPath": "/account"
+    },
     {
       "id": "demo-cust-c1",
       "role": "customer",
@@ -36,7 +88,7 @@
       "email": "owner@demo.bashundhara.test",
       "demoPin": "9999",
       "permissions": ["desk.all", "payments.record", "suppliers.read", "rates.read", "orders.manage"],
-      "redirectPath": "/desk"
+      "redirectPath": "/admin"
     },
     {
       "id": "demo-staff-manager",
@@ -47,7 +99,7 @@
       "email": "manager@demo.bashundhara.test",
       "demoPin": "9999",
       "permissions": ["desk.all", "payments.record", "suppliers.read", "rates.read", "orders.manage"],
-      "redirectPath": "/desk"
+      "redirectPath": "/admin"
     },
     {
       "id": "demo-staff-sales",
@@ -58,7 +110,7 @@
       "email": "sales@demo.bashundhara.test",
       "demoPin": "2222",
       "permissions": ["desk.read", "orders.read"],
-      "redirectPath": "/desk"
+      "redirectPath": "/employee"
     },
     {
       "id": "demo-staff-master",
@@ -69,7 +121,7 @@
       "email": "master@demo.bashundhara.test",
       "demoPin": "2222",
       "permissions": ["desk.read", "measurements.verify", "pieces.advance"],
-      "redirectPath": "/desk"
+      "redirectPath": "/employee"
     },
     {
       "id": "demo-staff-cutting",
@@ -80,7 +132,7 @@
       "email": "cutting@demo.bashundhara.test",
       "demoPin": "2222",
       "permissions": ["desk.read", "rolls.read", "pieces.advance"],
-      "redirectPath": "/desk"
+      "redirectPath": "/employee"
     },
     {
       "id": "demo-staff-tailor",
@@ -91,7 +143,7 @@
       "email": "tailor@demo.bashundhara.test",
       "demoPin": "2222",
       "permissions": ["desk.read", "pieces.advance"],
-      "redirectPath": "/desk"
+      "redirectPath": "/employee"
     },
     {
       "id": "demo-staff-qc",
@@ -102,7 +154,7 @@
       "email": "qc@demo.bashundhara.test",
       "demoPin": "2222",
       "permissions": ["desk.read", "pieces.advance", "qc.verify"],
-      "redirectPath": "/desk"
+      "redirectPath": "/employee"
     },
     {
       "id": "demo-staff-cashier",
@@ -113,7 +165,7 @@
       "email": "cashier@demo.bashundhara.test",
       "demoPin": "2222",
       "permissions": ["desk.read", "payments.record"],
-      "redirectPath": "/desk"
+      "redirectPath": "/employee"
     },
     {
       "id": "demo-staff-accountant",
@@ -124,7 +176,7 @@
       "email": "accountant@demo.bashundhara.test",
       "demoPin": "2222",
       "permissions": ["desk.read", "payments.record", "rates.read"],
-      "redirectPath": "/desk"
+      "redirectPath": "/employee"
     },
     {
       "id": "demo-staff-warehouse",
@@ -135,7 +187,7 @@
       "email": "warehouse@demo.bashundhara.test",
       "demoPin": "2222",
       "permissions": ["desk.read", "rolls.read", "suppliers.read", "rates.read"],
-      "redirectPath": "/desk"
+      "redirectPath": "/employee"
     },
     {
       "id": "demo-staff-delivery",
@@ -146,7 +198,7 @@
       "email": "delivery@demo.bashundhara.test",
       "demoPin": "2222",
       "permissions": ["desk.read", "delivery.handover"],
-      "redirectPath": "/desk"
+      "redirectPath": "/employee"
     }
   ]
 }

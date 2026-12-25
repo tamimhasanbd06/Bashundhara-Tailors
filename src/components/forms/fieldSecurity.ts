@@ -32,6 +32,9 @@ export function sanitizeTextInput(
   cleaned = cleaned.replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
   // অবশিষ্ট HTML ট্যাগ অপসারণ
   cleaned = cleaned.replace(/<[^>]*>/g, '');
+  // বিপজ্জনক প্রোটোকল ও ইনলাইন ইভেন্ট হ্যান্ডলার অপসারণ
+  cleaned = cleaned.replace(/(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/gi, '');
+  cleaned = cleaned.replace(/\bon[a-z]+\s*=/gi, '');
   // কন্ট্রোল ক্যারেক্টার অপসারণ (textarea-তে প্রয়োজনে নতুন লাইন রাখা হয়)
   cleaned = allowNewlines
     ? cleaned.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
@@ -305,4 +308,75 @@ export function validateEnumSelection<T extends string>(
     };
   }
   return { valid: true, value: value as T, errorBn: null };
+}
+
+/**
+ * কঠোর ইমেইল ফরম্যাট যাচাই (স্যানিটাইজ, দৈর্ঘ্য সীমা ও ডোমেইন ফরম্যাট)।
+ */
+export function validateEmail(
+  raw: string,
+  options: { required?: boolean; maxLength?: number } = {},
+): ValidationResult<string> {
+  const { required = true, maxLength = 120 } = options;
+  const cleaned = sanitizeTextInput(raw, { maxLength: maxLength + 40 }).toLowerCase();
+
+  if (!cleaned) {
+    return required
+      ? { valid: false, value: '', errorBn: 'ইমেইল ঠিকানা লিখুন।' }
+      : { valid: true, value: '', errorBn: null };
+  }
+
+  if (cleaned.length > maxLength) {
+    return {
+      valid: false,
+      value: cleaned.slice(0, maxLength),
+      errorBn: `ইমেইল সর্বোচ্চ ${toBnDigits(maxLength)} অক্ষরের মধ্যে রাখুন।`,
+    };
+  }
+
+  if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(cleaned)) {
+    return {
+      valid: false,
+      value: cleaned,
+      errorBn: 'সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।',
+    };
+  }
+
+  return { valid: true, value: cleaned, errorBn: null };
+}
+
+/**
+ * ডেমো পিন যাচাই: বাংলা/ইংরেজি অঙ্ক নরমালাইজ ও ৪–৮ অঙ্কের সীমা।
+ */
+export function validatePinCode(raw: string): ValidationResult<string> {
+  const normalized = normalizeDigits(String(raw ?? '')).trim();
+  if (!normalized) {
+    return { valid: false, value: '', errorBn: 'ডেমো পিন লিখুন।' };
+  }
+  if (!/^\d{4,8}$/.test(normalized)) {
+    return { valid: false, value: '', errorBn: 'পিন ৪ থেকে ৮ অঙ্কের সংখ্যা হতে হবে।' };
+  }
+  return { valid: true, value: normalized, errorBn: null };
+}
+
+/**
+ * ডাবল-সাবমিট প্রতিরোধক গার্ড (ফর্ম/পেমেন্ট/অর্ডার অনুরোধের জন্য)।
+ */
+export function createSubmitGuard(): {
+  tryAcquire: () => boolean;
+  release: () => void;
+  isLocked: () => boolean;
+} {
+  let locked = false;
+  return {
+    tryAcquire: () => {
+      if (locked) return false;
+      locked = true;
+      return true;
+    },
+    release: () => {
+      locked = false;
+    },
+    isLocked: () => locked,
+  };
 }

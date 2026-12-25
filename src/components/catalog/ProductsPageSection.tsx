@@ -321,17 +321,28 @@ export function ProductsPageSection() {
               return (
                 <article
                   key={product.id}
-                  className="flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface"
+                  className="group bt-card-hover flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface"
                 >
-                  <ProductSpriteTile
-                    cell={getCatalogSpriteByType(product)}
-                    alt={product.nameBn}
-                    swatchHex={product.visualTone}
-                    className="w-full aspect-square"
-                  />
+                  {product.imageSrc ? (
+                    <div className="relative w-full aspect-square overflow-hidden bg-forest-soft/30">
+                      <img
+                        src={product.imageSrc}
+                        alt={product.nameBn}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                    </div>
+                  ) : (
+                    <ProductSpriteTile
+                      cell={getCatalogSpriteByType(product)}
+                      alt={product.nameBn}
+                      swatchHex={product.visualTone}
+                      className="w-full aspect-square"
+                    />
+                  )}
                   <div className="p-5 flex flex-col flex-1">
                     <div className="text-xs text-ink-muted mb-1">
-                      {product.code} · {product.categoryLabelBn} · {product.colorBn}
+                      {product.code} · {product.styleGroupBn ?? product.categoryLabelBn} · {product.colorBn}
                     </div>
                     <h2 className="font-semibold text-lg text-ink mb-1">{product.nameBn}</h2>
                     <p className="text-sm text-ink-muted mb-3">{product.fitBn}</p>

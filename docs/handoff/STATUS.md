@@ -22,21 +22,23 @@
 | `১১-কাস্টমার-ড্যাশবোর্ড` | সম্পন্ন | `src/components/account/{AddressManagerSection,MoneyReceiptModal,OrderDetailDrawer,AccountPageSection,accountHelpers}.ts(x)`, `src/services/contracts.ts`, `src/adapters/{mock,frappe}/*`, `src/index.css`, `src/components/account/__tests__/account.test.ts`, `docs/handoff/11-কাস্টমার-ড্যাশবোর্ড-report.md` | অ্যাকাউন্ট ১০/১০ পাস |
 | `১২-NextJS মাইগ্রেশন ও ডেস্ক সমৃদ্ধকরণ` | সম্পন্ন | `package.json`, `package-lock.json`, `next.config.mjs`, `postcss.config.mjs`, `tsconfig.json`, `src/app/*`, `src/views/*`, `src/components/ClientAppShell.tsx`, `src/state/AppContext.tsx`, `src/components/desk/{DeskPrintModal,MeasurementVerifyPanel,InventoryFormsPanel,DeskPageSection,deskHelpers}.ts(x)`, `/checkout`·`/custom-order`·`/measure` কাস্টম ফর্ম রূপান্তর, `docs/handoff/12-NextJS-মাইগ্রেশন-ও-ডেস্ক-সমৃদ্ধকরণ-report.md` | ১৫/১৫ টেস্ট সুইট, `tsc`, `next build` (২৮/২৮) ও `npm ci --dry-run` পাস |
 | `১৩-ক্যাটালগ সিলেক্ট ও Vercel কনফিগ` | সম্পন্ন | `vercel.json` (`framework: "nextjs"`), `package.json` (`clean` থেকে `dist` অপসারণ), `src/components/catalog/{ProductsPageSection,PricingPageSection,FabricsPageSection}.tsx` (শেষ ৬টি `<select>` → `CustomSelect`), `docs/handoff/13-ক্যাটালগ-সিলেক্ট-ও-Vercel-কনফিগ-report.md` | ১৫/১৫ টেস্ট সুইট, `tsc` ও `next build` (২৮/২৮) পাস |
+| `১৪-৩ রোল ড্যাশবোর্ড, ২৮ কাপড়ের ছবি, ১২ নতুন পোশাক, SEO ও অ্যানিমেশন` | সম্পন্ন | `src/data/{admin,employee,customer,auth-users}.json`, `src/services/roleData.ts`, `src/components/{admin/AdminDashboardSection,employee/EmployeeDashboardSection}.tsx`, `src/app/{admin,employee}/page.tsx`, `public/assets/fabrics/` (২৮টি অ্যাসেট), `src/data/seed.ts` (`P5`–`P16`, `F5`–`F12`), `src/lib/seo.ts`, `src/app/icon.svg`, ২৪টি রুটে `metadata`/JSON-LD, `src/index.css` অ্যানিমেশন, হার্ডেন্ড `fieldSecurity.ts`, `docs/handoff/14-রোল-ড্যাশবোর্ড-কাপড়-SEO-ও-অ্যানিমেশন-report.md` | ১৬/১৬ টেস্ট সুইট, `tsc` ও `next build` (৪৩/৪৩) পাস |
+| `১৫-পূর্ণাঙ্গ অডিট, ENV ও SEO ফিক্স` | সম্পন্ন | `.env`/`.env.local`/`.env.example` (১১ চলক; `.env` ও `.env.local` গিটইগনোরে সুরক্ষিত), `src/services/index.ts` (`NEXT_PUBLIC_DATA_ADAPTER` + খালি URL ফলব্যাক), `src/lib/seo.ts` (`metadataBase` ফিক্স), `src/components/checkout/CheckoutPageSection.tsx` (লেজি `idempotencyKey`), `src/components/account/LoginPageSection.tsx` (রোল-ভিত্তিক কুইক-সিলেক্ট রাউটিং), `docs/handoff/15-পূর্ণাঙ্গ-অডিট-ENV-ও-SEO-ফিক্স-report.md` | ১৬/১৬ টেস্ট সুইট, `tsc` ও `next build` (৪৩/৪৩, ০ ওয়ার্নিং) পাস |
 
 ## ২. অগ্রগতি (%) ও বাকি UI তালিকা
-- **পাবলিক পেজ:** **১০০%** সম্পন্ন (সম্পূর্ণ নেটিভ `<select>`/`<input type="date">`-মুক্ত)।
-- **ড্যাশবোর্ড ও অথ (ডেমো MVP):** **~৯৫%** সম্পন্ন (`/login` JSON পিন ফর্ম, কেন্দ্রীয় `localStorageStore`, সমৃদ্ধ `/account`, সমৃদ্ধ `/desk` — মাপ যাচাই প্যানেল, হেফাজত এন্ট্রি/ফেরত, নতুন রোল ও স্টক সমন্বয়, প্রিন্টযোগ্য কার্যপত্র ও অর্থ রসিদ)।
-- **Next.js App Router ও Vercel প্রস্তুতি:** **১০০%** সম্পন্ন (`vercel.json`-এ `framework: "nextjs"` পিন করা এবং `package.json`-এ কোনো `dist` রেফারেন্স নেই)।
-- **সামগ্রিক ফ্রন্টএন্ড (ডেমো UI):** **~৯৮%** সম্পন্ন।
-- **পরবর্তী UI কাজ:**
+- **পাবলিক পেজ:** **১০০%** সম্পন্ন (সম্পূর্ণ নেটিভ `<select>`/`<input type="date">`-মুক্ত; ১৬টি পোশাক ও ১২টি কাপড়; ০টি ব্রোকেন লিংক/মিসিং অ্যাসেট)।
+- **ড্যাশবোর্ড ও অথ (ডেমো MVP):** **১০০%** সম্পন্ন (`/admin`, `/employee`, `/account`, `/desk` এবং ইমেইল/পিন `/login`)।
+- **Next.js App Router, SEO/`metadataBase`/Favicon ও `.env` প্রস্তুতি:** **১০০%** সম্পন্ন (শূন্য বিল্ড ওয়ার্নিং)।
+- **সামগ্রিক ফ্রন্টএন্ড (ডেমো UI):** **~৯৯%** সম্পন্ন।
+- **পরবর্তী UI / QA কাজ:**
   - অফিসিয়াল Facebook Page-এর চূড়ান্ত URL যাচাই বাকি (`লিঙ্ক যাচাইসাপেক্ষ` দেখানো হচ্ছে)।
-  - ব্রাউজারে `৩৬০`, `৭৬৮` ও `১৪৪০` px লাইভ স্ক্রিনশট, প্রিন্ট প্রিভিউ ও ম্যানুয়াল কিবোর্ড (`Arrow`/`Enter`/`Esc`/`Tab`) যাচাই বাকি।
-  - ভবিষ্যতে ব্যাকএন্ড পর্বে `FrappeTailorAdapter` সংযোগ।
+  - ব্রাউজারে `৩৬০`, `৭৬৮` ও `১৪৪০` px লাইভ স্ক্রিনশট, প্রিন্ট প্রিভিউ ও ম্যানুয়াল কিবোর্ড (`Arrow`/`Enter`/`Esc`/`Tab`) QA বাকি।
+  - ভবিষ্যতে ব্যাকএন্ড পর্বে `FrappeTailorAdapter` ও বাস্তব সার্ভার অথেনটিকেশন সংযোগ।
 
 ## ৩. স্থায়ী নিয়ম (ভাঙা নিষিদ্ধ)
 1. **এক ধাপে একটিই কাজ** — নির্দেশনা ছাড়া অন্য রুট বা ড্যাশবোর্ড ফাইল বদলানো যাবে না।
 2. **`L05` (বাসায় গিয়ে মাপ) সম্পূর্ণ বাদ** — মাপ দেওয়ার পদ্ধতি কেবল ২টি: অনলাইনে নিজে বা সরাসরি দোকানে।
-3. **একক উৎস:** `src/data/নমুনা-তথ্য.json`, `src/data/মাপের-ছক.json`, `src/data/brandDirectory.ts` এবং `src/data/auth-users.json` (`J06` চালু নয়)।
+3. **একক উৎস:** `src/data/নমুনা-তথ্য.json`, `src/data/মাপের-ছক.json`, `src/data/brandDirectory.ts`, `src/data/auth-users.json`, `src/data/admin.json`, `src/data/employee.json` এবং `src/data/customer.json` (`J06` চালু নয়)।
 4. **স্টোরেজ ও নেটওয়ার্ক নিয়ম:** UI থেকে সরাসরি `fetch` নিষিদ্ধ; `localStorage` কেবল কেন্দ্রীয় `src/services/localStorageStore.ts`-এর মাধ্যমে (`MockTailorAdapter` ও `AppContext` ড্রাফট)।
 5. **কোনো কল্পিত রিভিউ, তারকা, লিঙ্ক বা দাম নয়।**
 
@@ -44,6 +46,7 @@
 ```bash
 npm run lint
 npm run build
+npx tsx src/services/__tests__/roleDashboards.test.ts
 npx tsx src/adapters/__tests__/authAndStorage.test.ts
 npx tsx src/components/assets/__tests__/assetsAndGallery.test.ts
 npx tsx src/components/forms/__tests__/fieldSecurity.test.ts

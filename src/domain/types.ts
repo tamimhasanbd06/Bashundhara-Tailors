@@ -137,6 +137,8 @@ export interface Product {
   visualTone: string;
   visualAccent: string;
   requiredFabricYards: string;
+  imageSrc?: string;
+  styleGroupBn?: string;
 }
 
 export interface Fabric {
@@ -151,6 +153,7 @@ export interface Fabric {
   availableYards: string;
   reservedYards: string;
   published: boolean;
+  imageSrc?: string;
 }
 
 export interface DesignOption {

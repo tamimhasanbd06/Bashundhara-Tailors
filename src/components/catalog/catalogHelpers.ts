@@ -17,7 +17,16 @@ export interface CatalogFilterState {
   sort: CatalogSort;
 }
 
-export const CATALOG_COLOR_OPTIONS: readonly string[] = ['গাঢ় সবুজ', 'আইভরি', 'সাদা', 'কালো'];
+export const CATALOG_COLOR_OPTIONS: readonly string[] = [
+  'গাঢ় সবুজ',
+  'আইভরি',
+  'সাদা',
+  'কালো',
+  'মেরুন',
+  'সোনালি',
+  'নেভি',
+  'টিল',
+];
 
 export const DEFAULT_CATALOG_FILTERS: CatalogFilterState = {
   q: '',

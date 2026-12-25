@@ -30,9 +30,13 @@ async function runAccountTests() {
     assert.equal(resolvePostLoginTarget('//evil.example', 'customer', '/account'), '/account');
     assert.equal(resolvePostLoginTarget('/login?foo=1', 'customer', '/account'), '/account');
     assert.equal(resolvePostLoginTarget('/desk', 'customer', '/account'), '/account');
-    assert.equal(resolvePostLoginTarget('/account', 'owner', '/desk'), '/desk');
+    assert.equal(resolvePostLoginTarget('/admin', 'customer', '/account'), '/account');
+    assert.equal(resolvePostLoginTarget('/employee', 'customer', '/account'), '/account');
+    assert.equal(resolvePostLoginTarget('/account', 'owner', '/admin'), '/admin');
+    assert.equal(resolvePostLoginTarget('/account', 'master', '/employee'), '/employee');
+    assert.equal(resolvePostLoginTarget('/admin', 'cutting', '/employee'), '/employee');
     assert.equal(resolvePostLoginTarget('/custom-order', 'customer', '/account'), '/custom-order');
-    assert.equal(resolvePostLoginTarget(undefined, 'cashier', '/desk'), '/desk');
+    assert.equal(resolvePostLoginTarget(undefined, 'cashier', '/employee'), '/employee');
   });
 
   await check('ডেমো ভূমিকা তালিকা: ২ গ্রাহক ও ১১ কর্মী ভূমিকা উপস্থিত', () => {

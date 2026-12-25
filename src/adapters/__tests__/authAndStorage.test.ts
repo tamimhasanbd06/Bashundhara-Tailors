@@ -21,21 +21,32 @@ async function runAuthAndStorageTests() {
   const mock = new MockTailorAdapter();
   await mock.resetDemoData();
 
-  await check('auth-users.json: ১৩টি অনন্য ডেমো ভূমিকা (২ গ্রাহক ও ১১ কর্মী)', async () => {
+  await check('auth-users.json: ১৬টি অনন্য ডেমো ভূমিকা (৩ প্রধান ইমেইল ও পূর্বের ১৩টি)', async () => {
     const accounts = await mock.listDemoAuthAccounts();
-    assert.equal(accounts.length, 13);
-    assert.equal(accounts.filter((a) => a.role === 'customer').length, 2);
-    assert.equal(accounts.filter((a) => a.role !== 'customer').length, 11);
-    assert.equal(new Set(accounts.map((a) => a.id)).size, 13);
-    assert.equal(new Set(accounts.map((a) => a.mobile)).size, 13);
-    assert.equal(new Set(accounts.map((a) => a.email)).size, 13);
+    assert.equal(accounts.length, 16);
+    assert.equal(accounts.filter((a) => a.role === 'customer').length, 3);
+    assert.equal(accounts.filter((a) => a.role !== 'customer').length, 13);
+    assert.equal(new Set(accounts.map((a) => a.id)).size, 16);
+    assert.equal(new Set(accounts.map((a) => a.mobile)).size, 16);
+    assert.equal(new Set(accounts.map((a) => a.email)).size, 16);
+    const allowedPaths = new Set(['/account', '/desk', '/admin', '/employee']);
     for (const acc of accounts) {
-      assert.ok(acc.redirectPath === '/account' || acc.redirectPath === '/desk');
+      assert.ok(allowedPaths.has(acc.redirectPath), `অবৈধ redirectPath: ${acc.redirectPath}`);
       assert.ok(acc.permissions.length >= 1);
     }
   });
 
-  await check('JSON লগইন: বাংলা অঙ্ক, +880 মোবাইল ও ইমেইল দিয়ে সঠিক ভূমিকা প্রবেশ', async () => {
+  await check('JSON লগইন: প্রধান ৩ ইমেইল (PIN 1234), বাংলা অঙ্ক ও +880 মোবাইল প্রবেশ', async () => {
+    const admin = await mock.loginWithCredentials('admin@gmail.com', '1234');
+    assert.equal(admin.role, 'owner');
+
+    const employee = await mock.loginWithCredentials('employee@gmail.com', '1234');
+    assert.equal(employee.role, 'master');
+
+    const cust = await mock.loginWithCredentials('customer@gmail.com', '1234');
+    assert.equal(cust.role, 'customer');
+    assert.equal(cust.customerId, 'C1');
+
     const c1 = await mock.loginWithCredentials('০১৭০০০০০০০১', '১২৩৪');
     assert.equal(c1.role, 'customer');
     assert.equal(c1.customerId, 'C1');

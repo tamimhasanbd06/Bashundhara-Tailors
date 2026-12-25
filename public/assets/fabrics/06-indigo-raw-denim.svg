@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="র ডেনিম • ইন্ডিগো">
+  <defs>
+    <pattern id="p" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <rect width="16" height="16" fill="#243a59"/>
+        <rect width="4" height="16" fill="#34527a" opacity="0.55"/>
+        <rect x="8" width="2" height="16" fill="#18273d" opacity="0.5"/>
+        <line x1="0" y1="4" x2="16" y2="4" stroke="#8ea8cc" stroke-opacity="0.16" stroke-width="1"/>
+      </pattern>
+    <linearGradient id="drape" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="28%" stop-color="#000000" stop-opacity="0.08"/>
+      <stop offset="52%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="76%" stop-color="#000000" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.34"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#p)"/>
+  <rect width="800" height="600" fill="url(#drape)"/>
+  <rect width="800" height="600" fill="url(#vignette)"/>
+  <path d="M0 490 Q240 440 480 495 T800 470 L800 600 L0 600 Z" fill="#18273d" opacity="0.28"/>
+  <rect x="24" y="24" width="752" height="552" rx="18" fill="none" stroke="#8ea8cc" stroke-opacity="0.35" stroke-width="2"/>
+  <rect x="34" y="34" width="732" height="532" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1"/>
+</svg>

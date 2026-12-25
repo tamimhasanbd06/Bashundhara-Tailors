@@ -42,7 +42,7 @@ export function CheckoutPageSection() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<CheckoutFieldKey, string>>>({});
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const keyRef = useRef(`req-${Date.now()}-${Math.floor(Math.random() * 10000)}`);
+  const keyRef = useRef<string | null>(null);
   const quoteSeq = useRef(0);
 
   const loadQuote = useCallback(async () => {
@@ -121,6 +121,9 @@ export function CheckoutPageSection() {
 
     setSubmitting(true);
     try {
+      if (!keyRef.current) {
+        keyRef.current = `req-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+      }
       const order = await tailorService.submitOrderRequest({
         deliveryMethod,
         deliveryAddress: deliveryMethod === 'delivery' ? address.trim() : undefined,
