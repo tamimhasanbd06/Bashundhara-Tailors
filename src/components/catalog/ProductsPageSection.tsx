@@ -54,9 +54,9 @@ export function ProductsPageSection() {
 
   const updateUrlHash = useCallback((next: CatalogFilterState) => {
     if (typeof window === 'undefined') return;
-    const targetHash = `#/products${buildCatalogQueryString(next)}`;
-    if (window.location.hash !== targetHash) {
-      window.history.replaceState(null, '', targetHash);
+    const targetUrl = `/products${buildCatalogQueryString(next)}`;
+    if (`${window.location.pathname}${window.location.search}` !== targetUrl) {
+      window.history.replaceState(null, '', targetUrl);
     }
   }, []);
 

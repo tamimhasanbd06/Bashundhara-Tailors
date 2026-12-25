@@ -38,9 +38,9 @@ export function FabricsPageSection() {
   const updateColor = useCallback((nextColor: string) => {
     setColor(nextColor);
     if (typeof window !== 'undefined') {
-      const targetHash = `#/fabrics${buildFabricQueryString(nextColor)}`;
-      if (window.location.hash !== targetHash) {
-        window.history.replaceState(null, '', targetHash);
+      const targetUrl = `/fabrics${buildFabricQueryString(nextColor)}`;
+      if (`${window.location.pathname}${window.location.search}` !== targetUrl) {
+        window.history.replaceState(null, '', targetUrl);
       }
     }
   }, []);

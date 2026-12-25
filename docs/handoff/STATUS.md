@@ -20,17 +20,18 @@
 | `০৯-গ্যালারি, অ্যাসেট ও কাস্টম ফর্ম` | সম্পন্ন | `.git` (`feat/info-pages-2026-12-25`), `public/assets/tailoring/*` (১৪টি অ্যাসেট), `src/components/{assets,forms,gallery}/*`, `src/pages/GalleryPage.tsx`, `src/App.tsx`, `src/pages/HomePage.tsx` (`০৭-গ্যালারি` লিংক), `docs/handoff/09-গ্যালারি-অ্যাসেট-ও-কাস্টম-ফর্ম-report.md` | অ্যাসেট ৪/৪, সিকিউরিটি ৫/৫ পাস |
 | `১০-লগইন JSON ও localStorageStore` | সম্পন্ন | `src/data/auth-users.json`, `src/services/localStorageStore.ts`, `src/services/contracts.ts`, `src/adapters/{mock,frappe}/*`, `src/state/AppContext.tsx`, `src/components/account/LoginPageSection.tsx`, `src/adapters/__tests__/authAndStorage.test.ts`, `docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md` | অথ/স্টোরেজ ৫/৫ পাস |
 | `১১-কাস্টমার-ড্যাশবোর্ড` | সম্পন্ন | `src/components/account/{AddressManagerSection,MoneyReceiptModal,OrderDetailDrawer,AccountPageSection,accountHelpers}.ts(x)`, `src/services/contracts.ts`, `src/adapters/{mock,frappe}/*`, `src/index.css`, `src/components/account/__tests__/account.test.ts`, `docs/handoff/11-কাস্টমার-ড্যাশবোর্ড-report.md` | অ্যাকাউন্ট ১০/১০ পাস |
+| `১২-NextJS মাইগ্রেশন ও ডেস্ক সমৃদ্ধকরণ` | সম্পন্ন | `package.json`, `package-lock.json`, `next.config.mjs`, `postcss.config.mjs`, `tsconfig.json`, `src/app/*`, `src/views/*`, `src/components/ClientAppShell.tsx`, `src/state/AppContext.tsx`, `src/components/desk/{DeskPrintModal,MeasurementVerifyPanel,InventoryFormsPanel,DeskPageSection,deskHelpers}.ts(x)`, `/checkout`·`/custom-order`·`/measure` কাস্টম ফর্ম রূপান্তর, `docs/handoff/12-NextJS-মাইগ্রেশন-ও-ডেস্ক-সমৃদ্ধকরণ-report.md` | ১৫/১৫ টেস্ট সুইট, `tsc`, `next build` (২৮/২৮) ও `npm ci --dry-run` পাস |
 
 ## ২. অগ্রগতি (%) ও বাকি UI তালিকা
 - **পাবলিক পেজ:** **১০০%** সম্পন্ন।
-- **ড্যাশবোর্ড ও অথ (ডেমো MVP):** **~৮৫%** সম্পন্ন (`/login` JSON পিন ফর্ম, কেন্দ্রীয় `localStorageStore`, সমৃদ্ধ `/account` — প্রিন্টযোগ্য অর্থ রসিদ, অর্ডার ডিটেইল ড্রয়ার, ঠিকানা CRUD ও মাপের ইতিহাস, এবং বেসিক `/desk`)।
-- **সামগ্রিক ফ্রন্টএন্ড (ডেমো UI):** **~৯৩%** সম্পন্ন।
+- **ড্যাশবোর্ড ও অথ (ডেমো MVP):** **~৯৫%** সম্পন্ন (`/login` JSON পিন ফর্ম, কেন্দ্রীয় `localStorageStore`, সমৃদ্ধ `/account`, সমৃদ্ধ `/desk` — মাপ যাচাই প্যানেল, হেফাজত এন্ট্রি/ফেরত, নতুন রোল ও স্টক সমন্বয়, প্রিন্টযোগ্য কার্যপত্র ও অর্থ রসিদ)।
+- **Next.js App Router ও Vercel প্রস্তুতি:** **১০০%** সম্পন্ন (`vite`, `@vitejs/plugin-react`, `@tailwindcss/vite` ও সংঘাতপূর্ণ `esbuild` পিন সরিয়ে `npm ci` ERESOLVE স্থায়ীভাবে সমাধান করা হয়েছে)।
+- **সামগ্রিক ফ্রন্টএন্ড (ডেমো UI):** **~৯৭%** সম্পন্ন।
 - **পরবর্তী UI কাজ:**
-  - `/desk` সমৃদ্ধকরণ (মাপ যাচাই প্যানেল, ক্রেতার কাপড় হেফাজত এন্ট্রি/ফেরত, নতুন রোল এন্ট্রি, প্রিন্টযোগ্য কার্যপত্র ও অর্থ রসিদ)।
-  - `/custom-order`, `/checkout` ও `/desk`-এর বিদ্যমান ইনলাইন ইনপুট/সিলেক্ট/তারিখ ফিল্ডগুলো নতুন কাস্টম ফর্ম কিটে রূপান্তর।
-- অফিসিয়াল Facebook Page-এর চূড়ান্ত URL যাচাই বাকি (`লিঙ্ক যাচাইসাপেক্ষ` দেখানো হচ্ছে)।
-- ব্রাউজারে `৩৬০`, `৭৬৮` ও `১৪৪০` px লাইভ স্ক্রিনশট ও ম্যানুয়াল কিবোর্ড (`Esc`/`Tab`) যাচাই বাকি।
-- বাইরে প্রোডাকশন বিল্ডের জন্য Vite → Next.js App Router (`src/app/`) স্থানান্তর (বিস্তারিত `ARCHITECTURE.md`-এ)।
+  - ক্যাটালগ পাতার বাকি ৬টি ফিল্টার `<select>` (`ProductsPageSection`, `PricingPageSection`, `FabricsPageSection`) কাস্টম `CustomSelect`-এ রূপান্তর।
+  - অফিসিয়াল Facebook Page-এর চূড়ান্ত URL যাচাই বাকি (`লিঙ্ক যাচাইসাপেক্ষ` দেখানো হচ্ছে)।
+  - ব্রাউজারে `৩৬০`, `৭৬৮` ও `১৪৪০` px লাইভ স্ক্রিনশট, প্রিন্ট প্রিভিউ ও ম্যানুয়াল কিবোর্ড (`Esc`/`Tab`) যাচাই বাকি।
+  - ভবিষ্যতে ব্যাকএন্ড পর্বে `FrappeTailorAdapter` সংযোগ।
 
 ## ৩. স্থায়ী নিয়ম (ভাঙা নিষিদ্ধ)
 1. **এক ধাপে একটিই কাজ** — নির্দেশনা ছাড়া অন্য রুট বা ড্যাশবোর্ড ফাইল বদলানো যাবে না।

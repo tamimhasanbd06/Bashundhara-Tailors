@@ -15,9 +15,14 @@ export function resolveDataSource(raw?: string): 'mock' | 'frappe' {
   throw new Error(`অজানা ডেটা উৎস (${normalized})। কেবল "mock" অথবা "frappe" অনুমোদিত।`);
 }
 
-const source = resolveDataSource(import.meta.env?.VITE_DATA_SOURCE);
+const envDataSource =
+  typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_DATA_SOURCE : undefined;
+const envFrappeBaseUrl =
+  typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_FRAPPE_BASE_URL : undefined;
+
+const source = resolveDataSource(envDataSource);
 
 export const tailorService: TailorServicePort =
   source === 'frappe'
-    ? new FrappeTailorAdapter(import.meta.env?.VITE_FRAPPE_BASE_URL ?? '/api')
+    ? new FrappeTailorAdapter(envFrappeBaseUrl ?? '/api')
     : new MockTailorAdapter();

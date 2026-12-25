@@ -1,3 +1,5 @@
+'use client';
+
 import { GalleryPageSection } from '../components/gallery/GalleryPageSection';
 import { useApp } from '../state/AppContext';
 

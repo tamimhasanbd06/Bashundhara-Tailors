@@ -26,10 +26,15 @@ import {
   Wearer,
 } from '../../domain/types';
 import {
+  AdjustRollStockInput,
+  CreateRollInput,
   DemoAuthAccountPreview,
   OrderRequestPayload,
+  RecordCustodyInput,
+  ReturnCustodyInput,
   SaveAddressInput,
   TailorServicePort,
+  VerifyPieceMeasurementInput,
 } from '../../services/contracts';
 
 /**
@@ -197,6 +202,9 @@ export class FrappeTailorAdapter implements TailorServicePort {
   async advancePieceStatus(_orderId: string, _pieceId: string, _nextStatus: PieceStatus): Promise<OrderRecord> {
     return this.notConnected();
   }
+  async verifyPieceMeasurement(_input: VerifyPieceMeasurementInput): Promise<OrderRecord> {
+    return this.notConnected();
+  }
   async recordPayment(_input: {
     orderId: string;
     amountMinor: number;
@@ -208,7 +216,19 @@ export class FrappeTailorAdapter implements TailorServicePort {
   async listRolls(): Promise<RollRecord[]> {
     return this.notConnected();
   }
+  async createRoll(_input: CreateRollInput): Promise<RollRecord> {
+    return this.notConnected();
+  }
+  async adjustRollStock(_input: AdjustRollStockInput): Promise<RollRecord> {
+    return this.notConnected();
+  }
   async listCustody(): Promise<CustodyItem[]> {
+    return this.notConnected();
+  }
+  async recordCustodyItem(_input: RecordCustodyInput): Promise<CustodyItem> {
+    return this.notConnected();
+  }
+  async returnCustodyRemainder(_input: ReturnCustodyInput): Promise<CustodyItem> {
     return this.notConnected();
   }
   async listSuppliers(): Promise<SupplierRecord[]> {

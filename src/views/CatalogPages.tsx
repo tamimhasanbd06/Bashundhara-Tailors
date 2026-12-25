@@ -1,3 +1,5 @@
+'use client';
+
 import { FabricsPageSection } from '../components/catalog/FabricsPageSection';
 import { PricingPageSection } from '../components/catalog/PricingPageSection';
 import { ProductDetailPageSection } from '../components/catalog/ProductDetailPageSection';

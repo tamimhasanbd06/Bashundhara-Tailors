@@ -3,8 +3,9 @@
 কাস্টম পাঞ্জাবি, জুব্বা ও পায়জামা অর্ডার, মাপের খাতা, কাপড়ের মজুত ও দোকান ব্যবস্থাপনার বাংলা-প্রধান ডেমো ওয়েব অ্যাপ্লিকেশন।
 
 ## বর্তমান স্থাপত্য ও নীতি
-- **লক্ষ্য স্থাপত্য:** `Next.js (App Router) + TypeScript (strict)`।
-- **প্রিভিউ রানটাইম (AI Studio Build):** `React 19.0.1 + Vite 8.3.0 + Tailwind CSS 4.3.3 + TypeScript 7.0.2 (strict)`। বিস্তারিত ও Next.js স্থানান্তর নির্দেশনা দেখুন [`ARCHITECTURE.md`](./ARCHITECTURE.md)।
+- **রানটাইম ও স্থাপত্য:** `Next.js 15 (App Router) + React 19 + Tailwind CSS v4 + TypeScript 5 (strict)`।
+- **Vercel `ERESOLVE` ফিক্স নোট:** পূর্ববর্তী `vite@8.x` / `@vitejs/plugin-react` / পিনকৃত `esbuild` কনফ্লিক্ট দূর করতে Vite ও অব্যবহৃত প্যাকেজ সম্পূর্ণ সরিয়ে স্ট্যান্ডার্ড Next.js + পরিষ্কার `package-lock.json` সেটআপ করা হয়েছে—কোনো `--legacy-peer-deps` বা `--force` ছাড়াই `npm ci` ও `next build` পরিষ্কারভাবে চলে।
+- **পরিবেশ চলক:** `NEXT_PUBLIC_DATA_SOURCE="mock" | "frappe"` এবং `NEXT_PUBLIC_FRAPPE_BASE_URL="/api"` (বিস্তারিত `.env.example`-এ)।
 - **মাপের নীতি (`L05` স্থায়ীভাবে বাদ):** বাসায় গিয়ে মাপ নেওয়া হবে না; মাপ দেওয়ার দুটি অনুমোদিত পদ্ধতি—অনলাইনে নিজে মাপ দেওয়া অথবা দোকানে এসে মাপ দেওয়া।
 - **একক তথ্য উৎস:** `src/data/নমুনা-তথ্য.json`, `src/data/মাপের-ছক.json`, `src/data/brandDirectory.ts` এবং ডেমো লগইনের জন্য `src/data/auth-users.json`।
 - **ডেটা স্তরের নিয়ম:** UI থেকে সরাসরি `fetch` বা ছড়ানো `localStorage` ব্যবহার করা হয় না; কেবল টাইপযুক্ত `tailorService` পোর্ট, কেন্দ্রীয় `src/services/localStorageStore.ts`, এবং `MockTailorAdapter` / `FrappeTailorAdapter`।
@@ -13,7 +14,8 @@
 বিস্তারিত অবস্থা, বাকি কাজ ও পূর্বের সিদ্ধান্ত দেখুন:
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — স্থাপত্য অডিট ও Next.js App Router মাইগ্রেশন গাইড
 - [`docs/handoff/STATUS.md`](./docs/handoff/STATUS.md) — সম্পন্ন/বাকি ধাপ ও নিয়মের একক খাতা
-- [`docs/handoff/11-কাস্টমার-ড্যাশবোর্ড-report.md`](./docs/handoff/11-কাস্টমার-ড্যাশবোর্ড-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/12-NextJS-মাইগ্রেশন-ও-ডেস্ক-সমৃদ্ধকরণ-report.md`](./docs/handoff/12-NextJS-মাইগ্রেশন-ও-ডেস্ক-সমৃদ্ধকরণ-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/11-কাস্টমার-ড্যাশবোর্ড-report.md`](./docs/handoff/11-কাস্টমার-ড্যাশবোর্ড-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md`](./docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/09-গ্যালারি-অ্যাসেট-ও-কাস্টম-ফর্ম-report.md`](./docs/handoff/09-গ্যালারি-অ্যাসেট-ও-কাস্টম-ফর্ম-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/08-তথ্য-পাতা-report.md`](./docs/handoff/08-তথ্য-পাতা-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
@@ -27,6 +29,10 @@
 - [`docs/handoff/01-সকল-পোশাক-report.md`](./docs/handoff/01-সকল-পোশাক-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
 
 ## সর্বশেষ কমিট / আপডেট ইতিহাস
+- **`feat(next,desk): migrate Vite to Next.js App Router (fix Vercel ERESOLVE) and enrich /desk`** (ব্রাঞ্চ: `feat/info-pages-2026-12-25`)
+  - Vite, `@vitejs/plugin-react`, `@tailwindcss/vite`, পিনকৃত `esbuild` ও অব্যবহৃত প্যাকেজ সরিয়ে স্ট্যান্ডার্ড Next.js 15 App Router + `src/app/` (২৮টি রুট) + `src/views/` + নতুন `package-lock.json` তৈরি করা হয়েছে (`npm ci --dry-run`, `tsc --noEmit` ও `next build` পাস)।
+  - `/desk`-এ মাস্টারের মাপ যাচাই প্যানেল, ক্রেতার কাপড় হেফাজত এন্ট্রি/ট্যাগিং ও অবশিষ্ট ফেরত ফর্ম, নতুন রোল এন্ট্রি ও স্টক সমন্বয় এবং প্রিন্টযোগ্য কার্যপত্র (Job Card) ও অর্থ রসিদ (`@media print`) যুক্ত হয়েছে (`desk.test.ts` ৯/৯ পাস)।
+  - `/desk`, `/checkout`, `/custom-order` ও `/measure`-এর সব নেটিভ `<select>` ও `<input type="date">` কাস্টম ফর্ম কিটে রূপান্তর করা হয়েছে।
 - **`feat(account): add printable money receipt, order detail drawer, and address manager`** (ব্রাঞ্চ: `feat/info-pages-2026-12-25`)
   - `/account` ড্যাশবোর্ডে প্রিন্টযোগ্য অর্থ রসিদ ও অর্ডার স্লিপ (`MoneyReceiptModal`), কিবোর্ড-বান্ধব অর্ডার ডিটেইল ড্রয়ার (`OrderDetailDrawer`), কাস্টম ফর্ম ও বাংলা মোবাইল যাচাইসহ ঠিকানা CRUD (`AddressManagerSection`) এবং সদস্য অনুযায়ী মাপের ইতিহাস ফিল্টার যুক্ত করা হয়েছে।
   - `MockTailorAdapter`-এ কঠোর গ্রাহক বিচ্ছিন্নতা (`C1`/`C2`) ও `FrappeTailorAdapter`-এ fail-closed চুক্তিসহ `account.test.ts` ১০/১০ পাস করেছে।

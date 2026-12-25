@@ -6,6 +6,7 @@
 
 import { parseLocaleDecimal } from '../../domain/format';
 import {
+  CustodyItem,
   MeasurementMode,
   OrderRecord,
   OrderState,
@@ -54,6 +55,11 @@ export interface DeskPermissions {
   canRecordPayment: boolean;
   canSeeSuppliers: boolean;
   canSeePurchaseRates: boolean;
+  canVerifyMeasurement: boolean;
+  canManageCustody: boolean;
+  canReturnCustody: boolean;
+  canCreateRoll: boolean;
+  canAdjustRoll: boolean;
 }
 
 export function getDeskPermissions(role: UserRole): DeskPermissions {
@@ -72,12 +78,41 @@ export function getDeskPermissions(role: UserRole): DeskPermissions {
     role === 'manager' ||
     role === 'accountant' ||
     role === 'warehouse';
+  const canVerifyMeasurement =
+    role === 'owner' ||
+    role === 'manager' ||
+    role === 'master';
+  const canManageCustody =
+    role === 'owner' ||
+    role === 'manager' ||
+    role === 'warehouse' ||
+    role === 'sales' ||
+    role === 'master';
+  const canReturnCustody =
+    role === 'owner' ||
+    role === 'manager' ||
+    role === 'warehouse' ||
+    role === 'delivery';
+  const canCreateRoll =
+    role === 'owner' ||
+    role === 'manager' ||
+    role === 'warehouse';
+  const canAdjustRoll =
+    role === 'owner' ||
+    role === 'manager' ||
+    role === 'warehouse' ||
+    role === 'cutting';
 
   return {
     isStaff,
     canRecordPayment,
     canSeeSuppliers,
     canSeePurchaseRates,
+    canVerifyMeasurement,
+    canManageCustody,
+    canReturnCustody,
+    canCreateRoll,
+    canAdjustRoll,
   };
 }
 
@@ -87,6 +122,14 @@ export function computeAvailableRollYards(roll: RollRecord): number {
   const used = Number.parseFloat(roll.usedYards) || 0;
   const waste = Number.parseFloat(roll.wasteYards) || 0;
   return Math.max(0, Math.round((total - reserved - used - waste) * 100) / 100);
+}
+
+export function computeCustodyRemainingYards(item: CustodyItem): number {
+  const received = Number.parseFloat(item.receivedYards) || 0;
+  const used = Number.parseFloat(item.usedYards) || 0;
+  const waste = Number.parseFloat(item.wasteYards) || 0;
+  const returned = Number.parseFloat(item.returnedYards) || 0;
+  return Math.max(0, Math.round((received - used - waste - returned) * 100) / 100);
 }
 
 export function validatePaymentInput(input: {
@@ -117,6 +160,85 @@ export function validatePaymentInput(input: {
     };
   }
   return { valid: true, amountMinor, error: null };
+}
+
+export function validateCustodyEntryInput(input: {
+  orderId: string;
+  pieceId: string;
+  descriptionBn: string;
+  receivedYards: string;
+}): { valid: boolean; yards: number; error: string | null } {
+  if (!input.orderId.trim() || !input.pieceId.trim()) {
+    return { valid: false, yards: 0, error: 'অর্ডার ও পোশাক নির্বাচন করুন।' };
+  }
+  const desc = input.descriptionBn.trim();
+  if (desc.length < 2) {
+    return { valid: false, yards: 0, error: 'কাপড়ের বিবরণ কমপক্ষে ২ অক্ষরের হতে হবে।' };
+  }
+  const parsed = parseLocaleDecimal(input.receivedYards);
+  if (parsed === null || !Number.isFinite(parsed) || parsed <= 0 || parsed > 200) {
+    return { valid: false, yards: 0, error: 'সঠিক ধনাত্মক কাপড়ের পরিমাণ (গজ/মিটার) লিখুন।' };
+  }
+  return { valid: true, yards: Math.round(parsed * 100) / 100, error: null };
+}
+
+export function validateCustodyReturnInput(input: {
+  item: CustodyItem | undefined;
+  returnedYards: string;
+  wasteYards: string;
+}): { valid: boolean; returned: number; waste: number; error: string | null } {
+  if (!input.item) {
+    return { valid: false, returned: 0, waste: 0, error: 'হেফাজত এন্ট্রি নির্বাচন করুন।' };
+  }
+  const retVal = input.returnedYards.trim() ? parseLocaleDecimal(input.returnedYards) : 0;
+  const wasteVal = input.wasteYards.trim() ? parseLocaleDecimal(input.wasteYards) : 0;
+  if (retVal === null || !Number.isFinite(retVal) || retVal < 0) {
+    return { valid: false, returned: 0, waste: 0, error: 'ফেরতের পরিমাণ সঠিক নয়।' };
+  }
+  if (wasteVal === null || !Number.isFinite(wasteVal) || wasteVal < 0) {
+    return { valid: false, returned: 0, waste: 0, error: 'অপচয়ের পরিমাণ সঠিক নয়।' };
+  }
+  if (retVal === 0 && wasteVal === 0) {
+    return { valid: false, returned: 0, waste: 0, error: 'ফেরত অথবা অপচয়ের মান দিন।' };
+  }
+  const remaining = computeCustodyRemainingYards(input.item);
+  if (retVal + wasteVal > remaining + 0.0001) {
+    return {
+      valid: false,
+      returned: 0,
+      waste: 0,
+      error: 'ফেরত ও অপচয়ের যোগফল অবশিষ্ট কাপড়ের চেয়ে বেশি হতে পারবে না।',
+    };
+  }
+  return { valid: true, returned: retVal, waste: wasteVal, error: null };
+}
+
+export function validateNewRollInput(input: {
+  fabricId: string;
+  supplierId: string;
+  widthIn: string;
+  totalYards: string;
+  purchaseRateBdt: string;
+}): { valid: boolean; purchaseRateMinor: number; error: string | null } {
+  if (!input.fabricId.trim()) {
+    return { valid: false, purchaseRateMinor: 0, error: 'কাপড় নির্বাচন করুন।' };
+  }
+  if (!input.supplierId.trim()) {
+    return { valid: false, purchaseRateMinor: 0, error: 'সরবরাহকারী নির্বাচন করুন।' };
+  }
+  const widthVal = parseLocaleDecimal(input.widthIn);
+  if (widthVal === null || !Number.isFinite(widthVal) || widthVal <= 0 || widthVal > 120) {
+    return { valid: false, purchaseRateMinor: 0, error: 'সঠিক বহর (ইঞ্চি) লিখুন।' };
+  }
+  const totalVal = parseLocaleDecimal(input.totalYards);
+  if (totalVal === null || !Number.isFinite(totalVal) || totalVal <= 0 || totalVal > 5000) {
+    return { valid: false, purchaseRateMinor: 0, error: 'সঠিক মোট পরিমাণ লিখুন।' };
+  }
+  const rateVal = parseLocaleDecimal(input.purchaseRateBdt);
+  if (rateVal === null || !Number.isFinite(rateVal) || rateVal < 0) {
+    return { valid: false, purchaseRateMinor: 0, error: 'ক্রয়দর ঋণাত্মক হতে পারবে না।' };
+  }
+  return { valid: true, purchaseRateMinor: Math.round(rateVal * 100), error: null };
 }
 
 export function filterDeskOrders(

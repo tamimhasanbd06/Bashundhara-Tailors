@@ -10,6 +10,7 @@ import {
 import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice } from '../DesignPrimitives';
+import { CustomSelect } from '../forms';
 import {
   APPROVED_CUSTOM_ORDER_MODES,
   computeCustomOrderTotals,
@@ -260,22 +261,19 @@ export function MeasurePageSection() {
               ) : (
                 <>
                   {history.length > 1 && (
-                    <div className="space-y-1.5 max-w-xs">
-                      <label htmlFor="bt-measure-rev" className="block text-xs font-medium text-ink-muted">
-                        সংরক্ষিত সংস্করণ বাছুন
-                      </label>
-                      <select
+                    <div className="max-w-xs">
+                      <CustomSelect
                         id="bt-measure-rev"
-                        value={selectedRevisionIdx}
-                        onChange={(e) => setSelectedRevisionIdx(Number(e.target.value))}
-                        className="w-full border border-line-strong rounded-[10px] px-3 min-h-[44px] bg-white text-sm"
-                      >
-                        {history.map((rec, idx) => (
-                          <option key={rec.id} value={idx}>
-                            সংস্করণ {toBnDigits(rec.revision)} ({rec.status === 'Verified' ? 'যাচাইকৃত' : 'অপেক্ষমাণ'})
-                          </option>
-                        ))}
-                      </select>
+                        label="সংরক্ষিত সংস্করণ বাছুন"
+                        value={String(selectedRevisionIdx)}
+                        options={history.map((rec, idx) => ({
+                          value: String(idx),
+                          labelBn: `সংস্করণ ${toBnDigits(rec.revision)} (${
+                            rec.status === 'Verified' ? 'যাচাইকৃত' : 'অপেক্ষমাণ'
+                          })`,
+                        }))}
+                        onChange={(nextVal) => setSelectedRevisionIdx(Number(nextVal))}
+                      />
                     </div>
                   )}
 

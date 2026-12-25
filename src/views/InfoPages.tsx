@@ -1,3 +1,5 @@
+'use client';
+
 import { AboutPageSection } from '../components/info/AboutPageSection';
 import { ContactPageSection } from '../components/info/ContactPageSection';
 import { FaqPageSection } from '../components/info/FaqPageSection';

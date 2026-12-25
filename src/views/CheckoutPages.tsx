@@ -1,3 +1,5 @@
+'use client';
+
 import { CartPageSection } from '../components/checkout/CartPageSection';
 import { CheckoutPageSection } from '../components/checkout/CheckoutPageSection';
 import { ConfirmationPageSection } from '../components/checkout/ConfirmationPageSection';

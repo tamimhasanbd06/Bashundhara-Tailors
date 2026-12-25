@@ -35,10 +35,15 @@ import {
 import authUsersAsset from '../../data/auth-users.json';
 import { DEMO_SCHEMA_VERSION, INITIAL_DEMO_SEED } from '../../data/seed';
 import {
+  AdjustRollStockInput,
+  CreateRollInput,
   DemoAuthAccountPreview,
   OrderRequestPayload,
+  RecordCustodyInput,
+  ReturnCustodyInput,
   SaveAddressInput,
   TailorServicePort,
+  VerifyPieceMeasurementInput,
 } from '../../services/contracts';
 import {
   STORAGE_KEYS,
@@ -820,6 +825,52 @@ export class MockTailorAdapter implements TailorServicePort {
     return order;
   }
 
+  async verifyPieceMeasurement(input: VerifyPieceMeasurementInput): Promise<OrderRecord> {
+    const state = this.loadState();
+    const allowed: UserRole[] = ['owner', 'manager', 'master'];
+    if (!allowed.includes(state.session.role)) {
+      throw new ServiceError('FORBIDDEN', 'মাপ যাচাইয়ের অনুমতি কেবল মালিক, ম্যানেজার বা মাস্টারের রয়েছে।');
+    }
+    const order = state.orders.find((o) => o.id === input.orderId);
+    if (!order) throw new ServiceError('NOT_FOUND', 'অর্ডার পাওয়া যায়নি।');
+    const piece = order.pieces.find((p) => p.id === input.pieceId);
+    if (!piece) throw new ServiceError('NOT_FOUND', 'পোশাক পাওয়া যায়নি।');
+
+    const nowUtc = new Date().toISOString();
+    piece.measurementVerified = true;
+    if (piece.status === 'PendingMeasurement') {
+      piece.status = 'MeasurementVerified';
+    }
+    if (input.note && input.note.trim()) {
+      const cleanNote = String(input.note)
+        .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/[\u0000-\u001F\u007F]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 180);
+      if (cleanNote) {
+        piece.specialNote = piece.specialNote
+          ? `${piece.specialNote} | যাচাই নোট: ${cleanNote}`
+          : `যাচাই নোট: ${cleanNote}`;
+      }
+    }
+
+    // Mark matching latest pending measurement record verified too
+    const matching = state.measurements
+      .filter((m) => m.wearerId === piece.wearerId && m.garment === piece.category)
+      .sort((a, b) => b.revision - a.revision);
+    if (matching.length > 0 && matching[0].status !== 'Verified') {
+      matching[0].status = 'Verified';
+      matching[0].verifiedBy = state.session.displayName;
+      matching[0].verifiedAtUtc = nowUtc;
+    }
+
+    order.revision += 1;
+    this.saveState(state);
+    return order;
+  }
+
   async recordPayment(input: {
     orderId: string;
     amountMinor: number;
@@ -881,12 +932,229 @@ export class MockTailorAdapter implements TailorServicePort {
     return state.rolls.map((r) => ({ ...r, purchaseRateMinor: 0 }));
   }
 
+  async createRoll(input: CreateRollInput): Promise<RollRecord> {
+    const state = this.loadState();
+    const allowed: UserRole[] = ['owner', 'manager', 'warehouse'];
+    if (!allowed.includes(state.session.role)) {
+      throw new ServiceError('FORBIDDEN', 'নতুন রোল এন্ট্রির অনুমতি নেই।');
+    }
+    const fabric = state.fabrics.find((f) => f.id === input.fabricId);
+    if (!fabric) throw new ServiceError('VALIDATION', 'কাপড় নির্বাচন করুন।', 'fabricId');
+    const supplier = state.suppliers.find((s) => s.id === input.supplierId);
+    if (!supplier) throw new ServiceError('VALIDATION', 'সরবরাহকারী নির্বাচন করুন।', 'supplierId');
+
+    const clean = (raw: string) =>
+      String(raw ?? '')
+        .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/[\u0000-\u001F\u007F]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    const colorBn = clean(input.colorBn) || fabric.colorBn;
+    const widthVal = Number.parseFloat(normalizeDigits(String(input.widthIn ?? '')));
+    const totalVal = Number.parseFloat(normalizeDigits(String(input.totalYards ?? '')));
+    const thresholdVal = input.lowStockThreshold
+      ? Number.parseFloat(normalizeDigits(String(input.lowStockThreshold)))
+      : 5;
+
+    if (!Number.isFinite(widthVal) || widthVal <= 0 || widthVal > 120) {
+      throw new ServiceError('VALIDATION', 'সঠিক বহর (ইঞ্চি) লিখুন।', 'widthIn');
+    }
+    if (!Number.isFinite(totalVal) || totalVal <= 0 || totalVal > 5000) {
+      throw new ServiceError('VALIDATION', 'সঠিক মোট গজ লিখুন।', 'totalYards');
+    }
+    if (!Number.isFinite(input.purchaseRateMinor) || input.purchaseRateMinor < 0) {
+      throw new ServiceError('VALIDATION', 'ক্রয়দর ঋণাত্মক হতে পারবে না।', 'purchaseRateMinor');
+    }
+    if (!Number.isFinite(thresholdVal) || thresholdVal < 0) {
+      throw new ServiceError('VALIDATION', 'সতর্কতা সীমা সঠিক নয়।', 'lowStockThreshold');
+    }
+
+    const rawCode = clean(input.code ?? '').toUpperCase().slice(0, 24);
+    const code = rawCode || `RL-${String(state.rolls.length + 101)}`;
+    if (state.rolls.some((r) => r.code.toUpperCase() === code.toUpperCase())) {
+      throw new ServiceError('CONFLICT', 'এই রোল কোড ইতিমধ্যে বিদ্যমান।', 'code');
+    }
+
+    const created: RollRecord = {
+      id: `R-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      code,
+      fabricId: fabric.id,
+      fabricNameBn: fabric.nameBn,
+      supplierId: supplier.id,
+      supplierNameBn: supplier.nameBn,
+      colorBn,
+      widthIn: String(Math.round(widthVal * 10) / 10),
+      totalYards: String(Math.round(totalVal * 100) / 100),
+      reservedYards: '0',
+      usedYards: '0',
+      wasteYards: '0',
+      uom: input.uom === 'm' ? 'm' : 'yd',
+      purchaseRateMinor: Math.round(input.purchaseRateMinor),
+      lowStockThreshold: String(Math.round(thresholdVal * 10) / 10),
+    };
+
+    state.rolls.unshift(created);
+    this.saveState(state);
+    return created;
+  }
+
+  async adjustRollStock(input: AdjustRollStockInput): Promise<RollRecord> {
+    const state = this.loadState();
+    const allowed: UserRole[] = ['owner', 'manager', 'warehouse', 'cutting'];
+    if (!allowed.includes(state.session.role)) {
+      throw new ServiceError('FORBIDDEN', 'রোল স্টক সমন্বয়ের অনুমতি নেই।');
+    }
+    const roll = state.rolls.find((r) => r.id === input.rollId);
+    if (!roll) throw new ServiceError('NOT_FOUND', 'রোল পাওয়া যায়নি।');
+
+    const parseDelta = (raw?: string): number => {
+      if (!raw || !raw.trim()) return 0;
+      const num = Number.parseFloat(normalizeDigits(raw.trim()));
+      if (!Number.isFinite(num)) {
+        throw new ServiceError('VALIDATION', 'সঠিক সংখ্যা লিখুন।');
+      }
+      return num;
+    };
+
+    const addTotal = parseDelta(input.addedTotalYards);
+    const addUsed = parseDelta(input.usedDeltaYards);
+    const addWaste = parseDelta(input.wasteDeltaYards);
+    const addReserved = parseDelta(input.reservedDeltaYards);
+
+    if (addTotal === 0 && addUsed === 0 && addWaste === 0 && addReserved === 0) {
+      throw new ServiceError('VALIDATION', 'কমপক্ষে একটি সমন্বয়ের মান দিন।');
+    }
+
+    const nextTotal = Math.round(((Number.parseFloat(roll.totalYards) || 0) + addTotal) * 100) / 100;
+    const nextUsed = Math.round(((Number.parseFloat(roll.usedYards) || 0) + addUsed) * 100) / 100;
+    const nextWaste = Math.round(((Number.parseFloat(roll.wasteYards) || 0) + addWaste) * 100) / 100;
+    const nextReserved = Math.round(((Number.parseFloat(roll.reservedYards) || 0) + addReserved) * 100) / 100;
+
+    if (nextTotal < 0 || nextUsed < 0 || nextWaste < 0 || nextReserved < 0) {
+      throw new ServiceError('VALIDATION', 'কোনো মজুত মান ঋণাত্মক হতে পারবে না।');
+    }
+    if (nextUsed + nextWaste + nextReserved > nextTotal + 0.0001) {
+      throw new ServiceError('VALIDATION', 'ব্যবহৃত, অপচয় ও সংরক্ষিত কাপড়ের যোগফল মোট রোলের চেয়ে বেশি হতে পারবে না।');
+    }
+
+    roll.totalYards = String(nextTotal);
+    roll.usedYards = String(nextUsed);
+    roll.wasteYards = String(nextWaste);
+    roll.reservedYards = String(nextReserved);
+    this.saveState(state);
+
+    const canSeeRates =
+      state.session.role === 'owner' ||
+      state.session.role === 'manager' ||
+      state.session.role === 'accountant' ||
+      state.session.role === 'warehouse';
+    return canSeeRates ? roll : { ...roll, purchaseRateMinor: 0 };
+  }
+
   async listCustody(): Promise<CustodyItem[]> {
     const state = this.loadState();
     if (state.session.role === 'guest' || state.session.role === 'customer') {
       throw new ServiceError('FORBIDDEN', 'গ্রাহকের কাপড়ের খাতা দেখার অনুমতি নেই।');
     }
     return state.custody;
+  }
+
+  async recordCustodyItem(input: RecordCustodyInput): Promise<CustodyItem> {
+    const state = this.loadState();
+    const allowed: UserRole[] = ['owner', 'manager', 'warehouse', 'sales', 'master'];
+    if (!allowed.includes(state.session.role)) {
+      throw new ServiceError('FORBIDDEN', 'গ্রাহকের কাপড় হেফাজত এন্ট্রির অনুমতি নেই।');
+    }
+    const order = state.orders.find((o) => o.id === input.orderId);
+    if (!order) throw new ServiceError('NOT_FOUND', 'অর্ডার পাওয়া যায়নি।');
+    const piece = order.pieces.find((p) => p.id === input.pieceId);
+    if (!piece) throw new ServiceError('NOT_FOUND', 'পোশাক পাওয়া যায়নি।');
+
+    const clean = (raw: string) =>
+      String(raw ?? '')
+        .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/[\u0000-\u001F\u007F]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    const descriptionBn = clean(input.descriptionBn);
+    if (descriptionBn.length < 2 || descriptionBn.length > 160) {
+      throw new ServiceError('VALIDATION', 'কাপড়ের বিবরণ সঠিকভাবে লিখুন।', 'descriptionBn');
+    }
+    const yards = Number.parseFloat(normalizeDigits(String(input.receivedYards ?? '')));
+    if (!Number.isFinite(yards) || yards <= 0 || yards > 200) {
+      throw new ServiceError('VALIDATION', 'গৃহীত কাপড়ের সঠিক পরিমাণ লিখুন।', 'receivedYards');
+    }
+
+    const customTag = clean(input.tag ?? '').toUpperCase().slice(0, 24);
+    const tag = customTag || `CUST-${String(state.custody.length + 101)}`;
+    if (state.custody.some((c) => c.tag.toUpperCase() === tag.toUpperCase())) {
+      throw new ServiceError('CONFLICT', 'এই হেফাজত ট্যাগটি ইতিমধ্যে ব্যবহৃত হয়েছে।', 'tag');
+    }
+
+    const item: CustodyItem = {
+      id: `CU-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      tag,
+      customerId: order.customerId,
+      customerNameBn: order.customerNameBn,
+      orderId: order.id,
+      pieceId: piece.id,
+      descriptionBn,
+      receivedYards: String(Math.round(yards * 100) / 100),
+      usedYards: '0',
+      wasteYards: '0',
+      returnedYards: '0',
+      uom: input.uom === 'm' ? 'm' : 'yd',
+      receivedAtUtc: new Date().toISOString(),
+    };
+
+    piece.custodyTag = tag;
+    order.revision += 1;
+    state.custody.unshift(item);
+    this.saveState(state);
+    return item;
+  }
+
+  async returnCustodyRemainder(input: ReturnCustodyInput): Promise<CustodyItem> {
+    const state = this.loadState();
+    const allowed: UserRole[] = ['owner', 'manager', 'warehouse', 'delivery'];
+    if (!allowed.includes(state.session.role)) {
+      throw new ServiceError('FORBIDDEN', 'অবশিষ্ট কাপড় ফেরত নথিভুক্ত করার অনুমতি নেই।');
+    }
+    const item = state.custody.find((c) => c.id === input.custodyId);
+    if (!item) throw new ServiceError('NOT_FOUND', 'হেফাজত এন্ট্রি পাওয়া যায়নি।');
+
+    const retDelta = Number.parseFloat(normalizeDigits(String(input.returnedYards ?? '0')));
+    const wasteDelta = input.wasteYards
+      ? Number.parseFloat(normalizeDigits(String(input.wasteYards)))
+      : 0;
+
+    if (!Number.isFinite(retDelta) || retDelta < 0) {
+      throw new ServiceError('VALIDATION', 'ফেরতের পরিমাণ ঋণাত্মক হতে পারবে না।', 'returnedYards');
+    }
+    if (!Number.isFinite(wasteDelta) || wasteDelta < 0) {
+      throw new ServiceError('VALIDATION', 'অপচয়ের পরিমাণ ঋণাত্মক হতে পারবে না।', 'wasteYards');
+    }
+    if (retDelta === 0 && wasteDelta === 0) {
+      throw new ServiceError('VALIDATION', 'ফেরত অথবা অপচয়ের মান দিন।');
+    }
+
+    const received = Number.parseFloat(item.receivedYards) || 0;
+    const used = Number.parseFloat(item.usedYards) || 0;
+    const nextWaste = Math.round(((Number.parseFloat(item.wasteYards) || 0) + wasteDelta) * 100) / 100;
+    const nextReturned = Math.round(((Number.parseFloat(item.returnedYards) || 0) + retDelta) * 100) / 100;
+
+    if (used + nextWaste + nextReturned > received + 0.0001) {
+      throw new ServiceError('VALIDATION', 'ব্যবহৃত, অপচয় ও ফেরতের যোগফল গৃহীত কাপড়ের বেশি হতে পারবে না।');
+    }
+
+    item.wasteYards = String(nextWaste);
+    item.returnedYards = String(nextReturned);
+    this.saveState(state);
+    return item;
   }
 
   async listSuppliers(): Promise<SupplierRecord[]> {

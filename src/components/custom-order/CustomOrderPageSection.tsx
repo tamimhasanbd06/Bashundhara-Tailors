@@ -5,6 +5,7 @@ import { DesignOption, Fabric, Product, Wearer } from '../../domain/types';
 import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
+import { CustomSelect } from '../forms';
 import { ProductSpriteTile } from '../home/HomeAssets';
 import { getFabricSpriteCell, getProductSpriteCell } from '../home/homeHelpers';
 import {
@@ -223,59 +224,45 @@ export function CustomOrderPageSection() {
           >
             <h2 className="font-display text-xl font-bold text-ink">১. কার জন্য ও কোন পোশাক?</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="bt-co-product" className="block text-sm font-medium text-ink">
-                  পোশাক বাছুন
-                </label>
-                <select
-                  id="bt-co-product"
-                  value={product?.id ?? ''}
-                  onChange={(e) => {
-                    const p = products.find((x) => x.id === e.target.value);
-                    if (!p) return;
-                    setDraft((prev) => ({
-                      ...prev,
-                      productId: p.id,
-                      category: p.category,
-                      design: {},
-                      measurementValues: {},
-                    }));
-                  }}
-                  className="w-full border border-line-strong rounded-[10px] px-3 min-h-[44px] bg-white text-ink text-sm"
-                >
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.nameBn} ({formatBdtFromMinor(p.stitchingMinor)})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelect
+                id="bt-co-product"
+                label="পোশাক বাছুন"
+                value={product?.id ?? ''}
+                options={products.map((p) => ({
+                  value: p.id,
+                  labelBn: `${p.nameBn} (${formatBdtFromMinor(p.stitchingMinor)})`,
+                }))}
+                onChange={(nextId) => {
+                  const p = products.find((x) => x.id === nextId);
+                  if (!p) return;
+                  setDraft((prev) => ({
+                    ...prev,
+                    productId: p.id,
+                    category: p.category,
+                    design: {},
+                    measurementValues: {},
+                  }));
+                }}
+              />
 
-              <div className="space-y-1.5">
-                <label htmlFor="bt-co-wearer" className="block text-sm font-medium text-ink">
-                  কার জন্য বানাবেন?
-                </label>
-                <select
-                  id="bt-co-wearer"
-                  value={draft.wearerId}
-                  onChange={(e) => {
-                    const w = wearers.find((x) => x.id === e.target.value);
-                    setDraft((prev) => ({
-                      ...prev,
-                      wearerId: e.target.value,
-                      wearerNameBn: w?.displayName ?? 'নিজের জন্য',
-                      measurementValues: {},
-                    }));
-                  }}
-                  className="w-full border border-line-strong rounded-[10px] px-3 min-h-[44px] bg-white text-ink text-sm"
-                >
-                  {wearers.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.displayName} ({w.relationshipLabelBn})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelect
+                id="bt-co-wearer"
+                label="কার জন্য বানাবেন?"
+                value={draft.wearerId}
+                options={wearers.map((w) => ({
+                  value: w.id,
+                  labelBn: `${w.displayName} (${w.relationshipLabelBn})`,
+                }))}
+                onChange={(nextId) => {
+                  const w = wearers.find((x) => x.id === nextId);
+                  setDraft((prev) => ({
+                    ...prev,
+                    wearerId: nextId,
+                    wearerNameBn: w?.displayName ?? 'নিজের জন্য',
+                    measurementValues: {},
+                  }));
+                }}
+              />
             </div>
           </section>
 

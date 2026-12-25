@@ -1,4 +1,15 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+'use client';
+
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   CartLine,
   FabricSource,
@@ -90,26 +101,25 @@ const DEFAULT_DRAFT: CustomDraft = {
   measurementValues: {},
 };
 
-function parseRoute(hashOrPath: string): RouteState {
-  const cleaned = hashOrPath.replace(/^#/, '') || '/';
-  const [rawPath, queryStr] = cleaned.split('?');
-  const path = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
-  const params: Record<string, string> = {};
-  if (queryStr) {
-    const sp = new URLSearchParams(queryStr);
-    sp.forEach((v, k) => {
-      params[k] = v;
-    });
-  }
-  return { path, params };
-}
-
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [route, setRoute] = useState<RouteState>(() =>
-    typeof window === 'undefined' ? { path: '/', params: {} } : parseRoute(window.location.hash),
-  );
+  const pathname = usePathname() || '/';
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const searchKey = searchParams?.toString() ?? '';
+  const route = useMemo<RouteState>(() => {
+    const params: Record<string, string> = {};
+    if (searchKey) {
+      const sp = new URLSearchParams(searchKey);
+      sp.forEach((v, k) => {
+        params[k] = v;
+      });
+    }
+    return { path: pathname, params };
+  }, [pathname, searchKey]);
+
   const [site, setSite] = useState<SiteInfo | null>(null);
   const [siteLoading, setSiteLoading] = useState<boolean>(true);
   const [siteError, setSiteError] = useState<string | null>(null);
@@ -122,17 +132,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartLoading, setCartLoading] = useState<boolean>(true);
   const [cartError, setCartError] = useState<string | null>(null);
-  const [draft, setDraftState] = useState<CustomDraft>(() => {
+  const [draft, setDraftState] = useState<CustomDraft>(DEFAULT_DRAFT);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Hydrate custom draft after mount to prevent SSR/client hydration mismatch
+  useEffect(() => {
     const saved = readStorageJson<Partial<CustomDraft> | null>(STORAGE_KEYS.customDraft, null);
-    if (!saved || typeof saved !== 'object') return DEFAULT_DRAFT;
-    return {
+    if (!saved || typeof saved !== 'object') return;
+    setDraftState({
       ...DEFAULT_DRAFT,
       ...saved,
       referencePhotoUrl: null,
       referencePhotoName: null,
-    };
-  });
-  const [toast, setToast] = useState<string | null>(null);
+    });
+  }, []);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -199,21 +212,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void reloadShellData();
   }, [reloadShellData]);
 
-  useEffect(() => {
-    const onHashChange = () => {
-      setRoute(parseRoute(window.location.hash));
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
-  const navigate = useCallback((to: string) => {
-    const target = to.startsWith('/') ? to : `/${to}`;
-    window.location.hash = `#${target}`;
-    setRoute(parseRoute(target));
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  const navigate = useCallback(
+    (to: string) => {
+      const target = to.startsWith('/') ? to : `/${to}`;
+      router.push(target);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    },
+    [router],
+  );
 
   const persistDraft = useCallback((next: CustomDraft) => {
     writeStorageJson(STORAGE_KEYS.customDraft, {

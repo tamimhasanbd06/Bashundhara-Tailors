@@ -58,6 +58,47 @@ export interface SaveAddressInput {
   isPrimary?: boolean;
 }
 
+export interface VerifyPieceMeasurementInput {
+  orderId: string;
+  pieceId: string;
+  note?: string;
+}
+
+export interface RecordCustodyInput {
+  orderId: string;
+  pieceId: string;
+  descriptionBn: string;
+  receivedYards: string;
+  uom?: 'yd' | 'm';
+  tag?: string;
+}
+
+export interface ReturnCustodyInput {
+  custodyId: string;
+  returnedYards: string;
+  wasteYards?: string;
+}
+
+export interface CreateRollInput {
+  code?: string;
+  fabricId: string;
+  supplierId: string;
+  colorBn: string;
+  widthIn: string;
+  totalYards: string;
+  uom?: 'yd' | 'm';
+  purchaseRateMinor: number;
+  lowStockThreshold?: string;
+}
+
+export interface AdjustRollStockInput {
+  rollId: string;
+  addedTotalYards?: string;
+  usedDeltaYards?: string;
+  wasteDeltaYards?: string;
+  reservedDeltaYards?: string;
+}
+
 export interface TailorServicePort {
   readonly source: 'mock' | 'frappe';
 
@@ -105,6 +146,7 @@ export interface TailorServicePort {
   getDeskSummary(): Promise<DeskSummary>;
   listAllOrders(): Promise<OrderRecord[]>;
   advancePieceStatus(orderId: string, pieceId: string, nextStatus: PieceStatus): Promise<OrderRecord>;
+  verifyPieceMeasurement(input: VerifyPieceMeasurementInput): Promise<OrderRecord>;
   recordPayment(input: {
     orderId: string;
     amountMinor: number;
@@ -113,7 +155,11 @@ export interface TailorServicePort {
   }): Promise<OrderRecord>;
 
   listRolls(): Promise<RollRecord[]>;
+  createRoll(input: CreateRollInput): Promise<RollRecord>;
+  adjustRollStock(input: AdjustRollStockInput): Promise<RollRecord>;
   listCustody(): Promise<CustodyItem[]>;
+  recordCustodyItem(input: RecordCustodyInput): Promise<CustodyItem>;
+  returnCustodyRemainder(input: ReturnCustodyInput): Promise<CustodyItem>;
   listSuppliers(): Promise<SupplierRecord[]>;
 
   listFaqs(): Promise<FaqItem[]>;

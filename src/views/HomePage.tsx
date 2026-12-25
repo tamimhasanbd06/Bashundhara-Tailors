@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, ChevronDown, FileText, MapPin, Ruler, Scissors } from 'lucide-react';
 import { BRAND_DIRECTORY, toTelHref } from '../data/brandDirectory';

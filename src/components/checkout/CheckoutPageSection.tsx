@@ -5,6 +5,7 @@ import { DeliveryMethod, QuoteBreakdown } from '../../domain/types';
 import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
+import { CustomDatePicker } from '../forms';
 import {
   CheckoutFieldKey,
   DELIVERY_OPTIONS,
@@ -285,29 +286,19 @@ export function CheckoutPageSection() {
             className="border border-line rounded-[14px] bg-ivory-surface p-6 space-y-4"
           >
             <h2 className="font-display text-xl font-bold text-ink">২. চাহিদার তারিখ</h2>
-            <div className="space-y-1 max-w-xs">
-              <label htmlFor="bt-co-date" className="block text-sm font-medium text-ink">
-                কবে প্রয়োজন? *
-              </label>
-              <input
+            <div className="max-w-xs">
+              <CustomDatePicker
                 id="bt-co-date"
-                type="date"
-                min={todayIsoDhaka()}
-                aria-invalid={Boolean(fieldErrors.requestedDate) || undefined}
+                label="কবে প্রয়োজন?"
+                required
                 value={requestedDate}
-                onChange={(e) => {
-                  setRequestedDate(e.target.value);
+                minDateIso={todayIsoDhaka()}
+                error={fieldErrors.requestedDate ?? null}
+                onChange={(iso) => {
+                  setRequestedDate(iso);
                   clearFieldError('requestedDate');
                 }}
-                className={`w-full border rounded-[10px] px-3 min-h-[44px] bg-white text-ink text-sm tabular-nums ${
-                  fieldErrors.requestedDate ? 'border-danger' : 'border-line-strong'
-                }`}
               />
-              {fieldErrors.requestedDate && (
-                <p role="alert" className="text-xs text-danger font-medium">
-                  {fieldErrors.requestedDate}
-                </p>
-              )}
             </div>
             <p className="text-xs text-ink-muted">
               এটি আপনার চাহিদার তারিখ। চূড়ান্ত তারিখ দোকান পর্যালোচনার পর নিশ্চিত করবে।

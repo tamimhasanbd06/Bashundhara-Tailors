@@ -1,3 +1,5 @@
+'use client';
+
 import { CustomOrderPageSection } from '../components/custom-order/CustomOrderPageSection';
 import { MeasurePageSection } from '../components/custom-order/MeasurePageSection';
 import { MeasurementGuidePageSection } from '../components/custom-order/MeasurementGuidePageSection';
