@@ -19,13 +19,13 @@
 | `০৮-তথ্য-পাতা` | সম্পন্ন | `src/components/info/{infoHelpers.ts,AboutPageSection.tsx,ContactPageSection.tsx,FaqPageSection.tsx,PolicyPageSection.tsx}`, `src/pages/InfoPages.tsx`, `src/components/info/__tests__/infoPages.test.ts`, `docs/handoff/08-তথ্য-পাতা-report.md`, `README.md` | তথ্য-পাতা ৬/৬ পাস |
 | `০৯-গ্যালারি, অ্যাসেট ও কাস্টম ফর্ম` | সম্পন্ন | `.git` (`feat/info-pages-2026-12-25`), `public/assets/tailoring/*` (১৪টি অ্যাসেট), `src/components/{assets,forms,gallery}/*`, `src/pages/GalleryPage.tsx`, `src/App.tsx`, `src/pages/HomePage.tsx` (`০৭-গ্যালারি` লিংক), `docs/handoff/09-গ্যালারি-অ্যাসেট-ও-কাস্টম-ফর্ম-report.md` | অ্যাসেট ৪/৪, সিকিউরিটি ৫/৫ পাস |
 | `১০-লগইন JSON ও localStorageStore` | সম্পন্ন | `src/data/auth-users.json`, `src/services/localStorageStore.ts`, `src/services/contracts.ts`, `src/adapters/{mock,frappe}/*`, `src/state/AppContext.tsx`, `src/components/account/LoginPageSection.tsx`, `src/adapters/__tests__/authAndStorage.test.ts`, `docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md` | অথ/স্টোরেজ ৫/৫ পাস |
+| `১১-কাস্টমার-ড্যাশবোর্ড` | সম্পন্ন | `src/components/account/{AddressManagerSection,MoneyReceiptModal,OrderDetailDrawer,AccountPageSection,accountHelpers}.ts(x)`, `src/services/contracts.ts`, `src/adapters/{mock,frappe}/*`, `src/index.css`, `src/components/account/__tests__/account.test.ts`, `docs/handoff/11-কাস্টমার-ড্যাশবোর্ড-report.md` | অ্যাকাউন্ট ১০/১০ পাস |
 
 ## ২. অগ্রগতি (%) ও বাকি UI তালিকা
 - **পাবলিক পেজ:** **১০০%** সম্পন্ন।
-- **ড্যাশবোর্ড ও অথ (ডেমো MVP):** **~৭৫%** সম্পন্ন (`/login` JSON পিন ফর্ম, কেন্দ্রীয় `localStorageStore`, `/account` ও `/desk` বেসিক ট্যাব)।
-- **সামগ্রিক ফ্রন্টএন্ড (ডেমো UI):** **~৯০%** সম্পন্ন।
+- **ড্যাশবোর্ড ও অথ (ডেমো MVP):** **~৮৫%** সম্পন্ন (`/login` JSON পিন ফর্ম, কেন্দ্রীয় `localStorageStore`, সমৃদ্ধ `/account` — প্রিন্টযোগ্য অর্থ রসিদ, অর্ডার ডিটেইল ড্রয়ার, ঠিকানা CRUD ও মাপের ইতিহাস, এবং বেসিক `/desk`)।
+- **সামগ্রিক ফ্রন্টএন্ড (ডেমো UI):** **~৯৩%** সম্পন্ন।
 - **পরবর্তী UI কাজ:**
-  - `/account` সমৃদ্ধকরণ (প্রিন্টযোগ্য রসিদ, অর্ডার ডিটেইল ড্রয়ার, ঠিকানা ম্যানেজমেন্ট ও মাপ ইতিহাস)।
   - `/desk` সমৃদ্ধকরণ (মাপ যাচাই প্যানেল, ক্রেতার কাপড় হেফাজত এন্ট্রি/ফেরত, নতুন রোল এন্ট্রি, প্রিন্টযোগ্য কার্যপত্র ও অর্থ রসিদ)।
   - `/custom-order`, `/checkout` ও `/desk`-এর বিদ্যমান ইনলাইন ইনপুট/সিলেক্ট/তারিখ ফিল্ডগুলো নতুন কাস্টম ফর্ম কিটে রূপান্তর।
 - অফিসিয়াল Facebook Page-এর চূড়ান্ত URL যাচাই বাকি (`লিঙ্ক যাচাইসাপেক্ষ` দেখানো হচ্ছে)।

@@ -13,7 +13,8 @@
 বিস্তারিত অবস্থা, বাকি কাজ ও পূর্বের সিদ্ধান্ত দেখুন:
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — স্থাপত্য অডিট ও Next.js App Router মাইগ্রেশন গাইড
 - [`docs/handoff/STATUS.md`](./docs/handoff/STATUS.md) — সম্পন্ন/বাকি ধাপ ও নিয়মের একক খাতা
-- [`docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md`](./docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/11-কাস্টমার-ড্যাশবোর্ড-report.md`](./docs/handoff/11-কাস্টমার-ড্যাশবোর্ড-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md`](./docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/09-গ্যালারি-অ্যাসেট-ও-কাস্টম-ফর্ম-report.md`](./docs/handoff/09-গ্যালারি-অ্যাসেট-ও-কাস্টম-ফর্ম-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/08-তথ্য-পাতা-report.md`](./docs/handoff/08-তথ্য-পাতা-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/07-ডেস্ক-report.md`](./docs/handoff/07-ডেস্ক-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
@@ -26,6 +27,9 @@
 - [`docs/handoff/01-সকল-পোশাক-report.md`](./docs/handoff/01-সকল-পোশাক-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
 
 ## সর্বশেষ কমিট / আপডেট ইতিহাস
+- **`feat(account): add printable money receipt, order detail drawer, and address manager`** (ব্রাঞ্চ: `feat/info-pages-2026-12-25`)
+  - `/account` ড্যাশবোর্ডে প্রিন্টযোগ্য অর্থ রসিদ ও অর্ডার স্লিপ (`MoneyReceiptModal`), কিবোর্ড-বান্ধব অর্ডার ডিটেইল ড্রয়ার (`OrderDetailDrawer`), কাস্টম ফর্ম ও বাংলা মোবাইল যাচাইসহ ঠিকানা CRUD (`AddressManagerSection`) এবং সদস্য অনুযায়ী মাপের ইতিহাস ফিল্টার যুক্ত করা হয়েছে।
+  - `MockTailorAdapter`-এ কঠোর গ্রাহক বিচ্ছিন্নতা (`C1`/`C2`) ও `FrappeTailorAdapter`-এ fail-closed চুক্তিসহ `account.test.ts` ১০/১০ পাস করেছে।
 - **`feat(auth,storage): add auth-users.json demo login form and centralize localStorage persistence`** (ব্রাঞ্চ: `feat/info-pages-2026-12-25`)
   - ১৩টি ডেমো ভূমিকার জন্য আলাদা `src/data/auth-users.json` এবং কেন্দ্রীয় `src/services/localStorageStore.ts` যুক্ত করা হয়েছে (`window.localStorage` এখন কেবল এই একক ফাইলেই ব্যবহৃত)।
   - `MockTailorAdapter` ও `AppContext`-এ সেশন, কার্ট ও কাস্টম ড্রাফট রিফ্রেশে টিকে থাকার ব্যবস্থা এবং `/login`-এ মোবাইল/ইমেইল ও ডেমো পিন ফর্ম যুক্ত হয়েছে (`authAndStorage.test.ts` ৫/৫ পাস)।

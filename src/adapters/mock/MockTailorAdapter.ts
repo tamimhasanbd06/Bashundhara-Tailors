@@ -6,6 +6,7 @@ import {
   roleLabelBn,
 } from '../../domain/format';
 import {
+  Address,
   CartLine,
   CustodyItem,
   DeliveryMethod,
@@ -36,6 +37,7 @@ import { DEMO_SCHEMA_VERSION, INITIAL_DEMO_SEED } from '../../data/seed';
 import {
   DemoAuthAccountPreview,
   OrderRequestPayload,
+  SaveAddressInput,
   TailorServicePort,
 } from '../../services/contracts';
 import {
@@ -366,6 +368,133 @@ export class MockTailorAdapter implements TailorServicePort {
     state.wearers.push(wearer);
     this.saveState(state);
     return wearer;
+  }
+
+  async listAddresses(): Promise<Address[]> {
+    const state = this.loadState();
+    if (state.session.role !== 'customer' || !state.session.customerId) {
+      throw new ServiceError('UNAUTHENTICATED', 'ঠিকানা দেখতে গ্রাহক হিসেবে প্রবেশ করুন।');
+    }
+    const list = state.addresses.filter((a) => a.customerId === state.session.customerId);
+    return [...list].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
+  }
+
+  async saveAddress(input: SaveAddressInput): Promise<Address> {
+    const state = this.loadState();
+    if (state.session.role !== 'customer' || !state.session.customerId) {
+      throw new ServiceError('UNAUTHENTICATED', 'ঠিকানা সংরক্ষণ করতে গ্রাহক হিসেবে প্রবেশ করুন।');
+    }
+    const cid = state.session.customerId;
+    const cleanText = (raw: string) =>
+      String(raw ?? '')
+        .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/[\u0000-\u001F\u007F]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const recipient = cleanText(input.recipient);
+    const district = cleanText(input.district);
+    const area = cleanText(input.area);
+    const details = cleanText(input.details);
+    let phone = normalizeDigits(String(input.phone ?? '')).replace(/[\s\-()]/g, '');
+    if (phone.startsWith('+880')) phone = `0${phone.slice(4)}`;
+    else if (phone.startsWith('880') && phone.length === 13) phone = `0${phone.slice(3)}`;
+
+    if (recipient.length < 2 || recipient.length > 80) {
+      throw new ServiceError('VALIDATION', 'প্রাপকের নাম সঠিকভাবে লিখুন।', 'recipient');
+    }
+    if (!/^01[3-9]\d{8}$/.test(phone)) {
+      throw new ServiceError('VALIDATION', 'বৈধ ১১ অঙ্কের বাংলাদেশি মোবাইল নম্বর দিন।', 'phone');
+    }
+    if (!district) {
+      throw new ServiceError('VALIDATION', 'জেলা নির্বাচন করুন।', 'district');
+    }
+    if (area.length < 2 || area.length > 80) {
+      throw new ServiceError('VALIDATION', 'এলাকা বা থানার নাম লিখুন।', 'area');
+    }
+    if (details.length < 5 || details.length > 260) {
+      throw new ServiceError('VALIDATION', 'বিস্তারিত ঠিকানা কমপক্ষে ৫ অক্ষরের হতে হবে।', 'details');
+    }
+
+    const customerAddresses = state.addresses.filter((a) => a.customerId === cid);
+    const makePrimary = Boolean(input.isPrimary) || customerAddresses.length === 0;
+
+    if (input.id) {
+      const idx = state.addresses.findIndex((a) => a.id === input.id);
+      if (idx === -1) {
+        throw new ServiceError('NOT_FOUND', 'ঠিকানা পাওয়া যায়নি।');
+      }
+      const existing = state.addresses[idx];
+      if (existing.customerId !== cid) {
+        throw new ServiceError('FORBIDDEN', 'অন্য গ্রাহকের ঠিকানা সম্পাদনার অনুমতি নেই।');
+      }
+      const updated: Address = {
+        ...existing,
+        recipient,
+        phone,
+        district,
+        area,
+        details,
+        isPrimary: makePrimary ? true : existing.isPrimary,
+      };
+      if (updated.isPrimary) {
+        state.addresses = state.addresses.map((a) =>
+          a.customerId === cid ? { ...a, isPrimary: false } : a,
+        );
+      }
+      state.addresses[idx] = updated;
+      // Ensure at least one primary address remains
+      const hasPrimary = state.addresses.some((a) => a.customerId === cid && a.isPrimary);
+      if (!hasPrimary) {
+        state.addresses[idx] = { ...state.addresses[idx], isPrimary: true };
+      }
+      this.saveState(state);
+      return state.addresses[idx];
+    }
+
+    if (makePrimary) {
+      state.addresses = state.addresses.map((a) =>
+        a.customerId === cid ? { ...a, isPrimary: false } : a,
+      );
+    }
+    const created: Address = {
+      id: `ADDR-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      customerId: cid,
+      recipient,
+      phone,
+      district,
+      area,
+      details,
+      isPrimary: makePrimary,
+    };
+    state.addresses.push(created);
+    this.saveState(state);
+    return created;
+  }
+
+  async deleteAddress(addressId: string): Promise<void> {
+    const state = this.loadState();
+    if (state.session.role !== 'customer' || !state.session.customerId) {
+      throw new ServiceError('UNAUTHENTICATED', 'ঠিকানা মুছতে গ্রাহক হিসেবে প্রবেশ করুন।');
+    }
+    const cid = state.session.customerId;
+    const idx = state.addresses.findIndex((a) => a.id === addressId);
+    if (idx === -1) {
+      throw new ServiceError('NOT_FOUND', 'ঠিকানা পাওয়া যায়নি।');
+    }
+    const target = state.addresses[idx];
+    if (target.customerId !== cid) {
+      throw new ServiceError('FORBIDDEN', 'অন্য গ্রাহকের ঠিকানা মুছে ফেলার অনুমতি নেই।');
+    }
+    const wasPrimary = target.isPrimary;
+    state.addresses.splice(idx, 1);
+    if (wasPrimary) {
+      const nextIdx = state.addresses.findIndex((a) => a.customerId === cid);
+      if (nextIdx !== -1) {
+        state.addresses[nextIdx] = { ...state.addresses[nextIdx], isPrimary: true };
+      }
+    }
+    this.saveState(state);
   }
 
   async listMeasurements(wearerId?: string): Promise<MeasurementRecord[]> {

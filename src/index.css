@@ -136,7 +136,9 @@ h1, h2, h3, .font-display {
   nav,
   aside,
   button,
-  .no-print {
+  .no-print,
+  body.receipt-modal-open header,
+  body.receipt-modal-open footer {
     display: none !important;
   }
   body {

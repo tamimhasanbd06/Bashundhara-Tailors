@@ -4,7 +4,18 @@
  * বাসায় গিয়ে মাপ নেওয়া (L05) স্থায়ীভাবে বাদ; অনুমোদিত পথ কেবল অনলাইনে নিজে বা দোকানে এসে।
  */
 
-import { GarmentCategory, OrderRecord, UserRole } from '../../domain/types';
+import {
+  GarmentCategory,
+  MeasurementMode,
+  MeasurementRecord,
+  OrderRecord,
+  UserRole,
+} from '../../domain/types';
+import {
+  validateBangladeshMobile,
+  validateEnumSelection,
+  validateSafeText,
+} from '../forms/fieldSecurity';
 
 export interface DemoAccountOption {
   role: UserRole;
@@ -124,3 +135,149 @@ export function garmentCategoryLabelBn(category: GarmentCategory): string {
 
 export const ACCOUNT_MEASUREMENT_NOTE_BN =
   'এখনো কোনো যাচাইকৃত মাপ সংরক্ষিত নেই। অনলাইনে নিজে মাপ দিন অথবা দোকানে এসে মাপ যাচাইয়ের পর এখানে যুক্ত হবে।';
+
+export const WEARER_RELATIONSHIP_OPTIONS = [
+  { value: 'family', labelBn: 'পরিবারের সদস্য' },
+  { value: 'self', labelBn: 'নিজের জন্য' },
+  { value: 'other', labelBn: 'অন্যান্য' },
+] as const;
+
+export const BD_DISTRICT_OPTIONS = [
+  { value: 'ঢাকা', labelBn: 'ঢাকা' },
+  { value: 'নারায়ণগঞ্জ', labelBn: 'নারায়ণগঞ্জ' },
+  { value: 'গাজীপুর', labelBn: 'গাজীপুর' },
+  { value: 'নরসিংদী', labelBn: 'নরসিংদী' },
+  { value: 'চট্টগ্রাম', labelBn: 'চট্টগ্রাম' },
+  { value: 'কুমিল্লা', labelBn: 'কুমিল্লা' },
+  { value: 'সিলেট', labelBn: 'সিলেট' },
+  { value: 'রাজশাহী', labelBn: 'রাজশাহী' },
+  { value: 'খুলনা', labelBn: 'খুলনা' },
+  { value: 'বরিশাল', labelBn: 'বরিশাল' },
+  { value: 'রংপুর', labelBn: 'রংপুর' },
+  { value: 'ময়মনসিংহ', labelBn: 'ময়মনসিংহ' },
+] as const;
+
+const ALLOWED_DISTRICT_VALUES = BD_DISTRICT_OPTIONS.map((d) => d.value);
+
+/**
+ * মাপ দেওয়ার অনুমোদিত পথের বাংলা নাম (বাসায় গিয়ে মাপ / L05 স্থায়ীভাবে বাদ)।
+ */
+export function getMeasurementModeLabelBn(mode: MeasurementMode): string {
+  switch (mode) {
+    case 'previous':
+      return 'পূর্বের যাচাইকৃত মাপ';
+    case 'new':
+      return 'অনলাইনে নিজে দেওয়া মাপ';
+    case 'shop':
+      return 'দোকানে এসে মাপ দেওয়া';
+    default:
+      return 'দোকানে এসে মাপ দেওয়া';
+  }
+}
+
+export interface AddressFormDraft {
+  recipient: string;
+  phone: string;
+  district: string;
+  area: string;
+  details: string;
+  isPrimary?: boolean;
+}
+
+export type AddressFormErrors = Partial<Record<'recipient' | 'phone' | 'district' | 'area' | 'details', string>>;
+
+export function validateAddressForm(input: AddressFormDraft): {
+  valid: boolean;
+  sanitized: {
+    recipient: string;
+    phone: string;
+    district: string;
+    area: string;
+    details: string;
+    isPrimary: boolean;
+  };
+  errors: AddressFormErrors;
+} {
+  const errors: AddressFormErrors = {};
+
+  const recipientRes = validateSafeText(input.recipient, {
+    fieldLabelBn: 'প্রাপকের নাম',
+    minLength: 2,
+    maxLength: 80,
+  });
+  if (!recipientRes.valid && recipientRes.errorBn) errors.recipient = recipientRes.errorBn;
+
+  const phoneRes = validateBangladeshMobile(input.phone);
+  if (!phoneRes.valid && phoneRes.errorBn) errors.phone = phoneRes.errorBn;
+
+  const districtRes = validateEnumSelection(input.district, ALLOWED_DISTRICT_VALUES, 'জেলা');
+  if (!districtRes.valid && districtRes.errorBn) errors.district = districtRes.errorBn;
+
+  const areaRes = validateSafeText(input.area, {
+    fieldLabelBn: 'এলাকা / থানা',
+    minLength: 2,
+    maxLength: 80,
+  });
+  if (!areaRes.valid && areaRes.errorBn) errors.area = areaRes.errorBn;
+
+  const detailsRes = validateSafeText(input.details, {
+    fieldLabelBn: 'বিস্তারিত ঠিকানা',
+    minLength: 5,
+    maxLength: 260,
+    allowNewlines: true,
+  });
+  if (!detailsRes.valid && detailsRes.errorBn) errors.details = detailsRes.errorBn;
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    sanitized: {
+      recipient: recipientRes.value,
+      phone: phoneRes.normalized,
+      district: districtRes.value ?? '',
+      area: areaRes.value,
+      details: detailsRes.value,
+      isPrimary: Boolean(input.isPrimary),
+    },
+    errors,
+  };
+}
+
+export interface MeasurementHistoryGroup {
+  key: string;
+  wearerId: string;
+  garment: GarmentCategory;
+  records: MeasurementRecord[];
+  latestRevision: number;
+}
+
+/**
+ * সদস্য ও পোশাক অনুযায়ী মাপের ইতিহাস সাজায়; প্রতিটি গ্রুপে সর্বশেষ সংস্করণ প্রথমে থাকে।
+ */
+export function groupMeasurementsByWearerAndGarment(
+  measurements: MeasurementRecord[],
+  wearerIdFilter = 'all',
+): MeasurementHistoryGroup[] {
+  const filtered =
+    wearerIdFilter && wearerIdFilter !== 'all'
+      ? measurements.filter((m) => m.wearerId === wearerIdFilter)
+      : measurements;
+
+  const map = new Map<string, MeasurementRecord[]>();
+  for (const record of filtered) {
+    const key = `${record.wearerId}::${record.garment}`;
+    const list = map.get(key) ?? [];
+    list.push(record);
+    map.set(key, list);
+  }
+
+  return Array.from(map.entries()).map(([key, list]) => {
+    const sorted = [...list].sort((a, b) => b.revision - a.revision);
+    return {
+      key,
+      wearerId: sorted[0].wearerId,
+      garment: sorted[0].garment,
+      records: sorted,
+      latestRevision: sorted[0].revision,
+    };
+  });
+}

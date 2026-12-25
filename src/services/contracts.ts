@@ -1,4 +1,5 @@
 import {
+  Address,
   CartLine,
   CustodyItem,
   DeliveryMethod,
@@ -47,6 +48,16 @@ export interface DemoAuthAccountPreview {
   redirectPath: string;
 }
 
+export interface SaveAddressInput {
+  id?: string;
+  recipient: string;
+  phone: string;
+  district: string;
+  area: string;
+  details: string;
+  isPrimary?: boolean;
+}
+
 export interface TailorServicePort {
   readonly source: 'mock' | 'frappe';
 
@@ -73,6 +84,9 @@ export interface TailorServicePort {
 
   listWearers(): Promise<Wearer[]>;
   saveWearer(input: { displayName: string; relationship: 'self' | 'family' | 'other' }): Promise<Wearer>;
+  listAddresses(): Promise<Address[]>;
+  saveAddress(input: SaveAddressInput): Promise<Address>;
+  deleteAddress(addressId: string): Promise<void>;
   listMeasurements(wearerId?: string): Promise<MeasurementRecord[]>;
 
   getCart(): Promise<CartLine[]>;

@@ -1,4 +1,5 @@
 import {
+  Address,
   CartLine,
   CustodyItem,
   DeliveryMethod,
@@ -24,7 +25,12 @@ import {
   UserRole,
   Wearer,
 } from '../../domain/types';
-import { DemoAuthAccountPreview, OrderRequestPayload, TailorServicePort } from '../../services/contracts';
+import {
+  DemoAuthAccountPreview,
+  OrderRequestPayload,
+  SaveAddressInput,
+  TailorServicePort,
+} from '../../services/contracts';
 
 /**
  * Frappe / ERPNext v16 অ্যাডাপ্টার চুক্তি
@@ -141,6 +147,15 @@ export class FrappeTailorAdapter implements TailorServicePort {
     return this.notConnected();
   }
   async saveWearer(_input: { displayName: string; relationship: 'self' | 'family' | 'other' }): Promise<Wearer> {
+    return this.notConnected();
+  }
+  async listAddresses(): Promise<Address[]> {
+    return this.notConnected();
+  }
+  async saveAddress(_input: SaveAddressInput): Promise<Address> {
+    return this.notConnected();
+  }
+  async deleteAddress(_addressId: string): Promise<void> {
     return this.notConnected();
   }
   async listMeasurements(_wearerId?: string): Promise<MeasurementRecord[]> {
