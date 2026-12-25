@@ -6,14 +6,16 @@
 - **লক্ষ্য স্থাপত্য:** `Next.js (App Router) + TypeScript (strict)`।
 - **প্রিভিউ রানটাইম (AI Studio Build):** `React 19.0.1 + Vite 8.3.0 + Tailwind CSS 4.3.3 + TypeScript 7.0.2 (strict)`। বিস্তারিত ও Next.js স্থানান্তর নির্দেশনা দেখুন [`ARCHITECTURE.md`](./ARCHITECTURE.md)।
 - **মাপের নীতি (`L05` স্থায়ীভাবে বাদ):** বাসায় গিয়ে মাপ নেওয়া হবে না; মাপ দেওয়ার দুটি অনুমোদিত পদ্ধতি—অনলাইনে নিজে মাপ দেওয়া অথবা দোকানে এসে মাপ দেওয়া।
-- **একক তথ্য উৎস:** `src/data/নমুনা-তথ্য.json` ও `src/data/মাপের-ছক.json`।
-- **ডেটা স্তরের নিয়ম:** UI থেকে সরাসরি `fetch` বা `localStorage` ব্যবহার করা হয় না; কেবল টাইপযুক্ত `tailorService` পোর্ট ও `MockTailorAdapter` / `FrappeTailorAdapter`।
+- **একক তথ্য উৎস:** `src/data/নমুনা-তথ্য.json`, `src/data/মাপের-ছক.json`, `src/data/brandDirectory.ts` এবং ডেমো লগইনের জন্য `src/data/auth-users.json`।
+- **ডেটা স্তরের নিয়ম:** UI থেকে সরাসরি `fetch` বা ছড়ানো `localStorage` ব্যবহার করা হয় না; কেবল টাইপযুক্ত `tailorService` পোর্ট, কেন্দ্রীয় `src/services/localStorageStore.ts`, এবং `MockTailorAdapter` / `FrappeTailorAdapter`।
 
 ## অগ্রগতি ও হ্যান্ডঅফ ডকুমেন্টেশন
 বিস্তারিত অবস্থা, বাকি কাজ ও পূর্বের সিদ্ধান্ত দেখুন:
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — স্থাপত্য অডিট ও Next.js App Router মাইগ্রেশন গাইড
 - [`docs/handoff/STATUS.md`](./docs/handoff/STATUS.md) — সম্পন্ন/বাকি ধাপ ও নিয়মের একক খাতা
-- [`docs/handoff/08-তথ্য-পাতা-report.md`](./docs/handoff/08-তথ্য-পাতা-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md`](./docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/09-গ্যালারি-অ্যাসেট-ও-কাস্টম-ফর্ম-report.md`](./docs/handoff/09-গ্যালারি-অ্যাসেট-ও-কাস্টম-ফর্ম-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/08-তথ্য-পাতা-report.md`](./docs/handoff/08-তথ্য-পাতা-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/07-ডেস্ক-report.md`](./docs/handoff/07-ডেস্ক-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/06-অ্যাকাউন্ট-report.md`](./docs/handoff/06-অ্যাকাউন্ট-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/05-চেকআউট-report.md`](./docs/handoff/05-চেকআউট-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
@@ -24,6 +26,13 @@
 - [`docs/handoff/01-সকল-পোশাক-report.md`](./docs/handoff/01-সকল-পোশাক-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
 
 ## সর্বশেষ কমিট / আপডেট ইতিহাস
+- **`feat(auth,storage): add auth-users.json demo login form and centralize localStorage persistence`** (ব্রাঞ্চ: `feat/info-pages-2026-12-25`)
+  - ১৩টি ডেমো ভূমিকার জন্য আলাদা `src/data/auth-users.json` এবং কেন্দ্রীয় `src/services/localStorageStore.ts` যুক্ত করা হয়েছে (`window.localStorage` এখন কেবল এই একক ফাইলেই ব্যবহৃত)।
+  - `MockTailorAdapter` ও `AppContext`-এ সেশন, কার্ট ও কাস্টম ড্রাফট রিফ্রেশে টিকে থাকার ব্যবস্থা এবং `/login`-এ মোবাইল/ইমেইল ও ডেমো পিন ফর্ম যুক্ত হয়েছে (`authAndStorage.test.ts` ৫/৫ পাস)।
+- **`feat(gallery,assets,forms): add 14 local assets, /gallery route, custom form controls with field security, and git branch setup`** (ব্রাঞ্চ: `feat/info-pages-2026-12-25`)
+  - `.git` ইনিশিয়ালাইজ ও `.gitignore` (`.aistudio/` সহ) যাচাই করে `feat/info-pages-2026-12-25` ব্রাঞ্চ তৈরি করা হয়েছে।
+  - `public/assets/tailoring/`-এ ১৪টি নতুন স্থানীয় অ্যাসেট (৬টি `.jpg` ও ৮টি `.svg`), টাইপযুক্ত `src/components/assets/` (`assetManifest`, `TailorAssetImage`), কিবোর্ড-বান্ধব প্রিভিউ মোডালসহ আলাদা `/gallery` রুট ও হোমপেজের `০৭-গ্যালারি` লিংক সংযুক্ত করা হয়েছে।
+  - ডিফল্ট `<select>` ও `<input type="date">` ছাড়া কাস্টম `CustomInput`, `CustomTextarea`, `CustomSelect`, `CustomDatePicker` এবং `fieldSecurity.ts` (HTML/script স্যানিটাইজেশন, বাংলা/ইংরেজি অঙ্কসহ মোবাইল মাস্কিং, সংখ্যা/রেঞ্জ, ক্যালেন্ডার তারিখ সীমা ও হুইটলিস্ট যাচাই) যুক্ত হয়েছে (`assetsAndGallery.test.ts` ৪/৪ ও `fieldSecurity.test.ts` ৫/৫ পাস)।
 - **`feat(info): modularize about, contact, faq, and policy pages with branch directory, search, accessibility, and tests (08-তথ্য-পাতা)`** (প্রস্তাবিত ব্রাঞ্চ: `feat/info-pages-2026-12-25`)
   - `/about`, `/contact`, `/faq`, `/privacy-policy`, `/terms` ও `/return-policy` পাতাগুলোকে `src/components/info/`-এ মডিউলার করা হয়েছে (`AboutPageSection`, `ContactPageSection`, `FaqPageSection`, `PolicyPageSection`, `infoHelpers`) এবং `InfoPages.tsx`-কে পাতলা র‍্যাপার করা হয়েছে।
   - `/contact`-এ `BRAND_DIRECTORY`-র ৩টি অনুমোদিত শাখা ও ক্লিকযোগ্য হটলাইন, `/faq`-এ অনুসন্ধান, ছাঁকনি, অ্যাক্সেসিবল অ্যাকর্ডিয়ন ও লোডিং/ত্রুটি/পুনঃচেষ্টা UI, এবং নীতিমালা পাতায় সুইচার, খসড়া ব্যানার ও যাচাইসাপেক্ষ অল্টারেশন নোট যুক্ত হয়েছে (`infoPages.test.ts` ৬/৬ পাস; `L05` বাদ ও `J06` বন্ধ)।
@@ -71,6 +80,9 @@ npm run build    # প্রোডাকশন বিল্ড
 
 ## পরীক্ষা চালানো
 ```bash
+npx tsx src/adapters/__tests__/authAndStorage.test.ts
+npx tsx src/components/assets/__tests__/assetsAndGallery.test.ts
+npx tsx src/components/forms/__tests__/fieldSecurity.test.ts
 npx tsx src/components/info/__tests__/infoPages.test.ts
 npx tsx src/components/desk/__tests__/desk.test.ts
 npx tsx src/components/account/__tests__/account.test.ts

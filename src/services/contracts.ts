@@ -34,11 +34,26 @@ export interface OrderRequestPayload {
   idempotencyKey: string;
 }
 
+export interface DemoAuthAccountPreview {
+  id: string;
+  role: UserRole;
+  customerId?: string;
+  displayNameBn: string;
+  subtitleBn: string;
+  mobile: string;
+  email: string;
+  demoPinHint: string;
+  permissions: readonly string[];
+  redirectPath: string;
+}
+
 export interface TailorServicePort {
   readonly source: 'mock' | 'frappe';
 
   getSiteInfo(): Promise<SiteInfo>;
   getSession(): Promise<SessionUser>;
+  listDemoAuthAccounts(): Promise<DemoAuthAccountPreview[]>;
+  loginWithCredentials(identifier: string, pin: string): Promise<SessionUser>;
   switchDemoRole(role: UserRole, customerId?: string): Promise<SessionUser>;
   logout(): Promise<SessionUser>;
   resetDemoData(): Promise<void>;

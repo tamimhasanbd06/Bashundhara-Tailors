@@ -1,7 +1,10 @@
-import { useState } from 'react';
-import { ArrowRight, RotateCcw, ShieldAlert } from 'lucide-react';
+import { FormEvent, useEffect, useState } from 'react';
+import { ArrowRight, KeyRound, RotateCcw, ShieldAlert } from 'lucide-react';
+import { tailorService } from '../../services';
+import { DemoAuthAccountPreview } from '../../services/contracts';
 import { useApp } from '../../state/AppContext';
-import { DemoNotice } from '../DesignPrimitives';
+import { Button, DemoNotice } from '../DesignPrimitives';
+import { CustomInput, sanitizeTextInput } from '../forms';
 import {
   DEMO_CUSTOMER_OPTIONS,
   DEMO_STAFF_OPTIONS,
@@ -11,13 +14,71 @@ import {
 
 /**
  * বসুন্ধরা টেইলার্স — ০৬-অ্যাকাউন্ট / ডেমো প্রবেশদ্বার (/login)
- * বাস্তব পাসওয়ার্ড বা ওটিপি নেই; কেবল MockTailorAdapter রোল-সুইচ।
- * UI থেকে সরাসরি fetch বা localStorage নিষিদ্ধ।
+ * একক ডেমো প্রবেশ উৎস: src/data/auth-users.json (tailorService পোর্টের মাধ্যমে)।
+ * সফল সেশন কেন্দ্রীয় স্টোরেজ সহায়ক দিয়ে ব্রাউজারে সংরক্ষিত থাকে।
  */
 export function LoginPageSection() {
-  const { route, navigate, session, switchRole, logout, resetDemo, showToast } = useApp();
+  const {
+    route,
+    navigate,
+    session,
+    loginWithCredentials,
+    switchRole,
+    logout,
+    resetDemo,
+    showToast,
+  } = useApp();
+
+  const [demoAccounts, setDemoAccounts] = useState<DemoAuthAccountPreview[]>([]);
+  const [identifier, setIdentifier] = useState('');
+  const [pin, setPin] = useState('');
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    tailorService
+      .listDemoAuthAccounts()
+      .then((list) => {
+        if (active) setDemoAccounts(list);
+      })
+      .catch(() => {
+        if (active) setDemoAccounts([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const customerAccounts = demoAccounts.filter((a) => a.role === 'customer');
+  const staffAccounts = demoAccounts.filter((a) => a.role !== 'customer');
+
+  const handleCredentialSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busyKey !== null) return;
+
+    const cleanId = sanitizeTextInput(identifier, { maxLength: 80 });
+    const cleanPin = sanitizeTextInput(pin, { maxLength: 16 });
+    if (!cleanId || !cleanPin) {
+      setError('মোবাইল/ইমেইল এবং ডেমো পিন উভয়ই লিখুন।');
+      return;
+    }
+
+    setBusyKey('form');
+    setError(null);
+    try {
+      const nextSession = await loginWithCredentials(cleanId, cleanPin);
+      const fallback = nextSession.role === 'customer' ? '/account' : '/desk';
+      const safeTarget = resolvePostLoginTarget(route.params.next, nextSession.role, fallback);
+      navigate(safeTarget);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'প্রবেশ করা যায়নি। মোবাইল/ইমেইল ও পিন যাচাই করুন।',
+      );
+    } finally {
+      setBusyKey(null);
+    }
+  };
 
   const handleSelect = async (option: DemoAccountOption) => {
     const key = `${option.role}-${option.customerId ?? ''}`;
@@ -60,23 +121,50 @@ export function LoginPageSection() {
     }
   };
 
+  const fillCredentials = (acc: DemoAuthAccountPreview) => {
+    setIdentifier(acc.mobile);
+    setPin(acc.demoPinHint);
+    setError(null);
+  };
+
+  const customerCards: DemoAccountOption[] =
+    customerAccounts.length > 0
+      ? customerAccounts.map((a) => ({
+          role: a.role,
+          customerId: a.customerId,
+          titleBn: a.displayNameBn,
+          subtitleBn: a.subtitleBn,
+          targetPath: a.redirectPath,
+        }))
+      : [...DEMO_CUSTOMER_OPTIONS];
+
+  const staffCards: DemoAccountOption[] =
+    staffAccounts.length > 0
+      ? staffAccounts.map((a) => ({
+          role: a.role,
+          titleBn: a.displayNameBn,
+          subtitleBn: a.subtitleBn,
+          targetPath: a.redirectPath,
+        }))
+      : [...DEMO_STAFF_OPTIONS];
+
   return (
     <div className="max-w-[960px] mx-auto px-4 md:px-6 py-10 md:py-14 space-y-8">
       <div className="space-y-2 border-b border-line pb-6">
         <p className="text-xs font-medium tracking-wide text-forest">ডেমো প্রবেশদ্বার</p>
         <h1 className="font-display text-3xl md:text-4xl font-bold text-ink">
-          ভূমিকা নির্বাচন করে প্রবেশ করুন
+          অ্যাকাউন্ট বা দপ্তর প্যানেলে প্রবেশ করুন
         </h1>
         <p className="text-sm md:text-base text-ink-muted max-w-[680px]">
-          এটি নমুনা সংস্করণ। কোনো বাস্তব পাসওয়ার্ড, ওটিপি বা ব্যাকএন্ড অথেনটিকেশন চালু নেই। নিচের যেকোনো ভূমিকা বেছে নিয়ে গ্রাহক হিসাব বা দপ্তর প্যানেল পরীক্ষা করতে পারবেন।
+          সব ডেমো প্রবেশ তথ্য <code className="text-xs bg-ivory px-1.5 py-0.5 rounded">auth-users.json</code> ফাইল থেকে যাচাই হয়। সফল লগইনের সেশন ও কাস্টম অর্ডারের ড্রাফট কেন্দ্রীয় স্টোরেজের মাধ্যমে সংরক্ষিত থাকে।
         </p>
       </div>
 
       <div className="border border-gold-border bg-ivory-surface rounded-[14px] p-4 md:p-5 flex items-start gap-3">
         <ShieldAlert className="w-5 h-5 text-forest shrink-0 mt-0.5" aria-hidden="true" />
         <div className="text-sm text-ink-muted leading-relaxed">
-          <span className="font-semibold text-ink">নিরাপত্তা ও তথ্য বিভাজন নোট:</span>{' '}
-          চূড়ান্ত সংস্করণে মোবাইল ওটিপি ও সার্ভার-ভিত্তিক ভূমিকা যাচাই যুক্ত হবে। বর্তমান ডেমোতেও গ্রাহক ১ ও গ্রাহক ২-এর তথ্য সম্পূর্ণ আলাদা রাখা হয়েছে।
+          <span className="font-semibold text-ink">ডেমো নিরাপত্তা নোট:</span>{' '}
+          কোনো বাস্তব ব্যাকএন্ড অথেনটিকেশন বা আসল পাসওয়ার্ড এখানে নেই। গ্রাহক ১ ও গ্রাহক ২-এর তথ্য এবং কর্মীদের অনুমতি (RBAC) সম্পূর্ণ আলাদা রাখা হয়েছে।
         </div>
       </div>
 
@@ -88,6 +176,56 @@ export function LoginPageSection() {
           {error}
         </div>
       )}
+
+      {/* মোবাইল / ইমেইল ও ডেমো পিন দিয়ে লগইন ফর্ম */}
+      <section className="border border-line bg-ivory-surface rounded-[14px] p-5 md:p-6 space-y-5">
+        <div className="flex items-center gap-2">
+          <KeyRound className="w-5 h-5 text-forest" aria-hidden="true" />
+          <h2 className="font-display text-xl font-semibold text-ink">
+            মোবাইল বা ইমেইল ও ডেমো পিন দিয়ে প্রবেশ
+          </h2>
+        </div>
+
+        <form onSubmit={(e) => void handleCredentialSubmit(e)} noValidate className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <CustomInput
+              label="মোবাইল নম্বর অথবা ইমেইল"
+              placeholder="01700000001 বা owner@demo.bashundhara.test"
+              value={identifier}
+              onValueChange={setIdentifier}
+              clearable
+              required
+              autoComplete="username"
+            />
+            <CustomInput
+              label="ডেমো পিন"
+              type="password"
+              inputMode="numeric"
+              placeholder="যেমন: 1234"
+              value={pin}
+              onValueChange={setPin}
+              required
+              autoComplete="current-password"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" disabled={busyKey !== null}>
+              {busyKey === 'form' ? 'যাচাই হচ্ছে...' : 'প্রবেশ করুন'}
+            </Button>
+            {demoAccounts.slice(0, 4).map((acc) => (
+              <button
+                key={acc.id}
+                type="button"
+                onClick={() => fillCredentials(acc)}
+                className="text-xs px-3 min-h-[40px] rounded-[8px] border border-line text-ink-muted hover:border-forest hover:text-ink transition-colors cursor-pointer"
+              >
+                {acc.displayNameBn} ({acc.demoPinHint})
+              </button>
+            ))}
+          </div>
+        </form>
+      </section>
 
       {session.role !== 'guest' && (
         <div className="border border-line bg-ivory-surface rounded-[14px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -119,9 +257,9 @@ export function LoginPageSection() {
       )}
 
       <section className="space-y-4">
-        <h2 className="font-display text-xl font-semibold text-ink">গ্রাহক হিসেবে প্রবেশ</h2>
+        <h2 className="font-display text-xl font-semibold text-ink">দ্রুত গ্রাহক হিসেবে প্রবেশ</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {DEMO_CUSTOMER_OPTIONS.map((opt) => {
+          {customerCards.map((opt) => {
             const key = `${opt.role}-${opt.customerId ?? ''}`;
             const isCurrent =
               session.role === 'customer' && session.customerId === opt.customerId;
@@ -152,9 +290,11 @@ export function LoginPageSection() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-xl font-semibold text-ink">দপ্তর ও কর্মী হিসেবে প্রবেশ</h2>
+        <h2 className="font-display text-xl font-semibold text-ink">
+          দ্রুত দপ্তর ও কর্মী হিসেবে প্রবেশ
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {DEMO_STAFF_OPTIONS.map((opt) => {
+          {staffCards.map((opt) => {
             const key = `${opt.role}-${opt.customerId ?? ''}`;
             const isCurrent = session.role === opt.role;
             return (

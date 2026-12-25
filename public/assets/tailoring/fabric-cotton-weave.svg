@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="গভীর সবুজ সুতি বুনন টেক্সচার">
+  <defs>
+    <pattern id="cottonWeave" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#0F5132"/>
+      <rect x="0" y="0" width="8" height="4" fill="#14633E" opacity="0.72"/>
+      <rect x="8" y="8" width="8" height="4" fill="#14633E" opacity="0.72"/>
+      <rect x="0" y="4" width="4" height="8" fill="#0A3A24" opacity="0.55"/>
+      <rect x="8" y="12" width="4" height="4" fill="#0A3A24" opacity="0.55"/>
+      <rect x="4" y="0" width="2" height="16" fill="#237A50" opacity="0.25"/>
+      <rect x="0" y="10" width="16" height="2" fill="#C9A452" opacity="0.08"/>
+    </pattern>
+    <radialGradient id="vignette" cx="35%" cy="30%" r="85%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#051E12" stop-opacity="0.5"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#cottonWeave)"/>
+  <rect width="800" height="600" fill="url(#vignette)"/>
+  <path d="M0 440 Q220 390 460 445 T800 410 L800 600 L0 600 Z" fill="#09301E" opacity="0.34"/>
+  <path d="M0 440 Q220 390 460 445 T800 410" fill="none" stroke="#C9A452" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 6"/>
+</svg>

@@ -366,7 +366,7 @@ export function HomePage() {
           <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">নকশা দেখুন</h2>
           <button
             type="button"
-            onClick={() => navigate('/products')}
+            onClick={() => navigate('/gallery')}
             className="text-sm font-medium text-forest hover:underline cursor-pointer whitespace-nowrap min-h-[44px] inline-flex items-center"
           >
             সব নকশা দেখুন
@@ -377,7 +377,7 @@ export function HomePage() {
             <button
               key={`gallery-${item.category}`}
               type="button"
-              onClick={() => navigate(`/products?category=${item.category}`)}
+              onClick={() => navigate('/gallery')}
               className="border border-line rounded-[14px] overflow-hidden bg-ivory-surface hover:border-forest transition-colors cursor-pointer text-left"
             >
               <ProductSpriteTile

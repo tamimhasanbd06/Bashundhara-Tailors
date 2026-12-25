@@ -9,6 +9,7 @@ import { FabricsPage, PricingPage, ProductDetailPage, ProductsPage } from './pag
 import { CartPage, CheckoutPage, ConfirmationPage, TrackOrderPage } from './pages/CheckoutPages';
 import { CustomOrderPage, MeasurementGuidePage, MeasurePage } from './pages/CustomOrderPages';
 import { DeskPage } from './pages/DeskPage';
+import { GalleryPage } from './pages/GalleryPage';
 import { HomePage } from './pages/HomePage';
 import { AboutPage, ContactPage, FaqPage, PolicyPage } from './pages/InfoPages';
 import { LoginPage } from './pages/LoginPage';
@@ -65,6 +66,7 @@ function RouterView() {
   if (path === '/login') return <LoginPage />;
   if (path === '/account') return <AccountPage />;
   if (path === '/desk') return <DeskPage />;
+  if (path === '/gallery') return <GalleryPage />;
   if (path === '/about') return <AboutPage />;
   if (path === '/contact') return <ContactPage />;
   if (path === '/faq') return <FaqPage />;

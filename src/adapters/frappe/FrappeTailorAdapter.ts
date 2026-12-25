@@ -24,7 +24,7 @@ import {
   UserRole,
   Wearer,
 } from '../../domain/types';
-import { OrderRequestPayload, TailorServicePort } from '../../services/contracts';
+import { DemoAuthAccountPreview, OrderRequestPayload, TailorServicePort } from '../../services/contracts';
 
 /**
  * Frappe / ERPNext v16 অ্যাডাপ্টার চুক্তি
@@ -105,6 +105,12 @@ export class FrappeTailorAdapter implements TailorServicePort {
     return this.notConnected();
   }
   async getSession(): Promise<SessionUser> {
+    return this.notConnected();
+  }
+  async listDemoAuthAccounts(): Promise<DemoAuthAccountPreview[]> {
+    return [];
+  }
+  async loginWithCredentials(_identifier: string, _pin: string): Promise<SessionUser> {
     return this.notConnected();
   }
   async switchDemoRole(_role: UserRole, _customerId?: string): Promise<SessionUser> {

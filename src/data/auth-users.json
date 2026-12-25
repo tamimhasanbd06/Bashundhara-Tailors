@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "isDemoOnly": true,
+  "noticeBn": "এটি কেবল ফ্রন্টএন্ড ডেমোর জন্য কাল্পনিক প্রবেশ তথ্য। কোনো বাস্তব পাসওয়ার্ড বা সার্ভার অথেনটিকেশন এখানে নেই।",
+  "users": [
+    {
+      "id": "demo-cust-c1",
+      "role": "customer",
+      "customerId": "C1",
+      "displayNameBn": "নমুনা ক্রেতা (গ্রাহক ১)",
+      "subtitleBn": "অর্ডার BT-1001 · ২ সদস্য · ৩ পোশাক · আংশিক পরিশোধিত",
+      "mobile": "01700000001",
+      "email": "customer1@demo.bashundhara.test",
+      "demoPin": "1234",
+      "permissions": ["account.read", "orders.own", "wearers.own", "measurements.own"],
+      "redirectPath": "/account"
+    },
+    {
+      "id": "demo-cust-c2",
+      "role": "customer",
+      "customerId": "C2",
+      "displayNameBn": "অন্য ক্রেতা (গ্রাহক ২)",
+      "subtitleBn": "পৃথক গ্রাহক প্রোফাইল · গ্রাহক ১-এর তথ্য দেখতে পারবেন না",
+      "mobile": "01700000002",
+      "email": "customer2@demo.bashundhara.test",
+      "demoPin": "1234",
+      "permissions": ["account.read", "orders.own", "wearers.own", "measurements.own"],
+      "redirectPath": "/account"
+    },
+    {
+      "id": "demo-staff-owner",
+      "role": "owner",
+      "displayNameBn": "মালিক",
+      "subtitleBn": "সম্পূর্ণ হিসাব, অর্ডার, মজুত, ক্রয়দর ও সরবরাহকারী",
+      "mobile": "01800000011",
+      "email": "owner@demo.bashundhara.test",
+      "demoPin": "9999",
+      "permissions": ["desk.all", "payments.record", "suppliers.read", "rates.read", "orders.manage"],
+      "redirectPath": "/desk"
+    },
+    {
+      "id": "demo-staff-manager",
+      "role": "manager",
+      "displayNameBn": "ম্যানেজার",
+      "subtitleBn": "দৈনন্দিন অর্ডার, টাকা গ্রহণ, মজুত ও সরবরাহকারী ব্যবস্থাপনা",
+      "mobile": "01800000012",
+      "email": "manager@demo.bashundhara.test",
+      "demoPin": "9999",
+      "permissions": ["desk.all", "payments.record", "suppliers.read", "rates.read", "orders.manage"],
+      "redirectPath": "/desk"
+    },
+    {
+      "id": "demo-staff-sales",
+      "role": "sales",
+      "displayNameBn": "বিক্রয়কর্মী",
+      "subtitleBn": "অর্ডার তালিকা ও অবস্থা পর্যবেক্ষণ",
+      "mobile": "01800000013",
+      "email": "sales@demo.bashundhara.test",
+      "demoPin": "2222",
+      "permissions": ["desk.read", "orders.read"],
+      "redirectPath": "/desk"
+    },
+    {
+      "id": "demo-staff-master",
+      "role": "master",
+      "displayNameBn": "মাস্টার টেইলার",
+      "subtitleBn": "মাপ যাচাই ও কাজের ধাপ নিয়ন্ত্রণ",
+      "mobile": "01800000014",
+      "email": "master@demo.bashundhara.test",
+      "demoPin": "2222",
+      "permissions": ["desk.read", "measurements.verify", "pieces.advance"],
+      "redirectPath": "/desk"
+    },
+    {
+      "id": "demo-staff-cutting",
+      "role": "cutting",
+      "displayNameBn": "কাটিং মাস্টার",
+      "subtitleBn": "কাটিংয়ের প্রস্তুতি ও কাপড় ব্যবহারের খাতা",
+      "mobile": "01800000015",
+      "email": "cutting@demo.bashundhara.test",
+      "demoPin": "2222",
+      "permissions": ["desk.read", "rolls.read", "pieces.advance"],
+      "redirectPath": "/desk"
+    },
+    {
+      "id": "demo-staff-tailor",
+      "role": "tailor",
+      "displayNameBn": "দর্জি",
+      "subtitleBn": "সেলাইয়ের কাজ ও অবস্থা হালনাগাদ",
+      "mobile": "01800000016",
+      "email": "tailor@demo.bashundhara.test",
+      "demoPin": "2222",
+      "permissions": ["desk.read", "pieces.advance"],
+      "redirectPath": "/desk"
+    },
+    {
+      "id": "demo-staff-qc",
+      "role": "qc",
+      "displayNameBn": "মান পরীক্ষক",
+      "subtitleBn": "মান পরীক্ষা ও প্রস্তুত ঘোষণা",
+      "mobile": "01800000017",
+      "email": "qc@demo.bashundhara.test",
+      "demoPin": "2222",
+      "permissions": ["desk.read", "pieces.advance", "qc.verify"],
+      "redirectPath": "/desk"
+    },
+    {
+      "id": "demo-staff-cashier",
+      "role": "cashier",
+      "displayNameBn": "ক্যাশিয়ার",
+      "subtitleBn": "কাউন্টার ও ডিজিটাল টাকা গ্রহণ এবং রসিদ",
+      "mobile": "01800000018",
+      "email": "cashier@demo.bashundhara.test",
+      "demoPin": "2222",
+      "permissions": ["desk.read", "payments.record"],
+      "redirectPath": "/desk"
+    },
+    {
+      "id": "demo-staff-accountant",
+      "role": "accountant",
+      "displayNameBn": "হিসাবরক্ষক",
+      "subtitleBn": "বিক্রি, আদায়, বকেয়া ও ক্রয়দর পর্যবেক্ষণ",
+      "mobile": "01800000019",
+      "email": "accountant@demo.bashundhara.test",
+      "demoPin": "2222",
+      "permissions": ["desk.read", "payments.record", "rates.read"],
+      "redirectPath": "/desk"
+    },
+    {
+      "id": "demo-staff-warehouse",
+      "role": "warehouse",
+      "displayNameBn": "গুদাম কর্মী",
+      "subtitleBn": "রোল মজুত, গ্রাহকের কাপড় ও সরবরাহকারী তালিকা",
+      "mobile": "01800000020",
+      "email": "warehouse@demo.bashundhara.test",
+      "demoPin": "2222",
+      "permissions": ["desk.read", "rolls.read", "suppliers.read", "rates.read"],
+      "redirectPath": "/desk"
+    },
+    {
+      "id": "demo-staff-delivery",
+      "role": "delivery",
+      "displayNameBn": "ডেলিভারি কর্মী",
+      "subtitleBn": "প্রস্তুত পোশাক হস্তান্তর",
+      "mobile": "01800000021",
+      "email": "delivery@demo.bashundhara.test",
+      "demoPin": "2222",
+      "permissions": ["desk.read", "delivery.handover"],
+      "redirectPath": "/desk"
+    }
+  ]
+}

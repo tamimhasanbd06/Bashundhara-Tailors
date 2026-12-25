@@ -31,10 +31,43 @@ import {
   UserRole,
   Wearer,
 } from '../../domain/types';
+import authUsersAsset from '../../data/auth-users.json';
 import { DEMO_SCHEMA_VERSION, INITIAL_DEMO_SEED } from '../../data/seed';
-import { OrderRequestPayload, TailorServicePort } from '../../services/contracts';
+import {
+  DemoAuthAccountPreview,
+  OrderRequestPayload,
+  TailorServicePort,
+} from '../../services/contracts';
+import {
+  STORAGE_KEYS,
+  getStorageWarningBn,
+  readStorageJson,
+  writeStorageJson,
+} from '../../services/localStorageStore';
 
-const STORAGE_KEY = 'bt.demo.v1';
+interface DemoAuthJsonUser {
+  id: string;
+  role: UserRole;
+  customerId?: string;
+  displayNameBn: string;
+  subtitleBn: string;
+  mobile: string;
+  email: string;
+  demoPin: string;
+  permissions: string[];
+  redirectPath: string;
+}
+
+const DEMO_AUTH_USERS = authUsersAsset.users as readonly DemoAuthJsonUser[];
+
+function normalizeIdentifier(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.includes('@')) return trimmed.toLowerCase();
+  let digits = normalizeDigits(trimmed).replace(/[\s\-()]/g, '');
+  if (digits.startsWith('+880')) digits = `0${digits.slice(4)}`;
+  else if (digits.startsWith('880') && digits.length === 13) digits = `0${digits.slice(3)}`;
+  return digits;
+}
 
 function cloneSeed(): DemoStoreState {
   return JSON.parse(JSON.stringify(INITIAL_DEMO_SEED)) as DemoStoreState;
@@ -62,9 +95,7 @@ export class MockTailorAdapter implements TailorServicePort {
   }
 
   getStorageWarning(): string | null {
-    return this.storageUnavailable
-      ? 'ব্রাউজারের স্থায়ী স্টোরেজ পাওয়া যায়নি; পরিবর্তনগুলো কেবল এই সেশনে সংরক্ষিত থাকবে।'
-      : null;
+    return getStorageWarningBn();
   }
 
   private async maybeDelayOrFail(): Promise<void> {
@@ -85,37 +116,23 @@ export class MockTailorAdapter implements TailorServicePort {
   }
 
   private loadState(): DemoStoreState {
-    if (typeof window === 'undefined') return this.memoryFallback ?? (this.memoryFallback = cloneSeed());
-    if (this.storageUnavailable && this.memoryFallback) return this.memoryFallback;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        const seeded = cloneSeed();
-        this.saveState(seeded);
-        return seeded;
-      }
-      const parsed = JSON.parse(raw) as DemoStoreState;
-      if (!parsed || parsed.schemaVersion !== DEMO_SCHEMA_VERSION) {
-        const seeded = cloneSeed();
-        this.saveState(seeded);
-        return seeded;
-      }
-      return parsed;
-    } catch {
-      this.storageUnavailable = true;
-      if (!this.memoryFallback) this.memoryFallback = cloneSeed();
-      return this.memoryFallback;
+    if (typeof window === 'undefined') {
+      return this.memoryFallback ?? (this.memoryFallback = cloneSeed());
     }
+    const stored = readStorageJson<DemoStoreState | null>(STORAGE_KEYS.demoState, null);
+    if (!stored || stored.schemaVersion !== DEMO_SCHEMA_VERSION) {
+      const seeded = cloneSeed();
+      this.saveState(seeded);
+      return seeded;
+    }
+    this.memoryFallback = stored;
+    return stored;
   }
 
   private saveState(state: DemoStoreState): void {
     this.memoryFallback = state;
-    if (typeof window === 'undefined' || this.storageUnavailable) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      this.storageUnavailable = true;
-    }
+    if (typeof window === 'undefined') return;
+    writeStorageJson(STORAGE_KEYS.demoState, state);
   }
 
   private sessionKey(state: DemoStoreState): string {
@@ -132,6 +149,68 @@ export class MockTailorAdapter implements TailorServicePort {
 
   async getSession(): Promise<SessionUser> {
     return this.loadState().session;
+  }
+
+  async listDemoAuthAccounts(): Promise<DemoAuthAccountPreview[]> {
+    return DEMO_AUTH_USERS.map((u) => ({
+      id: u.id,
+      role: u.role,
+      customerId: u.customerId,
+      displayNameBn: u.displayNameBn,
+      subtitleBn: u.subtitleBn,
+      mobile: u.mobile,
+      email: u.email,
+      demoPinHint: u.demoPin,
+      permissions: [...u.permissions],
+      redirectPath: u.redirectPath,
+    }));
+  }
+
+  async loginWithCredentials(identifier: string, pin: string): Promise<SessionUser> {
+    await this.maybeDelayOrFail();
+    const normId = normalizeIdentifier(identifier);
+    const normPin = normalizeDigits(pin).trim();
+
+    if (!normId || !normPin) {
+      throw new ServiceError('VALIDATION', 'মোবাইল/ইমেইল এবং ডেমো পিন উভয়ই দিন।');
+    }
+
+    const match = DEMO_AUTH_USERS.find(
+      (u) =>
+        (normalizeIdentifier(u.mobile) === normId || u.email.toLowerCase() === normId) &&
+        u.demoPin === normPin,
+    );
+
+    if (!match) {
+      throw new ServiceError('UNAUTHENTICATED', 'মোবাইল/ইমেইল অথবা ডেমো পিন সঠিক নয়।');
+    }
+
+    const state = this.loadState();
+    let user: SessionUser;
+    if (match.role === 'customer') {
+      const customer =
+        state.customers.find((c) => c.id === match.customerId) ?? state.customers[0];
+      user = {
+        id: match.id,
+        role: 'customer',
+        customerId: customer.id,
+        displayName: customer.nameBn,
+        mobileMasked: maskMobile(match.mobile),
+        roleLabelBn: roleLabelBn('customer'),
+      };
+    } else {
+      user = {
+        id: match.id,
+        role: match.role,
+        displayName: `${match.displayNameBn} (নমুনা)`,
+        mobileMasked: maskMobile(match.mobile),
+        roleLabelBn: roleLabelBn(match.role),
+      };
+    }
+
+    state.session = user;
+    this.saveState(state);
+    return user;
   }
 
   async switchDemoRole(role: UserRole, customerId?: string): Promise<SessionUser> {

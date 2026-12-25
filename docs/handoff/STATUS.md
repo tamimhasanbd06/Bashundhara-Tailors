@@ -17,9 +17,17 @@
 | `০৬-অ্যাকাউন্ট` | সম্পন্ন | `src/components/account/{accountHelpers.ts,LoginPageSection.tsx,AccountPageSection.tsx}`, `src/pages/{LoginPage,AccountPage}.tsx`, `src/components/account/__tests__/account.test.ts`, `docs/handoff/06-অ্যাকাউন্ট-report.md`, `README.md` | অ্যাকাউন্ট ৬/৬ পাস |
 | `০৭-ডেস্ক` | সম্পন্ন | `src/components/desk/{deskHelpers.ts,DeskPageSection.tsx}`, `src/pages/DeskPage.tsx`, `src/components/desk/__tests__/desk.test.ts`, `docs/handoff/07-ডেস্ক-report.md`, `README.md` | ডেস্ক ৬/৬ পাস |
 | `০৮-তথ্য-পাতা` | সম্পন্ন | `src/components/info/{infoHelpers.ts,AboutPageSection.tsx,ContactPageSection.tsx,FaqPageSection.tsx,PolicyPageSection.tsx}`, `src/pages/InfoPages.tsx`, `src/components/info/__tests__/infoPages.test.ts`, `docs/handoff/08-তথ্য-পাতা-report.md`, `README.md` | তথ্য-পাতা ৬/৬ পাস |
+| `০৯-গ্যালারি, অ্যাসেট ও কাস্টম ফর্ম` | সম্পন্ন | `.git` (`feat/info-pages-2026-12-25`), `public/assets/tailoring/*` (১৪টি অ্যাসেট), `src/components/{assets,forms,gallery}/*`, `src/pages/GalleryPage.tsx`, `src/App.tsx`, `src/pages/HomePage.tsx` (`০৭-গ্যালারি` লিংক), `docs/handoff/09-গ্যালারি-অ্যাসেট-ও-কাস্টম-ফর্ম-report.md` | অ্যাসেট ৪/৪, সিকিউরিটি ৫/৫ পাস |
+| `১০-লগইন JSON ও localStorageStore` | সম্পন্ন | `src/data/auth-users.json`, `src/services/localStorageStore.ts`, `src/services/contracts.ts`, `src/adapters/{mock,frappe}/*`, `src/state/AppContext.tsx`, `src/components/account/LoginPageSection.tsx`, `src/adapters/__tests__/authAndStorage.test.ts`, `docs/handoff/10-লগইন-JSON-ও-লোকালস্টোরেজ-report.md` | অথ/স্টোরেজ ৫/৫ পাস |
 
-## ২. বাকি ধাপসমূহ (অপরিবর্তিত / পরবর্তী কাজ)
-- আলাদা `/gallery` রুট এখনো যোগ করা হয়নি (বর্তমানে হোমপেজের `নকশা দেখুন` নিরাপদভাবে `/products`-এ যায়)।
+## ২. অগ্রগতি (%) ও বাকি UI তালিকা
+- **পাবলিক পেজ:** **১০০%** সম্পন্ন।
+- **ড্যাশবোর্ড ও অথ (ডেমো MVP):** **~৭৫%** সম্পন্ন (`/login` JSON পিন ফর্ম, কেন্দ্রীয় `localStorageStore`, `/account` ও `/desk` বেসিক ট্যাব)।
+- **সামগ্রিক ফ্রন্টএন্ড (ডেমো UI):** **~৯০%** সম্পন্ন।
+- **পরবর্তী UI কাজ:**
+  - `/account` সমৃদ্ধকরণ (প্রিন্টযোগ্য রসিদ, অর্ডার ডিটেইল ড্রয়ার, ঠিকানা ম্যানেজমেন্ট ও মাপ ইতিহাস)।
+  - `/desk` সমৃদ্ধকরণ (মাপ যাচাই প্যানেল, ক্রেতার কাপড় হেফাজত এন্ট্রি/ফেরত, নতুন রোল এন্ট্রি, প্রিন্টযোগ্য কার্যপত্র ও অর্থ রসিদ)।
+  - `/custom-order`, `/checkout` ও `/desk`-এর বিদ্যমান ইনলাইন ইনপুট/সিলেক্ট/তারিখ ফিল্ডগুলো নতুন কাস্টম ফর্ম কিটে রূপান্তর।
 - অফিসিয়াল Facebook Page-এর চূড়ান্ত URL যাচাই বাকি (`লিঙ্ক যাচাইসাপেক্ষ` দেখানো হচ্ছে)।
 - ব্রাউজারে `৩৬০`, `৭৬৮` ও `১৪৪০` px লাইভ স্ক্রিনশট ও ম্যানুয়াল কিবোর্ড (`Esc`/`Tab`) যাচাই বাকি।
 - বাইরে প্রোডাকশন বিল্ডের জন্য Vite → Next.js App Router (`src/app/`) স্থানান্তর (বিস্তারিত `ARCHITECTURE.md`-এ)।
@@ -27,14 +35,17 @@
 ## ৩. স্থায়ী নিয়ম (ভাঙা নিষিদ্ধ)
 1. **এক ধাপে একটিই কাজ** — নির্দেশনা ছাড়া অন্য রুট বা ড্যাশবোর্ড ফাইল বদলানো যাবে না।
 2. **`L05` (বাসায় গিয়ে মাপ) সম্পূর্ণ বাদ** — মাপ দেওয়ার পদ্ধতি কেবল ২টি: অনলাইনে নিজে বা সরাসরি দোকানে।
-3. **একক উৎস:** `src/data/নমুনা-তথ্য.json` ও `src/data/মাপের-ছক.json` (`src/data/brandDirectory.ts` কেবল শাখা/হটলাইন পরিচিতির জন্য; `J06` চালু নয়)।
-4. **UI থেকে সরাসরি `fetch` / `localStorage` নিষিদ্ধ** — কেবল `tailorService` পোর্ট ব্যবহার।
+3. **একক উৎস:** `src/data/নমুনা-তথ্য.json`, `src/data/মাপের-ছক.json`, `src/data/brandDirectory.ts` এবং `src/data/auth-users.json` (`J06` চালু নয়)।
+4. **স্টোরেজ ও নেটওয়ার্ক নিয়ম:** UI থেকে সরাসরি `fetch` নিষিদ্ধ; `localStorage` কেবল কেন্দ্রীয় `src/services/localStorageStore.ts`-এর মাধ্যমে (`MockTailorAdapter` ও `AppContext` ড্রাফট)।
 5. **কোনো কল্পিত রিভিউ, তারকা, লিঙ্ক বা দাম নয়।**
 
 ## ৪. যাচাইয়ের কমান্ডসমূহ
 ```bash
 npm run lint
 npm run build
+npx tsx src/adapters/__tests__/authAndStorage.test.ts
+npx tsx src/components/assets/__tests__/assetsAndGallery.test.ts
+npx tsx src/components/forms/__tests__/fieldSecurity.test.ts
 npx tsx src/components/info/__tests__/infoPages.test.ts
 npx tsx src/components/desk/__tests__/desk.test.ts
 npx tsx src/components/account/__tests__/account.test.ts

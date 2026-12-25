@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { FrappeTailorAdapter } from '../frappe/FrappeTailorAdapter';
+import { MockTailorAdapter } from '../mock/MockTailorAdapter';
+import { ServiceError } from '../../domain/types';
+import {
+  STORAGE_KEYS,
+  readStorageJson,
+  removeStorageKey,
+  resetMemoryStorageForTests,
+  writeStorageJson,
+} from '../../services/localStorageStore';
+
+async function runAuthAndStorageTests() {
+  let passed = 0;
+  const check = async (name: string, fn: () => Promise<void> | void) => {
+    await fn();
+    passed += 1;
+    console.log(`PASS • ${name}`);
+  };
+
+  const mock = new MockTailorAdapter();
+  await mock.resetDemoData();
+
+  await check('auth-users.json: ১৩টি অনন্য ডেমো ভূমিকা (২ গ্রাহক ও ১১ কর্মী)', async () => {
+    const accounts = await mock.listDemoAuthAccounts();
+    assert.equal(accounts.length, 13);
+    assert.equal(accounts.filter((a) => a.role === 'customer').length, 2);
+    assert.equal(accounts.filter((a) => a.role !== 'customer').length, 11);
+    assert.equal(new Set(accounts.map((a) => a.id)).size, 13);
+    assert.equal(new Set(accounts.map((a) => a.mobile)).size, 13);
+    assert.equal(new Set(accounts.map((a) => a.email)).size, 13);
+    for (const acc of accounts) {
+      assert.ok(acc.redirectPath === '/account' || acc.redirectPath === '/desk');
+      assert.ok(acc.permissions.length >= 1);
+    }
+  });
+
+  await check('JSON লগইন: বাংলা অঙ্ক, +880 মোবাইল ও ইমেইল দিয়ে সঠিক ভূমিকা প্রবেশ', async () => {
+    const c1 = await mock.loginWithCredentials('০১৭০০০০০০০১', '১২৩৪');
+    assert.equal(c1.role, 'customer');
+    assert.equal(c1.customerId, 'C1');
+
+    const owner = await mock.loginWithCredentials('OWNER@DEMO.BASHUNDHARA.TEST', '9999');
+    assert.equal(owner.role, 'owner');
+
+    const manager = await mock.loginWithCredentials('+880 1800-000012', '9999');
+    assert.equal(manager.role, 'manager');
+    assert.equal((await mock.getSession()).role, 'manager');
+  });
+
+  await check('JSON লগইন নিরাপত্তা: খালি ইনপুট ও ভুল পিন প্রত্যাখ্যান', async () => {
+    await assert.rejects(
+      () => mock.loginWithCredentials('', '1234'),
+      (err: unknown) => err instanceof ServiceError && err.code === 'VALIDATION',
+    );
+    await assert.rejects(
+      () => mock.loginWithCredentials('01700000001', '0000'),
+      (err: unknown) => err instanceof ServiceError && err.code === 'UNAUTHENTICATED',
+    );
+    await assert.rejects(
+      () => mock.loginWithCredentials('unknown@example.com', '1234'),
+      (err: unknown) => err instanceof ServiceError && err.code === 'UNAUTHENTICATED',
+    );
+  });
+
+  await check('কেন্দ্রীয় localStorageStore: রিড/রাইট/রিমুভ ও নিরাপদ ফলব্যাক', () => {
+    resetMemoryStorageForTests();
+    assert.equal(readStorageJson(STORAGE_KEYS.customDraft, null), null);
+    writeStorageJson(STORAGE_KEYS.customDraft, { category: 'jubba', measurementMode: 'shop' });
+    const loaded = readStorageJson<{ category: string; measurementMode: string } | null>(
+      STORAGE_KEYS.customDraft,
+      null,
+    );
+    assert.equal(loaded?.category, 'jubba');
+    assert.equal(loaded?.measurementMode, 'shop');
+    removeStorageKey(STORAGE_KEYS.customDraft);
+    assert.equal(readStorageJson(STORAGE_KEYS.customDraft, null), null);
+  });
+
+  await check('FrappeTailorAdapter চুক্তি: ডেমো অ্যাকাউন্ট খালি ও লগইন fail-closed', async () => {
+    const frappe = new FrappeTailorAdapter('/api');
+    const accounts = await frappe.listDemoAuthAccounts();
+    assert.deepEqual(accounts, []);
+    await assert.rejects(
+      () => frappe.loginWithCredentials('01700000001', '1234'),
+      (err: unknown) => err instanceof ServiceError && err.code === 'NETWORK',
+    );
+  });
+
+  await mock.resetDemoData();
+  console.log(`\nALL ${passed} AUTH & STORAGE TESTS PASSED`);
+}
+
+runAuthAndStorageTests().catch((err) => {
+  console.error('AUTH & STORAGE TEST FAILED:', err);
+  process.exit(1);
+});

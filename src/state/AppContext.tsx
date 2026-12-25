@@ -11,6 +11,12 @@ import {
   UserRole,
 } from '../domain/types';
 import { tailorService } from '../services';
+import {
+  STORAGE_KEYS,
+  readStorageJson,
+  removeStorageKey,
+  writeStorageJson,
+} from '../services/localStorageStore';
 
 export interface CustomDraft {
   productId: string;
@@ -50,6 +56,7 @@ interface AppContextValue {
   refreshCart: () => Promise<void>;
   refreshSession: () => Promise<void>;
   reloadShellData: () => Promise<void>;
+  loginWithCredentials: (identifier: string, pin: string) => Promise<SessionUser>;
   switchRole: (role: UserRole, customerId?: string) => Promise<void>;
   logout: () => Promise<void>;
   resetDemo: () => Promise<void>;
@@ -115,7 +122,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartLoading, setCartLoading] = useState<boolean>(true);
   const [cartError, setCartError] = useState<string | null>(null);
-  const [draft, setDraftState] = useState<CustomDraft>(DEFAULT_DRAFT);
+  const [draft, setDraftState] = useState<CustomDraft>(() => {
+    const saved = readStorageJson<Partial<CustomDraft> | null>(STORAGE_KEYS.customDraft, null);
+    if (!saved || typeof saved !== 'object') return DEFAULT_DRAFT;
+    return {
+      ...DEFAULT_DRAFT,
+      ...saved,
+      referencePhotoUrl: null,
+      referencePhotoName: null,
+    };
+  });
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = useCallback((message: string) => {
@@ -199,18 +215,55 @@ export function AppProvider({ children }: { children: ReactNode }) {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const setDraft = useCallback((updater: (prev: CustomDraft) => CustomDraft) => {
-    setDraftState((prev) => updater(prev));
-  }, []);
-
-  const resetDraft = useCallback((overrides?: Partial<CustomDraft>) => {
-    setDraftState((prev) => {
-      if (prev.referencePhotoUrl && !overrides?.referencePhotoUrl) {
-        URL.revokeObjectURL(prev.referencePhotoUrl);
-      }
-      return { ...DEFAULT_DRAFT, ...overrides };
+  const persistDraft = useCallback((next: CustomDraft) => {
+    writeStorageJson(STORAGE_KEYS.customDraft, {
+      ...next,
+      referencePhotoUrl: null,
+      referencePhotoName: null,
     });
   }, []);
+
+  const setDraft = useCallback(
+    (updater: (prev: CustomDraft) => CustomDraft) => {
+      setDraftState((prev) => {
+        const next = updater(prev);
+        persistDraft(next);
+        return next;
+      });
+    },
+    [persistDraft],
+  );
+
+  const resetDraft = useCallback(
+    (overrides?: Partial<CustomDraft>) => {
+      setDraftState((prev) => {
+        if (prev.referencePhotoUrl && !overrides?.referencePhotoUrl) {
+          URL.revokeObjectURL(prev.referencePhotoUrl);
+        }
+        const next = { ...DEFAULT_DRAFT, ...overrides };
+        if (overrides) {
+          persistDraft(next);
+        } else {
+          removeStorageKey(STORAGE_KEYS.customDraft);
+        }
+        return next;
+      });
+    },
+    [persistDraft],
+  );
+
+  const loginWithCredentials = useCallback(
+    async (identifier: string, pin: string): Promise<SessionUser> => {
+      const next = await tailorService.loginWithCredentials(identifier, pin);
+      setSession(next);
+      resetDraft();
+      const lines = await tailorService.getCart();
+      setCart(lines);
+      showToast(`${next.roleLabelBn} হিসেবে প্রবেশ করেছেন (ডেমো)`);
+      return next;
+    },
+    [resetDraft, showToast],
+  );
 
   const switchRole = useCallback(
     async (role: UserRole, customerId?: string) => {
@@ -264,6 +317,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         refreshCart,
         refreshSession,
         reloadShellData,
+        loginWithCredentials,
         switchRole,
         logout,
         resetDemo,

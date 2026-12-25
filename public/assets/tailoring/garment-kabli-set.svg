@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="কাবলি ও পায়জামা সেট নকশা">
+  <rect width="800" height="600" fill="#EFEBE2"/>
+  <rect x="32" y="32" width="736" height="536" rx="18" fill="none" stroke="#D8CEBC" stroke-width="1.5"/>
+  <g transform="translate(215, 75)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M125 22 L185 0 L245 22 L335 76 L355 215 L302 222 L282 135 L276 410 L94 410 L88 135 L68 222 L15 215 L35 76 Z" fill="#0F5132" stroke="#093420" stroke-width="3"/>
+    <path d="M148 16 Q185 48 222 16" fill="#093420" stroke="#C9A452" stroke-width="2"/>
+    <rect x="175" y="42" width="20" height="145" rx="3" fill="#0B3E26" stroke="#C9A452" stroke-width="1.4"/>
+    <circle cx="185" cy="70" r="3.5" fill="#C9A452"/>
+    <circle cx="185" cy="102" r="3.5" fill="#C9A452"/>
+    <circle cx="185" cy="134" r="3.5" fill="#C9A452"/>
+    <circle cx="185" cy="166" r="3.5" fill="#C9A452"/>
+    <rect x="115" y="138" width="44" height="44" rx="4" stroke="#C9A452" stroke-opacity="0.7" stroke-width="1.5"/>
+    <rect x="211" y="138" width="44" height="44" rx="4" stroke="#C9A452" stroke-opacity="0.7" stroke-width="1.5"/>
+    <line x1="94" y1="388" x2="276" y2="388" stroke="#C9A452" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="6 6"/>
+  </g>
+</svg>
