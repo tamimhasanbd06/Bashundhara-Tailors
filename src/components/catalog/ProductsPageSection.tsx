@@ -4,6 +4,7 @@ import { formatBdtFromMinor, toBnDigits } from '../../domain/format';
 import { GarmentCategory, Product } from '../../domain/types';
 import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
+import { CustomSelect, CustomSelectOption } from '../forms';
 import { ProductSpriteTile } from '../home/HomeAssets';
 import {
   buildCatalogQueryString,
@@ -17,6 +18,24 @@ import {
   parseCatalogQuery,
   parseMaxWageInput,
 } from './catalogHelpers';
+
+const CATALOG_SORT_OPTIONS: readonly CustomSelectOption<CatalogSort>[] = [
+  { value: 'featured', labelBn: 'প্রস্তাবিত' },
+  { value: 'price_asc', labelBn: 'কম দাম আগে' },
+  { value: 'price_desc', labelBn: 'বেশি দাম আগে' },
+];
+
+const CATALOG_CATEGORY_OPTIONS: readonly CustomSelectOption<GarmentCategory | ''>[] = [
+  { value: '', labelBn: 'সব ধরন' },
+  { value: 'panjabi', labelBn: 'পাঞ্জাবি' },
+  { value: 'jubba', labelBn: 'জুব্বা' },
+  { value: 'pajama', labelBn: 'পায়জামা' },
+];
+
+const CATALOG_COLOR_SELECT_OPTIONS: readonly CustomSelectOption<string>[] = [
+  { value: '', labelBn: 'সব রং' },
+  ...CATALOG_COLOR_OPTIONS.map((c) => ({ value: c, labelBn: c })),
+];
 
 /**
  * বসুন্ধরা টেইলার্স — ০৩-ক্যাটালগ / ০১-সকল-পোশাক
@@ -128,13 +147,13 @@ export function ProductsPageSection() {
       {/* উপাদান ০১ • অনুসন্ধান */}
       <section aria-label="অনুসন্ধান ও ছাঁকনি" className="mb-8 space-y-3">
         {/* মোবাইলে 'ছাঁকুন' ও ডানে সাজানো */}
-        <div className="flex items-center justify-between gap-3 md:hidden">
+        <div className="flex items-end justify-between gap-3 md:hidden">
           <button
             type="button"
             aria-expanded={mobileFilterOpen}
             aria-controls="bt-catalog-filters"
             onClick={() => setMobileFilterOpen((v) => !v)}
-            className="inline-flex items-center gap-2 border border-line-strong bg-ivory-surface text-ink px-4 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer"
+            className="inline-flex items-center gap-2 border border-line-strong bg-ivory-surface text-ink px-4 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer shrink-0"
           >
             <SlidersHorizontal className="w-4 h-4 text-forest" aria-hidden="true" />
             <span>
@@ -142,19 +161,15 @@ export function ProductsPageSection() {
             </span>
           </button>
 
-          <label className="sr-only" htmlFor="bt-sort-mobile">
-            সাজান
-          </label>
-          <select
-            id="bt-sort-mobile"
-            value={filters.sort}
-            onChange={(e) => updateFilters({ sort: e.target.value as CatalogSort })}
-            className="border border-line-strong rounded-[10px] px-3 min-h-[44px] bg-ivory-surface text-ink text-sm"
-          >
-            <option value="featured">প্রস্তাবিত</option>
-            <option value="price_asc">কম দাম আগে</option>
-            <option value="price_desc">বেশি দাম আগে</option>
-          </select>
+          <div className="min-w-[165px]">
+            <CustomSelect
+              id="bt-sort-mobile"
+              label="সাজান"
+              value={filters.sort}
+              options={CATALOG_SORT_OPTIONS}
+              onChange={(sort) => updateFilters({ sort })}
+            />
+          </div>
         </div>
 
         {/* ফিল্টার বার: বাঁয়ে অনুসন্ধান ও ফিল্টার, ডানে ‘কম দাম আগে’ */}
@@ -164,8 +179,8 @@ export function ProductsPageSection() {
             mobileFilterOpen ? 'grid' : 'hidden'
           } md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] gap-3 p-4 border border-line rounded-[14px] bg-ivory-surface items-end`}
         >
-          <div className="space-y-1">
-            <label htmlFor="bt-catalog-q" className="block text-xs font-medium text-ink-muted">
+          <div className="space-y-1.5">
+            <label htmlFor="bt-catalog-q" className="block text-sm font-medium text-ink">
               পোশাক খুঁজুন
             </label>
             <div className="relative">
@@ -184,44 +199,24 @@ export function ProductsPageSection() {
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label htmlFor="bt-catalog-cat" className="block text-xs font-medium text-ink-muted">
-              ধরন
-            </label>
-            <select
-              id="bt-catalog-cat"
-              value={filters.category}
-              onChange={(e) => updateFilters({ category: e.target.value as GarmentCategory | '' })}
-              className="w-full border border-line-strong rounded-[10px] px-3 min-h-[44px] bg-white text-ink text-sm"
-            >
-              <option value="">সব ধরন</option>
-              <option value="panjabi">পাঞ্জাবি</option>
-              <option value="jubba">জুব্বা</option>
-              <option value="pajama">পায়জামা</option>
-            </select>
-          </div>
+          <CustomSelect
+            id="bt-catalog-cat"
+            label="ধরন"
+            value={filters.category}
+            options={CATALOG_CATEGORY_OPTIONS}
+            onChange={(category) => updateFilters({ category })}
+          />
 
-          <div className="space-y-1">
-            <label htmlFor="bt-catalog-color" className="block text-xs font-medium text-ink-muted">
-              রং
-            </label>
-            <select
-              id="bt-catalog-color"
-              value={filters.color}
-              onChange={(e) => updateFilters({ color: e.target.value })}
-              className="w-full border border-line-strong rounded-[10px] px-3 min-h-[44px] bg-white text-ink text-sm"
-            >
-              <option value="">সব রং</option>
-              {CATALOG_COLOR_OPTIONS.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CustomSelect
+            id="bt-catalog-color"
+            label="রং"
+            value={filters.color}
+            options={CATALOG_COLOR_SELECT_OPTIONS}
+            onChange={(color) => updateFilters({ color })}
+          />
 
-          <div className="space-y-1">
-            <label htmlFor="bt-catalog-wage" className="block text-xs font-medium text-ink-muted">
+          <div className="space-y-1.5">
+            <label htmlFor="bt-catalog-wage" className="block text-sm font-medium text-ink">
               সর্বোচ্চ মজুরি (৳)
             </label>
             <input
@@ -238,20 +233,14 @@ export function ProductsPageSection() {
             />
           </div>
 
-          <div className="hidden md:block space-y-1">
-            <label htmlFor="bt-catalog-sort" className="block text-xs font-medium text-ink-muted">
-              সাজান
-            </label>
-            <select
+          <div className="hidden md:block">
+            <CustomSelect
               id="bt-catalog-sort"
+              label="সাজান"
               value={filters.sort}
-              onChange={(e) => updateFilters({ sort: e.target.value as CatalogSort })}
-              className="w-full border border-line-strong rounded-[10px] px-3 min-h-[44px] bg-white text-ink text-sm"
-            >
-              <option value="featured">প্রস্তাবিত</option>
-              <option value="price_asc">কম দাম আগে</option>
-              <option value="price_desc">বেশি দাম আগে</option>
-            </select>
+              options={CATALOG_SORT_OPTIONS}
+              onChange={(sort) => updateFilters({ sort })}
+            />
           </div>
         </div>
 

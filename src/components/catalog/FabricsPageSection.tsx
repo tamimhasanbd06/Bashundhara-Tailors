@@ -5,6 +5,7 @@ import { Fabric } from '../../domain/types';
 import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
+import { CustomSelect, CustomSelectOption } from '../forms';
 import { ProductSpriteTile } from '../home/HomeAssets';
 import {
   buildCustomerFabricHref,
@@ -15,6 +16,11 @@ import {
   isFabricAvailable,
   parseFabricColorQuery,
 } from './fabricsHelpers';
+
+const FABRIC_COLOR_SELECT_OPTIONS: readonly CustomSelectOption<string>[] = [
+  { value: '', labelBn: 'সব রং' },
+  ...FABRIC_COLOR_OPTIONS.map((c) => ({ value: c, labelBn: c })),
+];
 
 /**
  * বসুন্ধরা টেইলার্স — ০৩-ক্যাটালগ / ০৩-কাপড়ের-ক্যাটালগ (/fabrics)
@@ -79,23 +85,14 @@ export function FabricsPageSection() {
         </div>
 
         <div className="flex items-end gap-2 shrink-0">
-          <div className="space-y-1">
-            <label htmlFor="bt-fabric-color" className="block text-xs font-medium text-ink-muted">
-              রং অনুযায়ী ছাঁকুন
-            </label>
-            <select
+          <div className="min-w-[170px]">
+            <CustomSelect
               id="bt-fabric-color"
+              label="রং অনুযায়ী ছাঁকুন"
               value={color}
-              onChange={(e) => updateColor(e.target.value)}
-              className="border border-line-strong rounded-[10px] px-3 min-h-[44px] bg-white text-ink text-sm min-w-[160px]"
-            >
-              <option value="">সব রং</option>
-              {FABRIC_COLOR_OPTIONS.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+              options={FABRIC_COLOR_SELECT_OPTIONS}
+              onChange={(nextColor) => updateColor(nextColor)}
+            />
           </div>
           {color && (
             <button

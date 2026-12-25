@@ -5,6 +5,7 @@ import { Product } from '../../domain/types';
 import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
+import { CustomSelect } from '../forms';
 import {
   calculateStitchingEstimate,
   EMBROIDERY_EXTRA_MINOR,
@@ -162,23 +163,13 @@ export function PricingPageSection() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="bt-pricing-product" className="block text-sm font-medium text-ink">
-                  পোশাক
-                </label>
-                <select
-                  id="bt-pricing-product"
-                  value={selected?.id ?? ''}
-                  onChange={(e) => setSelectedId(e.target.value)}
-                  className="w-full border border-line-strong rounded-[10px] px-3 min-h-[44px] bg-white text-ink text-sm"
-                >
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.nameBn}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelect
+                id="bt-pricing-product"
+                label="পোশাক"
+                value={selected?.id ?? ''}
+                options={products.map((p) => ({ value: p.id, labelBn: p.nameBn }))}
+                onChange={(nextId) => setSelectedId(nextId)}
+              />
 
               <div className="space-y-1.5">
                 <label htmlFor="bt-pricing-qty" className="block text-sm font-medium text-ink">
