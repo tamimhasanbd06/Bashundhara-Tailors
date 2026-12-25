@@ -13,12 +13,32 @@
 বিস্তারিত অবস্থা, বাকি কাজ ও পূর্বের সিদ্ধান্ত দেখুন:
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — স্থাপত্য অডিট ও Next.js App Router মাইগ্রেশন গাইড
 - [`docs/handoff/STATUS.md`](./docs/handoff/STATUS.md) — সম্পন্ন/বাকি ধাপ ও নিয়মের একক খাতা
-- [`docs/handoff/04-মজুরির-তালিকা-report.md`](./docs/handoff/04-মজুরির-তালিকা-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
-- [`docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md`](./docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/08-তথ্য-পাতা-report.md`](./docs/handoff/08-তথ্য-পাতা-report.md) — সর্বশেষ ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/07-ডেস্ক-report.md`](./docs/handoff/07-ডেস্ক-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/06-অ্যাকাউন্ট-report.md`](./docs/handoff/06-অ্যাকাউন্ট-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/05-চেকআউট-report.md`](./docs/handoff/05-চেকআউট-report.md) — আগের ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/04-কাস্টম-অর্ডার-report.md`](./docs/handoff/04-কাস্টম-অর্ডার-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/04-মজুরির-তালিকা-report.md`](./docs/handoff/04-মজুরির-তালিকা-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
+- [`docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md`](./docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/02-পোশাকের-বিস্তারিত-report.md`](./docs/handoff/02-পোশাকের-বিস্তারিত-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
 - [`docs/handoff/01-সকল-পোশাক-report.md`](./docs/handoff/01-সকল-পোশাক-report.md) — পূর্ববর্তী ধাপের ৮-অংশের রিপোর্ট
 
 ## সর্বশেষ কমিট / আপডেট ইতিহাস
+- **`feat(info): modularize about, contact, faq, and policy pages with branch directory, search, accessibility, and tests (08-তথ্য-পাতা)`** (প্রস্তাবিত ব্রাঞ্চ: `feat/info-pages-2026-12-25`)
+  - `/about`, `/contact`, `/faq`, `/privacy-policy`, `/terms` ও `/return-policy` পাতাগুলোকে `src/components/info/`-এ মডিউলার করা হয়েছে (`AboutPageSection`, `ContactPageSection`, `FaqPageSection`, `PolicyPageSection`, `infoHelpers`) এবং `InfoPages.tsx`-কে পাতলা র‍্যাপার করা হয়েছে।
+  - `/contact`-এ `BRAND_DIRECTORY`-র ৩টি অনুমোদিত শাখা ও ক্লিকযোগ্য হটলাইন, `/faq`-এ অনুসন্ধান, ছাঁকনি, অ্যাক্সেসিবল অ্যাকর্ডিয়ন ও লোডিং/ত্রুটি/পুনঃচেষ্টা UI, এবং নীতিমালা পাতায় সুইচার, খসড়া ব্যানার ও যাচাইসাপেক্ষ অল্টারেশন নোট যুক্ত হয়েছে (`infoPages.test.ts` ৬/৬ পাস; `L05` বাদ ও `J06` বন্ধ)।
+- **`feat(desk): modularize staff desk with RBAC permissions, order search/filter, payment validation, and tests (07-ডেস্ক)`**
+  - `/desk` পেজকে `src/components/desk/`-এ মডিউলার করা হয়েছে (`DeskPageSection`, `deskHelpers`) এবং `DeskPage.tsx`-কে পাতলা র‍্যাপার করা হয়েছে।
+  - ভূমিকাভিত্তিক অনুমতি (RBAC), অর্ডার অনুসন্ধান ও অবস্থা ছাঁকনি, শূন্য ফলে ফিল্টার রিসেট, বাংলা/ইংরেজি অঙ্ক সমর্থিত ও অতিরিক্ত জমা প্রতিরোধী টাকা গ্রহণ ভ্যালিডেশন, ক্রেতার হেফাজত কাপড় ও দোকানের রোলের পৃথক তালিকা, `L05`-মুক্ত মাপ নোট, `loadDesk` ডিপেনডেন্সি ফিক্স এবং ৬টি পরীক্ষা যুক্ত হয়েছে (`desk.test.ts` ৬/৬ পাস)।
+- **`feat(account): modularize demo login and customer account with role-safe redirects, unit toggle, and isolation tests (06-অ্যাকাউন্ট)`**
+  - `/login` ও `/account` পেজগুলোকে `src/components/account/`-এ মডিউলার করা হয়েছে (`LoginPageSection`, `AccountPageSection`, `accountHelpers`)।
+  - নিরাপদ রোল-ভিত্তিক রিডাইরেক্ট (`resolvePostLoginTarget`), ত্রুটি-পুনঃচেষ্টা UI, মাপের খাতায় `মাপের-ছক.json`-এর বাংলা নাম + ইঞ্চি/সেমি টগল, সদস্যের জন্য `অর্ডার করুন` প্রি-সিলেক্ট, `L05`-মুক্ত নোট এবং `C1`/`C2` বিচ্ছিন্নতা পরীক্ষা যুক্ত হয়েছে (`account.test.ts` ৬/৬ পাস)।
+- **`feat(checkout): modularize cart, checkout, confirmation, and order tracking with validation and isolation tests (05-চেকআউট)`**
+  - `/cart`, `/checkout`, `/confirmation` ও `/track-order` পেজগুলোকে `src/components/checkout/`-এ মডিউলার করা হয়েছে (`CartPageSection`, `CheckoutPageSection`, `ConfirmationPageSection`, `TrackOrderPageSection`, `checkoutHelpers`)।
+  - `L05` বাদ দিয়ে ২টি মাপ পদ্ধতি, বাংলা/ইংরেজি মোবাইল ও তারিখের ফিল্ড-ভিত্তিক ভ্যালিডেশন, `idempotencyKey` ডাবল-সাবমিট প্রতিরোধ, `previewQuote`/`removeFromCart` ত্রুটি-পুনঃচেষ্টা UI, অ-পরিশোধিত `অনুরোধ প্রাপ্ত` বার্তা, অ্যাক্সেসিবল কপি স্ট্যাটাস ও `trackOrder` গ্রাহক বিচ্ছিন্নতা যুক্ত হয়েছে।
+  - `checkout.test.ts` (৬/৬ পাস), `docs/handoff/05-চেকআউট-report.md`, `STATUS.md` ও `README.md` হালনাগাদ করা হয়েছে।
+- **`feat(custom-order): modularize custom order, measure, and guide pages with validation and tests (04-কাস্টম-অর্ডার)`**
+  - `/custom-order`, `/measure` ও `/measurement-guide` পেজগুলোকে `src/components/custom-order/`-এ মডিউলার করে `L05` বাদ, কাপড়ের স্টক/ছবির যাচাই, ইঞ্চি ↔ সেমি রূপান্তর ও সীমা ভ্যালিডেশন যুক্ত করা হয়েছে (`customOrder.test.ts` ৭/৭ পাস)।
 - **`feat(catalog,brand): implement pricing calculator and add Bashundhara branch directory and hotlines to footer and home address (04-মজুরির-তালিকা)`**
   - `/pricing` পেজকে `PricingPageSection`-এ মডিউলার করা হয়েছে (`০১-তালিকা`, `০২-হিসাব`, বাংলা/ইংরেজি পূর্ণসংখ্যা যাচাই, পায়জামায় এমব্রয়ডারি বন্ধ, `L05` ছাড়া ২টি মাপ পদ্ধতি, যাচাইসাপেক্ষ ১ বছর অল্টারেশন নীতি নোট ও ত্রুটি/পুনঃচেষ্টা UI)।
   - `src/data/brandDirectory.ts` যুক্ত করে `SiteFooter.tsx` ও `HomePage.tsx` (`১০-দোকানের-ঠিকানা`)-য় বসুন্ধরা ফেব্রিক্স অ্যান্ড টেইলার্স-এর ৩টি শাখা, হটলাইন, পরিচিতি ও Facebook Page (`লিঙ্ক যাচাইসাপেক্ষ`) দেখানো হয়েছে (`J06` চালু নয়, `নমুনা-তথ্য.json` অপরিবর্তিত)।
@@ -51,6 +71,11 @@ npm run build    # প্রোডাকশন বিল্ড
 
 ## পরীক্ষা চালানো
 ```bash
+npx tsx src/components/info/__tests__/infoPages.test.ts
+npx tsx src/components/desk/__tests__/desk.test.ts
+npx tsx src/components/account/__tests__/account.test.ts
+npx tsx src/components/checkout/__tests__/checkout.test.ts
+npx tsx src/components/custom-order/__tests__/customOrder.test.ts
 npx tsx src/components/catalog/__tests__/pricingPage.test.ts
 npx tsx src/components/catalog/__tests__/fabricsPage.test.ts
 npx tsx src/components/catalog/__tests__/productDetailPage.test.ts

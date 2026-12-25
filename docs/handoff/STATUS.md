@@ -1,6 +1,6 @@
 # বসুন্ধরা টেইলার্স — এজেন্ট হ্যান্ডঅফ ও অগ্রগতির খাতা
 
-শেষ হালনাগাদ: `২৪ ডিসেম্বর ২০২৬`
+শেষ হালনাগাদ: `২৫ ডিসেম্বর ২০২৬`
 
 ## ১. সম্পন্ন ধাপসমূহ
 | ধাপ | অবস্থা | মূল ফাইল / পরিবর্তন | পরীক্ষা |
@@ -12,11 +12,13 @@
 | `০৩-ক্যাটালগ / ০২-পোশাকের-বিস্তারিত` | সম্পন্ন | `src/components/catalog/{productDetailHelpers.ts,ProductDetailPageSection.tsx}`, `src/pages/CatalogPages.tsx` (শুধু `ProductDetailPage`), `src/adapters/mock/MockTailorAdapter.ts` (`getProductBySlug` ত্রুটি সিমুলেশন), `docs/handoff/02-পোশাকের-বিস্তারিত-report.md`, `README.md` | বিস্তারিত ৬/৬ পাস |
 | `০৩-ক্যাটালগ / ০৩-কাপড়ের-ক্যাটালগ` | সম্পন্ন | `src/components/catalog/{fabricsHelpers.ts,FabricsPageSection.tsx}`, `src/pages/CatalogPages.tsx` (শুধু `FabricsPage` ও অব্যবহৃত ইমপোর্ট অপসারণ), `docs/handoff/03-কাপড়ের-ক্যাটালগ-report.md`, `README.md` | কাপড় ৬/৬ পাস |
 | `০৩-ক্যাটালগ / ০৪-মজুরির-তালিকা` + শাখা/হটলাইন | সম্পন্ন | `src/data/brandDirectory.ts`, `src/components/catalog/{pricingHelpers.ts,PricingPageSection.tsx}`, `src/pages/CatalogPages.tsx` (`PricingPage`), `src/components/shell/SiteFooter.tsx`, `src/pages/HomePage.tsx` (`১০-দোকানের-ঠিকানা`), `docs/handoff/04-মজুরির-তালিকা-report.md`, `README.md` | মজুরি ও শাখা ৬/৬ পাস |
+| `০৪-কাস্টম-অর্ডার` | সম্পন্ন | `src/components/custom-order/{customOrderHelpers.ts,CustomOrderPageSection.tsx,MeasurePageSection.tsx,MeasurementGuidePageSection.tsx}`, `src/pages/CustomOrderPages.tsx`, `src/components/custom-order/__tests__/customOrder.test.ts`, `docs/handoff/04-কাস্টম-অর্ডার-report.md` | কাস্টম অর্ডার ৭/৭ পাস |
+| `০৫-চেকআউট` | সম্পন্ন | `src/components/checkout/{checkoutHelpers.ts,CartPageSection.tsx,CheckoutPageSection.tsx,ConfirmationPageSection.tsx,TrackOrderPageSection.tsx}`, `src/pages/CheckoutPages.tsx`, `src/components/checkout/__tests__/checkout.test.ts`, `docs/handoff/05-চেকআউট-report.md`, `README.md` | চেকআউট ৬/৬ পাস |
+| `০৬-অ্যাকাউন্ট` | সম্পন্ন | `src/components/account/{accountHelpers.ts,LoginPageSection.tsx,AccountPageSection.tsx}`, `src/pages/{LoginPage,AccountPage}.tsx`, `src/components/account/__tests__/account.test.ts`, `docs/handoff/06-অ্যাকাউন্ট-report.md`, `README.md` | অ্যাকাউন্ট ৬/৬ পাস |
+| `০৭-ডেস্ক` | সম্পন্ন | `src/components/desk/{deskHelpers.ts,DeskPageSection.tsx}`, `src/pages/DeskPage.tsx`, `src/components/desk/__tests__/desk.test.ts`, `docs/handoff/07-ডেস্ক-report.md`, `README.md` | ডেস্ক ৬/৬ পাস |
+| `০৮-তথ্য-পাতা` | সম্পন্ন | `src/components/info/{infoHelpers.ts,AboutPageSection.tsx,ContactPageSection.tsx,FaqPageSection.tsx,PolicyPageSection.tsx}`, `src/pages/InfoPages.tsx`, `src/components/info/__tests__/infoPages.test.ts`, `docs/handoff/08-তথ্য-পাতা-report.md`, `README.md` | তথ্য-পাতা ৬/৬ পাস |
 
 ## ২. বাকি ধাপসমূহ (অপরিবর্তিত / পরবর্তী কাজ)
-- `০৪-কাস্টম-অর্ডার` ও `০৫-চেকআউট` (`CustomOrderPages.tsx`, `CheckoutPages.tsx`)।
-- `০৬-অ্যাকাউন্ট` ও `০৭-ডেস্ক` (`LoginPage.tsx`, `AccountPage.tsx`, `DeskPage.tsx`)।
-- `০৮-তথ্য-পাতা` (`InfoPages.tsx`) — `/contact`-এ একই `BRAND_DIRECTORY` যুক্ত করা যেতে পারে।
 - আলাদা `/gallery` রুট এখনো যোগ করা হয়নি (বর্তমানে হোমপেজের `নকশা দেখুন` নিরাপদভাবে `/products`-এ যায়)।
 - অফিসিয়াল Facebook Page-এর চূড়ান্ত URL যাচাই বাকি (`লিঙ্ক যাচাইসাপেক্ষ` দেখানো হচ্ছে)।
 - ব্রাউজারে `৩৬০`, `৭৬৮` ও `১৪৪০` px লাইভ স্ক্রিনশট ও ম্যানুয়াল কিবোর্ড (`Esc`/`Tab`) যাচাই বাকি।
@@ -33,6 +35,11 @@
 ```bash
 npm run lint
 npm run build
+npx tsx src/components/info/__tests__/infoPages.test.ts
+npx tsx src/components/desk/__tests__/desk.test.ts
+npx tsx src/components/account/__tests__/account.test.ts
+npx tsx src/components/checkout/__tests__/checkout.test.ts
+npx tsx src/components/custom-order/__tests__/customOrder.test.ts
 npx tsx src/components/catalog/__tests__/pricingPage.test.ts
 npx tsx src/components/catalog/__tests__/fabricsPage.test.ts
 npx tsx src/components/catalog/__tests__/productDetailPage.test.ts
