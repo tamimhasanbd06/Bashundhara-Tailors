@@ -171,12 +171,26 @@ export function SiteFooter({
       {/* অনুমোদিত শাখা ও হটলাইন পরিচিতি (J06 মাল্টি-ব্রাঞ্চ গুদাম/ক্যাশ চালু নয়) */}
       <div className="border-t border-white/10">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-8 space-y-5">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <p className="text-sm font-semibold text-gold-light">
-              {BRAND_DIRECTORY.primaryNameBn} / {BRAND_DIRECTORY.alternateNameBn} ({BRAND_DIRECTORY.englishName})
+              {BRAND_DIRECTORY.primaryNameBn} ({BRAND_DIRECTORY.englishName})
+            </p>
+            <p className="text-xs text-ivory/85">
+              এলাকা: {BRAND_DIRECTORY.verifiedAreaBn}
             </p>
             <p className="text-xs text-ivory/75">
-              {BRAND_DIRECTORY.tailoringScopeBn} · {BRAND_DIRECTORY.facebookPageNoteBn}
+              {BRAND_DIRECTORY.formerOwnerNoteBn}।
+            </p>
+            <p className="text-xs text-ivory/75">
+              {BRAND_DIRECTORY.tailoringScopeBn} · {BRAND_DIRECTORY.facebookPageNoteBn}:{' '}
+              <a
+                href={BRAND_DIRECTORY.facebookPageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gold-light hover:underline tabular-nums break-all"
+              >
+                ID {BRAND_DIRECTORY.facebookPageId}
+              </a>
             </p>
           </div>
 

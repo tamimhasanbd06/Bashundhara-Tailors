@@ -42,17 +42,31 @@ export function AboutPageSection({ onNavigate }: { onNavigate: (to: string) => v
 
         <div className="border border-line rounded-[12px] bg-ivory-surface p-5 space-y-2">
           <MapPin className="w-5 h-5 text-forest" aria-hidden="true" />
-          <h2 className="font-semibold text-base text-ink">৩টি অনুমোদিত শাখা</h2>
+          <h2 className="font-semibold text-base text-ink">এলাকা ও অবস্থান</h2>
           <p className="text-sm text-ink-muted leading-relaxed">
-            ডেমরা স্টাফ কোয়ার্টার, আবাবিল মার্কেট এবং সিটি টাওয়ার (চিটাগাং রোড) শাখার ঠিকানা ও হটলাইন যোগাযোগ পাতায় দেওয়া আছে।
+            {BRAND_DIRECTORY.verifiedAreaBn}। পূর্ণ রাস্তা-দোকান নম্বর ও শাখার সংখ্যা যাচাইসাপেক্ষ।
           </p>
         </div>
       </div>
 
       <section className="border border-line rounded-[12px] bg-ivory-surface p-6 space-y-3">
-        <h2 className="font-semibold text-lg text-ink">প্রকাশের অপেক্ষায় থাকা তথ্য</h2>
+        <h2 className="font-semibold text-lg text-ink">প্রতিষ্ঠান পরিচিতি ও যাচাই নোট</h2>
+        <p className="text-sm text-ink leading-relaxed">
+          {BRAND_DIRECTORY.formerOwnerNoteBn}।
+        </p>
         <p className="text-sm text-ink-muted leading-relaxed">
-          দোকানের বিস্তারিত ইতিহাস, অভিজ্ঞতা ও অনুমোদিত ছবিসমূহ মালিকের চূড়ান্ত অনুমোদনের পর এখানে প্রকাশ করা হবে। {BRAND_DIRECTORY.facebookPageNoteBn}।
+          {BRAND_DIRECTORY.verificationWarningBn}
+        </p>
+        <p className="text-sm text-ink-muted leading-relaxed">
+          {BRAND_DIRECTORY.facebookPageNoteBn}:{' '}
+          <a
+            href={BRAND_DIRECTORY.facebookPageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-forest hover:underline font-medium tabular-nums break-all"
+          >
+            facebook.com/profile.php?id={BRAND_DIRECTORY.facebookPageId}
+          </a>
         </p>
         <p className="text-xs text-ink-muted border-t border-line pt-3">
           {BRAND_DIRECTORY.alterationPolicyNoteBn}

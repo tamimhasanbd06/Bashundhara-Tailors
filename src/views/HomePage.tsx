@@ -1,43 +1,129 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, ChevronDown, FileText, MapPin, Ruler, Scissors } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronDown,
+  Clock,
+  ExternalLink,
+  Layers,
+  MapPin,
+  Ruler,
+  Scissors,
+} from 'lucide-react';
 import { BRAND_DIRECTORY, toTelHref } from '../data/brandDirectory';
 import { formatBdtFromMinor, toBnDigits } from '../domain/format';
 import { Fabric, Product } from '../domain/types';
 import { tailorService } from '../services';
 import { useApp } from '../state/AppContext';
-import { HeroBannerImage, ProductSpriteTile } from '../components/home/HomeAssets';
+import { HeroProductSlider } from '../components/home/HeroProductSlider';
+import { ProductSpriteTile } from '../components/home/HomeAssets';
 import {
-  ApprovedReview,
-  buildHomeFaqs,
-  getApprovedReviews,
+  buildHomeDetailedFaqs,
+  CORE_EIGHT_GARMENTS,
   getFabricSpriteCell,
   getProductSpriteCell,
   hasVerifiedShopLocation,
-  HOME_CATEGORY_CARDS,
-  HOME_ORDER_STEPS,
   HomeFaqEntry,
   selectFeaturedProducts,
+  WHY_CHOOSE_FEATURES,
 } from '../components/home/homeHelpers';
 
+const ORDER_STEPS_FOUR: readonly {
+  noBn: string;
+  titleBn: string;
+  descBn: string;
+}[] = [
+  {
+    noBn: '০১',
+    titleBn: 'পোশাক নির্বাচন',
+    descBn: 'পাঞ্জাবি, জুব্বা, পায়জামা, কোট, কোটি, ব্লেজার, ফরমাল ড্রেস বা ব্লেজার প্যান্ট বেছে নিন।',
+  },
+  {
+    noBn: '০২',
+    titleBn: 'মাপ প্রদান',
+    descBn: 'অনলাইনে নিজে মাপ দিন (নতুন বা আগের মাপ) অথবা সরাসরি দোকানে এসে মাপ দিন।',
+  },
+  {
+    noBn: '০৩',
+    titleBn: 'কাপড় ও নকশা নিশ্চিতকরণ',
+    descBn: 'নিজের বা দোকানের কাপড়, কলার, হাতা ও বাড়তি কাজের খরচ যাচাই করে নিশ্চিত করুন।',
+  },
+  {
+    noBn: '০৪',
+    titleBn: 'ডেলিভারি',
+    descBn: 'নির্ধারিত সময়ে প্রস্তুত পোশাক সংগ্রহ করুন; প্রয়োজনে আংশিক ডেলিভারি সুবিধা রয়েছে।',
+  },
+];
+
+function FeatureIcon({ icon }: { icon: 'ruler' | 'scissors' | 'layers' | 'clock' }) {
+  if (icon === 'ruler') return <Ruler className="w-5 h-5 text-forest shrink-0" aria-hidden="true" />;
+  if (icon === 'scissors') return <Scissors className="w-5 h-5 text-forest shrink-0" aria-hidden="true" />;
+  if (icon === 'layers') return <Layers className="w-5 h-5 text-forest shrink-0" aria-hidden="true" />;
+  return <Clock className="w-5 h-5 text-forest shrink-0" aria-hidden="true" />;
+}
+
 /**
- * বসুন্ধরা টেইলার্স — ০২-প্রথম-পাতা / ০১-হোমপেজ
- * ক্রম: ০১ ব্যানার → ০২ পোশাকের-ধরন → ০৩ নির্বাচিত-ডিজাইন → ০৪ কাস্টম-সেলাই
- *      → ০৫ কাপড়ের-সংগ্রহ → ০৬ অর্ডারের-ধাপ → ০৭ গ্যালারি → ০৮ সুবিধা
- *      → ০৯ মতামত (যাচাইকৃত না থাকলে সম্পূর্ণ বাদ) → ১০ দোকানের-ঠিকানা → ১১ সাধারণ-প্রশ্ন
+ * ছবি লোড ব্যর্থ হলে পরিষ্কার ফলব্যাকসহ স্থানীয় কার্ড ইমেজ
+ */
+function LocalCardImage({
+  src,
+  alt,
+  className = 'w-full aspect-[4/3]',
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        className={`bg-ivory flex items-center justify-center p-4 text-center text-xs text-ink-muted border-b border-line ${className}`}
+      >
+        <span>{alt}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`overflow-hidden bg-ivory border-b border-line ${className}`}>
+      <img
+        src={src}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="w-full h-full object-cover object-center select-none"
+      />
+    </div>
+  );
+}
+
+/**
+ * বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — ইউনিফাইড হোমপেজ
+ * প্রতিটি সেকশনে একই ব্যাকগ্রাউন্ড (bg-ivory-surface), পরিষ্কার border-t ডিভাইডার ও সুষম স্পেসিং (py-10 md:py-14)।
+ * ক্রম:
+ * ০১ হিরো ব্যানার + ডান পাশের প্রোডাক্ট স্লাইডার
+ * ০২ আমাদের ৮টি পোশাক ও টেইলারিং সেবা
+ * ০৩ নির্বাচিত নকশা / জনপ্রিয় কালেকশন
+ * ০৪ ফেব্রিক্স ও কাপড়ের সংগ্রহ
+ * ০৫ কীভাবে অর্ডার করবেন (৪ ধাপ)
+ * ০৬ কেন বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স?
+ * ০৭ প্রতিষ্ঠান পরিচিতি ও এলাকা (মাদানী নগর, সিদ্ধিরগঞ্জ)
+ * ০৮ দ্রুত অ্যাকশন ব্যানার (CTA)
+ * ০৯ বিস্তারিত FAQ অ্যাকর্ডিয়ন (৮টি প্রশ্ন-উত্তর)
  */
 export function HomePage() {
   const { navigate, resetDraft, site } = useApp();
   const [products, setProducts] = useState<Product[]>([]);
   const [fabrics, setFabrics] = useState<Fabric[]>([]);
-  const [faqs, setFaqs] = useState<HomeFaqEntry[]>(() => buildHomeFaqs([]));
-  const [openFaq, setOpenFaq] = useState<string | null>(null);
+  const [faqs, setFaqs] = useState<HomeFaqEntry[]>(() => buildHomeDetailedFaqs([]));
+  const [openFaq, setOpenFaq] = useState<string | null>('home-faq-garments');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // ০৯-মতামত: যাচাইকৃত ও সম্মতিসহ মতামত না থাকায় তালিকা খালি (কোনো নকল তারকা বা মন্তব্য নেই)
-  const approvedReviews: ApprovedReview[] = getApprovedReviews([]);
 
   const loadHomeData = useCallback(async () => {
     setLoading(true);
@@ -50,7 +136,7 @@ export function HomePage() {
       ]);
       setProducts(selectFeaturedProducts(p, 4));
       setFabrics(f.filter((item) => item.published).slice(0, 3));
-      setFaqs(buildHomeFaqs(q));
+      setFaqs(buildHomeDetailedFaqs(q));
     } catch {
       setError('তথ্য লোড করা যায়নি। আবার চেষ্টা করুন।');
     } finally {
@@ -65,22 +151,36 @@ export function HomePage() {
   const shopVerified = hasVerifiedShopLocation(site);
 
   return (
-    <div>
-      {/* ০১ • ব্যানার — প্রচ্ছদ.png (ডানে মডেল, বাঁয়ে খালি অংশ; ফোনে ছবির নিচে লেখা) */}
-      <section className="bg-[#ece1cb] border-b border-line overflow-hidden">
-        {/* ডেস্কটপ ও ট্যাবলেট (md+): প্রচ্ছদ.png পূর্ণ পটভূমিতে, বাঁয়ের খালি অংশে লেখা */}
-        <div className="hidden md:block relative max-w-[1200px] mx-auto aspect-[16/7.6] min-h-[380px] max-h-[540px]">
-          <HeroBannerImage
-            alt="গাঢ় সবুজ পাঞ্জাবির নকশা"
-            className="absolute inset-0 w-full h-full object-cover object-right"
-          />
-          <div className="relative z-10 h-full flex flex-col justify-center px-6 lg:px-10 max-w-[540px]">
-            <p className="text-sm font-medium text-forest mb-3">বসুন্ধরা টেইলার্স</p>
-            <h1 className="font-display text-[38px] lg:text-[48px] font-bold leading-[1.2] text-ink mb-4">
-              আপনার মাপে, আপনার পছন্দে
+    <div className="bg-ivory-surface text-ink overflow-x-clip">
+      {/* ০১ • হিরো ব্যানার — left static text, 5s image slider (আইভরি-স্যান্ড #ECE1CB ক্যানভাস) */}
+      <section aria-label="প্রধান ব্যানার">
+        <HeroProductSlider>
+          <div className="max-w-[490px] py-2">
+            <p className="inline-flex items-center gap-2 text-sm font-medium text-emerald-800 mb-3">
+              {/* ট্রেডিশনাল সুইং নিডল ও সুতা আইকন */}
+              <svg
+                className="w-4 h-4 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 4 5 19" />
+                <circle cx="17.5" cy="6.5" r="1.4" />
+                <path d="M18.6 5.4c1.6-1.4 3.4-.2 2.4 1.8-.9 1.9-3.9 2.3-4.6 5.1-.5 2 .7 3.8-.8 5.2" />
+              </svg>
+              <span>{BRAND_DIRECTORY.primaryNameBn}</span>
+            </p>
+            <h1 className="font-display text-[32px] sm:text-[40px] lg:text-[48px] font-bold leading-[1.18] text-ink mb-4">
+              আপনার মাপে,
+              <br />
+              আপনার পছন্দে
             </h1>
-            <p className="text-base lg:text-lg text-[#292929] max-w-[38ch] mb-8">
-              কাপড় আর নকশা বেছে নিজের মাপে পোশাক তৈরি করুন।
+            <p className="text-sm sm:text-base lg:text-[17px] text-[#292929] leading-relaxed max-w-[40ch] mb-7">
+              পাঞ্জাবি, জুব্বা, পায়জামা, কোট, ব্লেজার, কোটি, ব্লেজার প্যান্ট ও ফরমাল পোশাকের প্রিমিয়াম কাস্টম টেইলারিং।
             </p>
             <div className="flex flex-wrap gap-3">
               <button
@@ -89,7 +189,7 @@ export function HomePage() {
                   resetDraft();
                   navigate('/custom-order');
                 }}
-                className="bg-forest hover:bg-forest-hover text-white font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap transition-colors"
+                className="bg-emerald-800 hover:bg-emerald-900 text-white font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
               >
                 <span>নিজের মাপে বানান</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -97,450 +197,492 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate('/products')}
-                className="border border-forest bg-ivory-surface/85 hover:bg-ivory-surface text-ink font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
+                className="border border-emerald-800 text-emerald-800 bg-transparent hover:bg-emerald-50 font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap shrink-0 transition-colors"
               >
                 কালেকশন দেখুন
               </button>
             </div>
           </div>
-        </div>
+        </HeroProductSlider>
+      </section>
 
-        {/* মোবাইল (< md): প্রথমে ছবি, তার নিচে লেখা */}
-        <div className="md:hidden">
-          <div className="w-full aspect-[16/10] overflow-hidden">
-            <HeroBannerImage
-              alt="গাঢ় সবুজ পাঞ্জাবির নকশা"
-              className="w-full h-full object-cover object-[80%_20%]"
-            />
+      {/* ০২ • আমাদের ৮টি পোশাক ও টেইলারিং সেবা */}
+      <section className="bg-ivory-surface border-t border-line">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-7 gap-3">
+            <div>
+              <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
+                আমাদের ৮টি পোশাক ও টেইলারিং সেবা
+              </h2>
+              <p className="text-sm text-ink-muted mt-1.5 max-w-[60ch]">
+                পাঞ্জাবি ও পায়জামার কাপড়সহ দৈনন্দিন, উৎসব ও ফরমাল ব্যবহারের ৮ ধরনের পোশাক প্রস্তুতির সেবা।
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/products')}
+              className="text-sm font-medium text-forest hover:underline cursor-pointer whitespace-nowrap min-h-[44px] inline-flex items-center self-start sm:self-auto"
+            >
+              সব পোশাক দেখুন
+            </button>
           </div>
-          <div className="px-4 py-7 bg-ivory-surface">
-            <p className="text-sm font-medium text-forest mb-2">বসুন্ধরা টেইলার্স</p>
-            <h1 className="font-display text-[30px] font-bold leading-[1.25] text-ink mb-3">
-              আপনার মাপে, আপনার পছন্দে
-            </h1>
-            <p className="text-base text-ink-muted mb-6">
-              কাপড় আর নকশা বেছে নিজের মাপে পোশাক তৈরি করুন।
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {CORE_EIGHT_GARMENTS.map((garment) => (
+              <article
+                key={garment.id}
+                className="flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface hover:border-forest/70 transition-colors"
+              >
+                <LocalCardImage
+                  src={garment.imageSrc}
+                  alt={garment.altBn}
+                  className="w-full aspect-[4/3]"
+                />
+                <div className="p-4 flex flex-col flex-1">
+                  <p className="text-xs text-ink-muted">{garment.nameEn}</p>
+                  <h3 className="font-semibold text-lg text-ink mt-0.5 mb-1.5">
+                    {garment.nameBn}
+                  </h3>
+                  <p className="text-sm text-ink-muted leading-relaxed mb-4 flex-1">
+                    {garment.descBn}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 border-t border-line text-sm">
+                    <button
+                      type="button"
+                      onClick={() => navigate(garment.href)}
+                      className="text-forest font-medium hover:underline cursor-pointer min-h-[36px] inline-flex items-center gap-1 whitespace-nowrap"
+                    >
+                      <span>ডিজাইন</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate(garment.orderHref)}
+                      className="text-ink-muted hover:text-ink hover:underline cursor-pointer min-h-[36px] inline-flex items-center whitespace-nowrap"
+                    >
+                      অর্ডার
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate(garment.measureHref)}
+                      className="text-ink-muted hover:text-ink hover:underline cursor-pointer min-h-[36px] inline-flex items-center whitespace-nowrap"
+                    >
+                      মাপ দিন
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ০৩ • নির্বাচিত নকশা / জনপ্রিয় কালেকশন */}
+      <section className="bg-ivory-surface border-t border-line">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+          <div className="flex items-end justify-between mb-6 gap-4">
+            <div>
+              <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
+                নির্বাচিত নকশা
+              </h2>
+              <p className="text-sm text-ink-muted mt-1">
+                নমুনা সেলাই মজুরি ও কাপড়ের হিসাব আলাদাভাবে দেখানো হয়েছে।
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/products')}
+              className="text-sm font-medium text-forest hover:underline cursor-pointer whitespace-nowrap min-h-[44px] inline-flex items-center"
+            >
+              সব নকশা দেখুন
+            </button>
+          </div>
+
+          {error ? (
+            <div
+              role="alert"
+              className="border border-danger/40 bg-danger-soft rounded-[14px] px-5 py-8 text-center space-y-4"
+            >
+              <p className="text-sm font-medium text-danger">{error}</p>
+              <button
+                type="button"
+                onClick={() => void loadHomeData()}
+                className="bg-forest hover:bg-forest-hover text-white px-5 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer"
+              >
+                আবার চেষ্টা করুন
+              </button>
+            </div>
+          ) : loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" aria-busy="true">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="h-80 bg-ivory rounded-[14px] border border-line animate-pulse" />
+              ))}
+            </div>
+          ) : products.length === 0 ? (
+            <p className="text-ink-muted py-10 border border-line rounded-[14px] bg-ivory-surface text-center text-sm">
+              বর্তমানে কোনো প্রকাশিত পোশাক নেই।
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {products.map((product) => (
+                <article
+                  key={product.id}
+                  className="flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface"
+                >
+                  {product.imageSrc ? (
+                    <LocalCardImage
+                      src={product.imageSrc}
+                      alt={product.nameBn}
+                      className="w-full aspect-square"
+                    />
+                  ) : (
+                    <ProductSpriteTile
+                      cell={getProductSpriteCell(product)}
+                      alt={product.nameBn}
+                      swatchHex={product.visualTone}
+                      className="w-full aspect-square"
+                    />
+                  )}
+                  <div className="p-4 flex flex-col flex-1">
+                    <div className="text-xs text-ink-muted mb-1">
+                      {product.categoryLabelBn} · {product.colorBn}
+                    </div>
+                    <h3 className="font-semibold text-base text-ink mb-2">{product.nameBn}</h3>
+                    <div className="text-sm text-ink-muted tabular-nums mb-4 mt-auto">
+                      সেলাই মজুরি {formatBdtFromMinor(product.stitchingMinor)} থেকে
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/products/${product.slug}`)}
+                      className="w-full border border-forest text-forest hover:bg-forest hover:text-white min-h-[44px] rounded-[10px] text-sm font-medium transition-colors cursor-pointer"
+                    >
+                      বিস্তারিত দেখুন
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ০৪ • ফেব্রিক্স ও কাপড়ের সংগ্রহ */}
+      <section className="bg-ivory-surface border-t border-line">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+          <div className="flex items-end justify-between mb-6 gap-4">
+            <div>
+              <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
+                ফেব্রিক্স ও কাপড়ের সংগ্রহ
+              </h2>
+              <p className="text-sm text-ink-muted mt-1">
+                দোকানের কাপড় বাছুন অথবা নিজের কাপড় নিয়ে এসে সেলাই করান।
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/fabrics')}
+              className="text-sm font-medium text-forest hover:underline cursor-pointer whitespace-nowrap min-h-[44px] inline-flex items-center"
+            >
+              সব কাপড় দেখুন
+            </button>
+          </div>
+
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5" aria-busy="true">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="h-56 bg-ivory rounded-[14px] border border-line animate-pulse" />
+              ))}
+            </div>
+          ) : fabrics.length === 0 ? (
+            <p className="text-ink-muted py-8 border border-line rounded-[14px] bg-ivory-surface text-center text-sm">
+              বর্তমানে কোনো প্রকাশিত কাপড় নেই।
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              {fabrics.map((fab) => (
+                <article
+                  key={fab.id}
+                  className="border border-line rounded-[14px] overflow-hidden bg-ivory-surface flex flex-col"
+                >
+                  {fab.imageSrc ? (
+                    <LocalCardImage
+                      src={fab.imageSrc}
+                      alt={fab.nameBn}
+                      className="w-full h-48"
+                    />
+                  ) : (
+                    <ProductSpriteTile
+                      cell={getFabricSpriteCell(fab)}
+                      alt={fab.nameBn}
+                      swatchHex={fab.swatchHex}
+                      className="w-full h-48"
+                    />
+                  )}
+                  <div className="p-4 flex flex-col flex-1">
+                    <div className="text-xs text-ink-muted mb-1">
+                      {fab.colorBn} · প্রস্থ {toBnDigits(fab.widthIn)} ইঞ্চি
+                    </div>
+                    <h3 className="font-semibold text-base text-ink mb-2">{fab.nameBn}</h3>
+                    <div className="flex items-center justify-between text-sm tabular-nums mt-auto">
+                      <span className="font-semibold text-ink">
+                        {formatBdtFromMinor(fab.pricePerYardMinor)} / গজ
+                      </span>
+                      <span className="text-ink-muted">
+                        প্রাপ্য {toBnDigits(fab.availableYards)} গজ
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ০৫ • কীভাবে অর্ডার করবেন (৪ ধাপ) */}
+      <section className="bg-ivory-surface border-t border-line">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+            <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
+              কীভাবে অর্ডার করবেন
+            </h2>
+            <button
+              type="button"
+              onClick={() => navigate('/measurement-guide')}
+              className="text-sm font-medium text-forest hover:underline cursor-pointer self-start sm:self-auto min-h-[44px] inline-flex items-center whitespace-nowrap"
+            >
+              মাপের নিয়ম দেখুন
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {ORDER_STEPS_FOUR.map((step) => (
+              <div
+                key={step.noBn}
+                className="bg-ivory-surface border border-line rounded-[14px] p-5 flex flex-col"
+              >
+                <span className="text-sm font-bold text-forest tabular-nums mb-2">
+                  {step.noBn}
+                </span>
+                <h3 className="font-semibold text-lg text-ink mb-1.5">{step.titleBn}</h3>
+                <p className="text-sm text-ink-muted leading-relaxed">{step.descBn}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ০৬ • কেন বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স? */}
+      <section className="bg-ivory-surface border-t border-line">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+          <div className="mb-7 max-w-[60ch]">
+            <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
+              কেন {BRAND_DIRECTORY.primaryNameBn}?
+            </h2>
+            <p className="text-sm text-ink-muted mt-1.5">
+              এক জায়গায় মাপ, অর্ডার, কাপড়ের হিসাব ও ডেলিভারি সমন্বয়।
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {WHY_CHOOSE_FEATURES.map((feature) => (
+              <div
+                key={feature.id}
+                className="border border-line rounded-[14px] bg-ivory-surface p-5 space-y-2.5"
+              >
+                <FeatureIcon icon={feature.icon} />
+                <h3 className="font-semibold text-base text-ink">{feature.titleBn}</h3>
+                <p className="text-sm text-ink-muted leading-relaxed">{feature.descBn}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ০৭ • প্রতিষ্ঠান পরিচিতি ও এলাকা (মাদানী নগর, সিদ্ধিরগঞ্জ) */}
+      <section className="bg-ivory-surface border-t border-line" aria-label="প্রতিষ্ঠান পরিচিতি ও এলাকা">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+          <div className="border border-line rounded-[14px] bg-ivory-surface p-6 md:p-8 space-y-6">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-line pb-5">
+              <div className="flex items-start gap-3">
+                <MapPin className="w-5 h-5 text-forest mt-1 shrink-0" aria-hidden="true" />
+                <div className="space-y-1">
+                  <h2 className="font-display text-2xl font-bold text-ink">
+                    প্রতিষ্ঠান পরিচিতি ও এলাকা
+                  </h2>
+                  <p className="text-sm font-medium text-ink">
+                    {BRAND_DIRECTORY.primaryNameBn} ({BRAND_DIRECTORY.englishName})
+                  </p>
+                  <p className="text-sm text-ink-muted">
+                    এলাকা: {BRAND_DIRECTORY.verifiedAreaBn}
+                    {shopVerified && site?.address ? ` · ${site.address}` : ''}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => navigate('/about')}
+                  className="border border-line-strong text-ink hover:bg-forest-soft/50 px-5 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer whitespace-nowrap transition-colors"
+                >
+                  বিস্তারিত পরিচিতি
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/contact')}
+                  className="border border-forest text-forest hover:bg-forest hover:text-white px-5 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer whitespace-nowrap transition-colors"
+                >
+                  যোগাযোগ করুন
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+              <div className="space-y-2">
+                <h3 className="font-semibold text-base text-ink">ব্যবসার পরিচয়</h3>
+                <p className="text-ink-muted leading-relaxed">
+                  {BRAND_DIRECTORY.tailoringScopeBn}।
+                </p>
+                <p className="text-xs text-ink-muted leading-relaxed pt-1">
+                  {BRAND_DIRECTORY.formerOwnerNoteBn}।
+                </p>
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-semibold text-base text-ink">যাচাই নোট ও Facebook পেজ</h3>
+                <p className="text-xs text-ink-muted leading-relaxed">
+                  {BRAND_DIRECTORY.verificationWarningBn}
+                </p>
+                <p className="text-xs text-ink-muted leading-relaxed">
+                  {BRAND_DIRECTORY.facebookPageNoteBn}:{' '}
+                  <a
+                    href={BRAND_DIRECTORY.facebookPageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-forest hover:underline font-medium tabular-nums break-all"
+                  >
+                    <span>facebook.com/profile.php?id={BRAND_DIRECTORY.facebookPageId}</span>
+                    <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  </a>
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-line space-y-3">
+              <p className="text-xs font-medium text-ink-muted">
+                তালিকাভুক্ত শাখা পরিচিতি (পূর্ণ দোকান নম্বর ও শাখার সংখ্যা যাচাইসাপেক্ষ):
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {BRAND_DIRECTORY.branches.map((branch) => (
+                  <article
+                    key={branch.id}
+                    className="border border-line rounded-[10px] bg-ivory-surface p-4 space-y-1.5"
+                  >
+                    <h3 className="text-sm font-semibold text-ink">{branch.labelBn}</h3>
+                    <p className="text-xs text-ink-muted leading-relaxed">{branch.addressBn}</p>
+                    <p className="text-xs font-medium text-ink tabular-nums pt-1">
+                      হটলাইন:{' '}
+                      {branch.hotlinesBn.map((phone, idx) => (
+                        <span key={phone}>
+                          {idx > 0 ? ' / ' : ''}
+                          <a
+                            href={toTelHref(phone)}
+                            className="text-forest hover:underline whitespace-nowrap"
+                          >
+                            {phone}
+                          </a>
+                        </span>
+                      ))}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ০৮ • দ্রুত অ্যাকশন ব্যানার (CTA) — ইউনিফাইড ব্যাকগ্রাউন্ডে সফট বর্ডারড কার্ড */}
+      <section className="bg-ivory-surface border-t border-line">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+          <div className="border border-gold-border/80 rounded-[14px] bg-ivory-surface p-6 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-[58ch]">
+              <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
+                কাপড় আপনার হোক বা আমাদের—মাপমতো তৈরি করুন আজই
+              </h2>
+              <p className="text-sm md:text-base text-ink-muted leading-relaxed">
+                নিজের কাপড় নিয়ে এলে আলাদা ট্যাগে হিসাব রাখা হয় এবং কেবল সেলাই মজুরি যোগ হয়। অনলাইনে নিজে মাপ দিন অথবা দোকানে এসে মাপ দিন।
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   resetDraft();
                   navigate('/custom-order');
                 }}
-                className="bg-forest hover:bg-forest-hover text-white font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center justify-center gap-2 transition-colors"
+                className="bg-forest hover:bg-forest-hover text-white font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap transition-colors"
               >
-                <span>নিজের মাপে বানান</span>
+                <span>কাস্টম অর্ডার করুন</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/products')}
-                className="border border-line-strong bg-ivory-surface text-ink font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer transition-colors"
+                onClick={() => navigate('/measure')}
+                className="border border-forest text-forest bg-ivory-surface hover:bg-forest-soft/50 font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
               >
-                কালেকশন দেখুন
+                মাপ প্রদান করুন
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ০২ • পোশাকের ধরন — পণ্যের-ছবি.png এর প্রথম তিন ঘর */}
-      <section className="max-w-[1200px] mx-auto px-4 md:px-6 py-14">
-        <div className="flex items-end justify-between mb-6 gap-4">
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">কী বানাতে চান?</h2>
-          <button
-            type="button"
-            onClick={() => navigate('/products')}
-            className="text-sm font-medium text-forest hover:underline cursor-pointer whitespace-nowrap min-h-[44px] inline-flex items-center"
-          >
-            সব পোশাক দেখুন
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {HOME_CATEGORY_CARDS.map((item) => (
-            <button
-              key={item.category}
-              type="button"
-              onClick={() => navigate(`/products?category=${item.category}`)}
-              className="text-left group border border-line rounded-[14px] overflow-hidden bg-ivory-surface hover:border-forest transition-colors cursor-pointer"
-            >
-              <ProductSpriteTile
-                cell={item.sprite}
-                alt={`${item.titleBn} নকশা`}
-                className="w-full aspect-square"
-              />
-              <div className="p-4 flex items-center justify-between gap-3">
-                <div>
-                  <div className="font-semibold text-lg text-ink group-hover:text-forest transition-colors">
-                    {item.titleBn}
-                  </div>
-                  <div className="text-sm text-ink-muted">{item.subBn}</div>
-                </div>
-                <ArrowRight
-                  className="w-4 h-4 text-ink-muted group-hover:text-forest shrink-0 transition-colors"
-                  aria-hidden="true"
-                />
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* ০৩ • নির্বাচিত ডিজাইন — সর্বোচ্চ ৪টি প্রকাশিত পণ্য */}
-      <section className="max-w-[1200px] mx-auto px-4 md:px-6 pb-14">
-        <div className="flex items-end justify-between mb-6 gap-4">
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">নির্বাচিত নকশা</h2>
-          <button
-            type="button"
-            onClick={() => navigate('/products')}
-            className="text-sm font-medium text-forest hover:underline cursor-pointer whitespace-nowrap min-h-[44px] inline-flex items-center"
-          >
-            সব পোশাক দেখুন
-          </button>
-        </div>
-
-        {error ? (
-          <div
-            role="alert"
-            className="border border-danger/40 bg-danger-soft rounded-[14px] px-5 py-8 text-center space-y-4"
-          >
-            <p className="text-sm font-medium text-danger">{error}</p>
-            <button
-              type="button"
-              onClick={() => void loadHomeData()}
-              className="bg-forest hover:bg-forest-hover text-white px-5 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer"
-            >
-              আবার চেষ্টা করুন
-            </button>
-          </div>
-        ) : loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" aria-busy="true">
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="h-80 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
-            ))}
-          </div>
-        ) : products.length === 0 ? (
-          <p className="text-ink-muted py-10 border border-line rounded-[14px] bg-ivory-surface text-center text-sm">
-            বর্তমানে কোনো প্রকাশিত পোশাক নেই।
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {products.map((product) => (
-              <article
-                key={product.id}
-                className="flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface"
-              >
-                <ProductSpriteTile
-                  cell={getProductSpriteCell(product)}
-                  alt={product.nameBn}
-                  swatchHex={product.visualTone}
-                  className="w-full aspect-square"
-                />
-                <div className="p-4 flex flex-col flex-1">
-                  <div className="text-xs text-ink-muted mb-1">
-                    {product.categoryLabelBn} · {product.colorBn}
-                  </div>
-                  <h3 className="font-semibold text-base text-ink mb-2">{product.nameBn}</h3>
-                  <div className="text-sm text-ink-muted tabular-nums mb-4 mt-auto">
-                    সেলাই মজুরি {formatBdtFromMinor(product.stitchingMinor)} থেকে
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/products/${product.slug}`)}
-                    className="w-full border border-forest text-forest hover:bg-forest hover:text-white min-h-[44px] rounded-[10px] text-sm font-medium transition-colors cursor-pointer"
-                  >
-                    বিস্তারিত দেখুন
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* ০৪ • কাস্টম সেলাই (নিজের কাপড়) */}
-      <section className="bg-obsidian text-ivory border-y-2 border-gold/60">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <h2 className="font-display text-2xl md:text-3xl font-bold text-gold-light mb-2">
-              কাপড় আপনার, সেলাই আমাদের
-            </h2>
-            <p className="text-ivory/85 max-w-[54ch]">
-              নিজের কাপড় নিয়েও অর্ডার করতে পারেন। কাপড়ের দাম শূন্য রেখে আলাদা ট্যাগ নম্বরে হিসাব রাখা হবে।
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              resetDraft({ fabricSource: 'customer', fabricId: undefined });
-              navigate('/custom-order?source=customer');
-            }}
-            className="bg-ivory text-obsidian hover:bg-gold-light font-semibold px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-          >
-            নিজের কাপড় দেব
-          </button>
-        </div>
-      </section>
-
-      {/* ০৫ • কাপড়ের সংগ্রহ — চতুর্থ ঘরের সবুজ বুনন */}
-      <section className="max-w-[1200px] mx-auto px-4 md:px-6 py-14">
-        <div className="flex items-end justify-between mb-6 gap-4">
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">সুতি কাপড়ের সংগ্রহ</h2>
-          <button
-            type="button"
-            onClick={() => navigate('/fabrics')}
-            className="text-sm font-medium text-forest hover:underline cursor-pointer whitespace-nowrap min-h-[44px] inline-flex items-center"
-          >
-            কাপড় দেখুন
-          </button>
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6" aria-busy="true">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="h-56 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
-            ))}
-          </div>
-        ) : fabrics.length === 0 ? (
-          <p className="text-ink-muted py-8 border border-line rounded-[14px] bg-ivory-surface text-center text-sm">
-            বর্তমানে কোনো প্রকাশিত কাপড় নেই।
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {fabrics.map((fab) => (
-              <article key={fab.id} className="border border-line rounded-[14px] overflow-hidden bg-ivory-surface">
-                <ProductSpriteTile
-                  cell={getFabricSpriteCell(fab)}
-                  alt={fab.nameBn}
-                  swatchHex={fab.swatchHex}
-                  className="w-full h-44"
-                />
-                <div className="p-4">
-                  <div className="text-xs text-ink-muted mb-1">
-                    {fab.colorBn} · প্রস্থ {toBnDigits(fab.widthIn)} ইঞ্চি
-                  </div>
-                  <div className="font-semibold text-base text-ink mb-2">{fab.nameBn}</div>
-                  <div className="flex items-center justify-between text-sm tabular-nums">
-                    <span className="font-semibold text-ink">
-                      {formatBdtFromMinor(fab.pricePerYardMinor)} / গজ
-                    </span>
-                    <span className="text-ink-muted">
-                      প্রাপ্য {toBnDigits(fab.availableYards)} গজ
-                    </span>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* ০৬ • অর্ডারের ধাপ — ফোনে উল্লম্ব, L05 বাদ */}
-      <section className="bg-forest-soft border-y border-line">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-14">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">কীভাবে অর্ডার করবেন</h2>
-            <button
-              type="button"
-              onClick={() => navigate('/measurement-guide')}
-              className="text-sm font-medium text-forest hover:underline cursor-pointer self-start sm:self-auto min-h-[44px] inline-flex items-center"
-            >
-              মাপের নিয়ম
-            </button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {HOME_ORDER_STEPS.map((step) => (
-              <div key={step.noBn} className="bg-ivory-surface border border-line rounded-[14px] p-5">
-                <div className="text-sm font-bold text-forest tabular-nums mb-2">{step.noBn}</div>
-                <h3 className="font-semibold text-lg text-ink mb-1">{step.titleBn}</h3>
-                <p className="text-sm text-ink-muted">{step.descBn}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ০৭ • গ্যালারি — ৩টি অনুমোদিত ডেমো নমুনা */}
-      <section className="max-w-[1200px] mx-auto px-4 md:px-6 pt-14">
-        <div className="flex items-end justify-between mb-6 gap-4">
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">নকশা দেখুন</h2>
-          <button
-            type="button"
-            onClick={() => navigate('/gallery')}
-            className="text-sm font-medium text-forest hover:underline cursor-pointer whitespace-nowrap min-h-[44px] inline-flex items-center"
-          >
-            সব নকশা দেখুন
-          </button>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {HOME_CATEGORY_CARDS.map((item) => (
-            <button
-              key={`gallery-${item.category}`}
-              type="button"
-              onClick={() => navigate('/gallery')}
-              className="border border-line rounded-[14px] overflow-hidden bg-ivory-surface hover:border-forest transition-colors cursor-pointer text-left"
-            >
-              <ProductSpriteTile
-                cell={item.sprite}
-                alt={`${item.titleBn} — নমুনা`}
-                showSampleTag
-                className="w-full aspect-square"
-              />
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* ০৮ • সুবিধা */}
-      <section className="max-w-[1200px] mx-auto px-4 md:px-6 py-14">
-        <h2 className="font-display text-2xl md:text-3xl font-bold text-ink mb-6">
-          এক জায়গায় মাপ, অর্ডার ও বাকি টাকার হিসাব
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <button
-            type="button"
-            onClick={() => navigate('/login?next=/account')}
-            className="text-left border border-line bg-ivory-surface rounded-[14px] p-6 hover:border-forest transition-colors cursor-pointer"
-          >
-            <Ruler className="w-6 h-6 text-forest mb-3" aria-hidden="true" />
-            <div className="font-semibold text-lg text-ink mb-1">মাপের ইতিহাস</div>
-            <p className="text-sm text-ink-muted">নিজের ও পরিবারের সদস্যদের মাপ আলাদা সংস্করণে সংরক্ষিত থাকে।</p>
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/track-order')}
-            className="text-left border border-line bg-ivory-surface rounded-[14px] p-6 hover:border-forest transition-colors cursor-pointer"
-          >
-            <Scissors className="w-6 h-6 text-forest mb-3" aria-hidden="true" />
-            <div className="font-semibold text-lg text-ink mb-1">কাজের অবস্থা</div>
-            <p className="text-sm text-ink-muted">মাপ যাচাই থেকে কাটিং, সেলাই, ট্রায়াল ও প্রস্তুতি পর্যন্ত অনুসরণ করুন।</p>
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/login?next=/account')}
-            className="text-left border border-line bg-ivory-surface rounded-[14px] p-6 hover:border-forest transition-colors cursor-pointer"
-          >
-            <FileText className="w-6 h-6 text-forest mb-3" aria-hidden="true" />
-            <div className="font-semibold text-lg text-ink mb-1">রসিদ ও বিল</div>
-            <p className="text-sm text-ink-muted">প্রতিটি অগ্রিম ও আংশিক জমার আলাদা রসিদ এবং বাকি টাকার হিসাব।</p>
-          </button>
-        </div>
-      </section>
-
-      {/* ০৯ • মতামত — যাচাইকৃত ও সম্মতিসহ মতামত না থাকলে সম্পূর্ণ সরানো */}
-      {approvedReviews.length > 0 && (
-        <section className="max-w-[1200px] mx-auto px-4 md:px-6 pb-14">
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-ink mb-6">গ্রাহকের অভিজ্ঞতা</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {approvedReviews.map((review) => (
-              <blockquote
-                key={review.id}
-                className="border border-line bg-ivory-surface rounded-[14px] p-5 space-y-3"
-              >
-                <p className="text-sm text-ink">{review.textBn}</p>
-                <footer className="text-xs text-ink-muted">— {review.authorBn}</footer>
-              </blockquote>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ১০ • দোকানের ঠিকানা — অনুমোদিত শাখা ও হটলাইন তালিকা (J06 চালু নয়) */}
-      <section className="max-w-[1200px] mx-auto px-4 md:px-6 pb-14" aria-label="শাখা ও যোগাযোগ">
-        <div className="border border-line rounded-[14px] bg-ivory-surface p-6 md:p-8 space-y-6">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-line pb-5">
-            <div className="flex items-start gap-3">
-              <MapPin className="w-6 h-6 text-forest mt-1 shrink-0" aria-hidden="true" />
-              <div className="space-y-1">
-                <h2 className="font-display text-2xl font-bold text-ink">দোকানে আসুন</h2>
-                <p className="text-sm font-medium text-ink">
-                  {BRAND_DIRECTORY.primaryNameBn} / {BRAND_DIRECTORY.alternateNameBn} ({BRAND_DIRECTORY.englishName})
-                </p>
-                <p className="text-xs text-ink-muted">
-                  {shopVerified && site?.address ? `${site.address} · ` : ''}
-                  {BRAND_DIRECTORY.tailoringScopeBn}
-                </p>
-              </div>
+      {/* ০৯ • বিস্তারিত FAQ (সচরাচর জিজ্ঞাসা) — ৮টি প্রশ্ন-উত্তর */}
+      <section className="bg-ivory-surface border-t border-line">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+          <div className="flex items-end justify-between mb-6 gap-4">
+            <div>
+              <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
+                সচরাচর জিজ্ঞাসা (FAQ)
+              </h2>
+              <p className="text-sm text-ink-muted mt-1">
+                ৮টি পোশাক, নিজের কাপড়, মাপ, ডেলিভারি সময়, অবস্থান ও Facebook পেজ সম্পর্কিত সাধারণ প্রশ্ন।
+              </p>
             </div>
             <button
               type="button"
-              onClick={() => navigate('/contact')}
-              className="border border-forest text-forest hover:bg-forest hover:text-white px-5 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              onClick={() => navigate('/faq')}
+              className="text-sm font-medium text-forest hover:underline cursor-pointer min-h-[44px] inline-flex items-center whitespace-nowrap"
             >
-              যোগাযোগ করুন
+              আরও প্রশ্ন
             </button>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {BRAND_DIRECTORY.branches.map((branch) => (
-              <article
-                key={branch.id}
-                className="border border-line rounded-[10px] bg-white p-4 space-y-1.5"
-              >
-                <h3 className="text-sm font-semibold text-ink">{branch.labelBn}</h3>
-                <p className="text-xs text-ink-muted leading-relaxed">{branch.addressBn}</p>
-                <p className="text-xs font-medium text-ink tabular-nums pt-1">
-                  হটলাইন:{' '}
-                  {branch.hotlinesBn.map((phone, idx) => (
-                    <span key={phone}>
-                      {idx > 0 ? ' / ' : ''}
-                      <a
-                        href={toTelHref(phone)}
-                        className="text-forest hover:underline whitespace-nowrap"
-                      >
-                        {phone}
-                      </a>
-                    </span>
-                  ))}
-                </p>
-              </article>
-            ))}
+          <div className="divide-y divide-line border border-line rounded-[14px] bg-ivory-surface">
+            {faqs.map((item) => {
+              const expanded = openFaq === item.id;
+              return (
+                <div key={item.id}>
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() => setOpenFaq(expanded ? null : item.id)}
+                    className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left min-h-[54px] cursor-pointer hover:bg-ivory/60 transition-colors"
+                  >
+                    <span className="font-semibold text-base text-ink">{item.questionBn}</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-5 h-5 text-ink-muted transition-transform motion-reduce:transition-none shrink-0 ${
+                        expanded ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {expanded && (
+                    <div className="px-5 pb-4 text-sm text-ink-muted leading-relaxed">
+                      {item.answerBn}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-muted pt-1">
-            <span>{BRAND_DIRECTORY.facebookPageNoteBn}</span>
-            <span>{BRAND_DIRECTORY.alterationPolicyNoteBn}</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ১১ • সাধারণ প্রশ্ন — একটি করে খোলা যাবে */}
-      <section className="max-w-[1200px] mx-auto px-4 md:px-6 pb-6">
-        <div className="flex items-end justify-between mb-6 gap-4">
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">সাধারণ প্রশ্ন</h2>
-          <button
-            type="button"
-            onClick={() => navigate('/faq')}
-            className="text-sm font-medium text-forest hover:underline cursor-pointer min-h-[44px] inline-flex items-center whitespace-nowrap"
-          >
-            আরও প্রশ্ন
-          </button>
-        </div>
-        <div className="divide-y divide-line border border-line rounded-[14px] bg-ivory-surface">
-          {faqs.map((item) => {
-            const expanded = openFaq === item.id;
-            return (
-              <div key={item.id}>
-                <button
-                  type="button"
-                  aria-expanded={expanded}
-                  onClick={() => setOpenFaq(expanded ? null : item.id)}
-                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left min-h-[52px] cursor-pointer"
-                >
-                  <span className="font-semibold text-base text-ink">{item.questionBn}</span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={`w-5 h-5 text-ink-muted transition-transform shrink-0 ${
-                      expanded ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                {expanded && <div className="px-5 pb-4 text-sm text-ink-muted">{item.answerBn}</div>}
-              </div>
-            );
-          })}
         </div>
       </section>
     </div>

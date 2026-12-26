@@ -25,20 +25,38 @@ export function ContactPageSection({
   return (
     <div className="max-w-[960px] mx-auto px-4 md:px-6 py-10 space-y-8">
       <header className="space-y-2">
-        <p className="text-xs font-semibold text-forest">যোগাযোগ ও শাখার ঠিকানা</p>
+        <p className="text-xs font-semibold text-forest">যোগাযোগ ও এলাকা পরিচিতি</p>
         <h1 className="font-display text-3xl md:text-4xl font-bold text-ink">যোগাযোগ</h1>
         <p className="text-sm md:text-base text-ink-muted leading-relaxed">
           {BRAND_DIRECTORY.primaryNameBn} ({BRAND_DIRECTORY.englishName}) — {BRAND_DIRECTORY.tailoringScopeBn}।
         </p>
+        <div className="border border-line rounded-[12px] bg-ivory-surface p-4 text-sm space-y-1.5 mt-3">
+          <p className="text-ink">
+            <span className="font-semibold">এলাকা:</span> {BRAND_DIRECTORY.verifiedAreaBn}
+          </p>
+          <p className="text-xs text-ink-muted">{BRAND_DIRECTORY.formerOwnerNoteBn}।</p>
+          <p className="text-xs text-ink-muted">
+            {BRAND_DIRECTORY.facebookPageNoteBn}:{' '}
+            <a
+              href={BRAND_DIRECTORY.facebookPageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-forest hover:underline font-medium tabular-nums break-all"
+            >
+              facebook.com/profile.php?id={BRAND_DIRECTORY.facebookPageId}
+            </a>
+          </p>
+          <p className="text-xs text-ink-muted">{BRAND_DIRECTORY.verificationWarningBn}</p>
+        </div>
       </header>
 
-      {/* অনুমোদিত ৩টি শাখা ও হটলাইন */}
+      {/* তালিকাভুক্ত শাখাসমূহ ও হটলাইন (যাচাইসাপেক্ষ) */}
       <section aria-labelledby="branches-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="branches-heading" className="font-display text-xl font-bold text-ink">
-            শাখাসমূহ ও হটলাইন
+            তালিকাভুক্ত শাখা ও হটলাইন (যাচাইসাপেক্ষ)
           </h2>
-          <span className="text-xs text-ink-muted">{BRAND_DIRECTORY.facebookPageNoteBn}</span>
+          <span className="text-xs text-ink-muted">অজানা WhatsApp/ইমেইল: যোগাযোগ/যাচাইসাপেক্ষ</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
