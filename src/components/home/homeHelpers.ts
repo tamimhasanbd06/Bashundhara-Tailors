@@ -109,19 +109,6 @@ export function buildHomeFaqs(faqsFromService: FaqItem[]): HomeFaqEntry[] {
   ];
 }
 
-export interface HeroSlideItem {
-  id: string;
-  titleBn: string;
-  subtitleBn: string;
-  imageSrc: string;
-  altBn: string;
-  ctaLabelBn: string;
-  href: string;
-  /** মূল সম্পূর্ণ ব্যানার ছবি (বামে খালি ও ডানে মডেল) */
-  isFullBanner?: boolean;
-  objectPositionClass?: string;
-}
-
 export interface CoreGarmentCard {
   id: string;
   nameBn: string;
@@ -142,56 +129,9 @@ export interface WhyChooseFeature {
 }
 
 /**
- * হোমপেজ হিরো ব্যানারের নতুন সমন্বিত মূল ছবি (ব্যবহারকারীর সংযুক্ত অ্যাসেট)
+ * হোমপেজের একক ফুল-হাইট হিরো ব্যানার ইমেজ (21:9 — 1493×640, বামে খালি ও ডানে ৪টি পোশাকের ডিসপ্লে)
  */
-export const PRIMARY_HERO_SLIDE_SRC = '/assets/aistudio/image_e80eba76.png';
-
-/**
- * হোমপেজ হিরো ৫-সেকেন্ড স্লাইডার — ৪টি বাছাইকৃত হাই-কোয়ালিটি পোশাক ইমেজ
- */
-export const HERO_SLIDER_ITEMS: readonly HeroSlideItem[] = [
-  {
-    id: 'slide-hero-showcase',
-    titleBn: 'বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — মূল কালেকশন',
-    subtitleBn: 'পাঞ্জাবি, জুব্বা, কোটি, ব্লেজার ও ব্লেজার প্যান্টের সমন্বিত কাস্টম ডিসপ্লে।',
-    imageSrc: PRIMARY_HERO_SLIDE_SRC,
-    altBn: 'পাঞ্জাবি, জুব্বা, কোটি ও ব্লেজারের সমন্বিত হিরো ব্যানার',
-    ctaLabelBn: 'কালেকশন দেখুন',
-    href: '/products',
-    isFullBanner: true,
-    objectPositionClass: 'object-[70%_20%]',
-  },
-  {
-    id: 'slide-panjabi-jubba',
-    titleBn: 'ট্র্যাডিশনাল প্রিমিয়াম পাঞ্জাবি ও জুব্বা',
-    subtitleBn: 'ব্যান্ড কলার, সূক্ষ্ম সেলাই ও সুতি/লিনেন কাপড়ে আরামদায়ক ফিট।',
-    imageSrc: '/assets/tailoring/panjabi-forest-cotton.jpg',
-    altBn: 'ট্র্যাডিশনাল প্রিমিয়াম পাঞ্জাবি ও জুব্বা কালেকশন',
-    ctaLabelBn: 'পাঞ্জাবি দেখুন',
-    href: '/products?category=panjabi',
-    objectPositionClass: 'object-center',
-  },
-  {
-    id: 'slide-suit-blazer-koti',
-    titleBn: 'কাস্টম স্যুট, ব্লেজার ও কোটি (Waistcoat)',
-    subtitleBn: 'স্ট্রাকচার্ড কাঁধ, ফিনিশড লাইনিং ও টেইলর্ড ফরমাল কাট।',
-    imageSrc: '/assets/tailoring/suit-navy-blazer.jpg',
-    altBn: 'কাস্টম স্যুট, ব্লেজার ও কোটি ডিসপ্লে',
-    ctaLabelBn: 'ব্লেজার দেখুন',
-    href: '/products?q=ব্লেজার',
-    objectPositionClass: 'object-center',
-  },
-  {
-    id: 'slide-formal-blazer-pant',
-    titleBn: 'ফরমাল ড্রেস ও ব্লেজার প্যান্ট সেট',
-    subtitleBn: 'অফিস ও কর্পোরেট ব্যবহারের জন্য পরিপাটি বিস্পোক টেইলারিং।',
-    imageSrc: '/assets/tailoring/shirt-white-bespoke.jpg',
-    altBn: 'ফরমাল ড্রেস ও ব্লেজার প্যান্ট সেট',
-    ctaLabelBn: 'মাপ দিন',
-    href: '/measure',
-    objectPositionClass: 'object-center',
-  },
-];
+export const HERO_PRIMARY_BANNER_SRC = '/assets/aistudio/image_2e2ac560.png';
 
 /**
  * আমাদের ৮টি পোশাক ও টেইলারিং সেবা — হোমপেজের ২য় সেকশন

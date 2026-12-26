@@ -16,7 +16,6 @@ import { formatBdtFromMinor, toBnDigits } from '../domain/format';
 import { Fabric, Product } from '../domain/types';
 import { tailorService } from '../services';
 import { useApp } from '../state/AppContext';
-import { HeroProductSlider } from '../components/home/HeroProductSlider';
 import { ProductSpriteTile } from '../components/home/HomeAssets';
 import {
   buildHomeDetailedFaqs,
@@ -24,6 +23,7 @@ import {
   getFabricSpriteCell,
   getProductSpriteCell,
   hasVerifiedShopLocation,
+  HERO_PRIMARY_BANNER_SRC,
   HomeFaqEntry,
   selectFeaturedProducts,
   WHY_CHOOSE_FEATURES,
@@ -106,7 +106,7 @@ function LocalCardImage({
  * বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — ইউনিফাইড হোমপেজ
  * প্রতিটি সেকশনে একই ব্যাকগ্রাউন্ড (bg-ivory-surface), পরিষ্কার border-t ডিভাইডার ও সুষম স্পেসিং (py-10 md:py-14)।
  * ক্রম:
- * ০১ হিরো ব্যানার + ডান পাশের প্রোডাক্ট স্লাইডার
+ * ০১ একক ফুল-হাইট হিরো ব্যানার (কোনো স্লাইডার নেই)
  * ০২ আমাদের ৮টি পোশাক ও টেইলারিং সেবা
  * ০৩ নির্বাচিত নকশা / জনপ্রিয় কালেকশন
  * ০৪ ফেব্রিক্স ও কাপড়ের সংগ্রহ
@@ -124,6 +124,7 @@ export function HomePage() {
   const [openFaq, setOpenFaq] = useState<string | null>('home-faq-garments');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   const loadHomeData = useCallback(async () => {
     setLoading(true);
@@ -152,12 +153,97 @@ export function HomePage() {
 
   return (
     <div className="bg-ivory-surface text-ink overflow-x-clip">
-      {/* ০১ • হিরো ব্যানার — left static text, 5s image slider (আইভরি-স্যান্ড #ECE1CB ক্যানভাস) */}
-      <section aria-label="প্রধান ব্যানার">
-        <HeroProductSlider>
-          <div className="max-w-[490px] py-2">
-            <p className="inline-flex items-center gap-2 text-sm font-medium text-emerald-800 mb-3">
-              {/* ট্রেডিশনাল সুইং নিডল ও সুতা আইকন */}
+      {/* ০১ • একক ফুল-হাইট হিরো ব্যানার (কোনো স্লাইডার, অ্যারো বা ডট নেই — 21:9 অনুপাতে কাটা-মুক্ত) */}
+      <section aria-label="প্রধান ব্যানার" className="w-full bg-[#e9dcc4] border-b border-line overflow-hidden">
+        {/* ডেস্কটপ ও ট্যাবলেট (md+): পূর্ণ প্রস্থে একক ব্যানার ছবি (1493×640 ≈ 21:9) ও বামে স্থির টেক্সট */}
+        <div className="hidden md:block relative w-full min-h-[300px] lg:min-h-[420px] aspect-[21/9] max-h-[780px] bg-[#e9dcc4] overflow-hidden">
+          {heroImgFailed ? (
+            <div className="absolute inset-0 bg-[#e9dcc4]" aria-hidden="true" />
+          ) : (
+            <img
+              src={HERO_PRIMARY_BANNER_SRC}
+              alt="বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — পাঞ্জাবি, জুব্বা, ব্লেজার, কোট ও কোটির সমন্বিত ডিসপ্লে"
+              referrerPolicy="no-referrer"
+              onError={() => setHeroImgFailed(true)}
+              className="absolute inset-0 w-full h-full object-cover object-top select-none"
+            />
+          )}
+
+          {/* বাম পাশে নরম স্যান্ড-আইভরি গ্রেডিয়েন্ট যেন সব স্ক্রিন সাইজে লেখার কনট্রাস্ট স্পষ্ট থাকে */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-[46%] lg:w-[44%] bg-gradient-to-r from-[#ece1cb]/85 via-[#ece1cb]/45 to-transparent"
+          />
+
+          {/* বাম পাশে স্থির টেক্সট ও CTA (বাম দিকের প্রাকৃতিক খালি দেয়ালের ওপর) */}
+          <div className="relative z-10 h-full w-full max-w-[1280px] mx-auto px-5 lg:px-10 flex items-center">
+            <div className="max-w-[295px] lg:max-w-[420px] xl:max-w-[480px] py-4 lg:py-6">
+              <p className="inline-flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm font-medium text-forest mb-1.5 lg:mb-3">
+                <svg
+                  className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 4 5 19" />
+                  <circle cx="17.5" cy="6.5" r="1.4" />
+                  <path d="M18.6 5.4c1.6-1.4 3.4-.2 2.4 1.8-.9 1.9-3.9 2.3-4.6 5.1-.5 2 .7 3.8-.8 5.2" />
+                </svg>
+                <span>{BRAND_DIRECTORY.primaryNameBn}</span>
+              </p>
+              <h1 className="font-display text-[26px] lg:text-[40px] xl:text-[46px] font-bold leading-[1.16] text-ink mb-2 lg:mb-3.5">
+                আপনার মাপে,
+                <br />
+                আপনার পছন্দে
+              </h1>
+              <p className="text-[12.5px] lg:text-[16px] xl:text-[17px] text-[#292929] leading-[1.45] lg:leading-relaxed max-w-[34ch] lg:max-w-[38ch] mb-3.5 lg:mb-6">
+                পাঞ্জাবি, জুব্বা, পায়জামা, কোট, ব্লেজার, কোটি, ব্লেজার প্যান্ট ও ফরমাল পোশাকের প্রিমিয়াম কাস্টম টেইলারিং।
+              </p>
+              <div className="flex flex-wrap gap-2.5 lg:gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetDraft();
+                    navigate('/custom-order');
+                  }}
+                  className="bg-forest hover:bg-forest-hover text-white font-medium text-[13px] lg:text-[15px] px-4 lg:px-6 min-h-[42px] lg:min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <span>নিজের মাপে বানান</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/products')}
+                  className="border border-forest text-forest bg-ivory-surface/80 hover:bg-forest-soft font-medium text-[13px] lg:text-[15px] px-4 lg:px-6 min-h-[42px] lg:min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                >
+                  কালেকশন দেখুন
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* মোবাইল (< md): উপরে একক ব্যানার ছবি (সব ৪টি পোশাক কাটা-মুক্ত), নিচে স্থির লেখা ও CTA */}
+        <div className="md:hidden bg-ivory-surface">
+          <div className="relative w-full aspect-[16/9] bg-[#e9dcc4] overflow-hidden">
+            {heroImgFailed ? (
+              <div className="w-full h-full bg-[#e9dcc4]" aria-hidden="true" />
+            ) : (
+              <img
+                src={HERO_PRIMARY_BANNER_SRC}
+                alt="বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — পাঞ্জাবি, জুব্বা, ব্লেজার, কোট ও কোটির সমন্বিত ডিসপ্লে"
+                referrerPolicy="no-referrer"
+                onError={() => setHeroImgFailed(true)}
+                className="w-full h-full object-cover object-[100%_top] select-none"
+              />
+            )}
+          </div>
+          <div className="px-4 py-6 bg-ivory-surface">
+            <p className="inline-flex items-center gap-2 text-sm font-medium text-forest mb-2">
               <svg
                 className="w-4 h-4 shrink-0"
                 viewBox="0 0 24 24"
@@ -174,22 +260,22 @@ export function HomePage() {
               </svg>
               <span>{BRAND_DIRECTORY.primaryNameBn}</span>
             </p>
-            <h1 className="font-display text-[32px] sm:text-[40px] lg:text-[48px] font-bold leading-[1.18] text-ink mb-4">
+            <h1 className="font-display text-[28px] sm:text-[32px] font-bold leading-[1.2] text-ink mb-3">
               আপনার মাপে,
               <br />
               আপনার পছন্দে
             </h1>
-            <p className="text-sm sm:text-base lg:text-[17px] text-[#292929] leading-relaxed max-w-[40ch] mb-7">
+            <p className="text-sm text-[#292929] leading-relaxed mb-5">
               পাঞ্জাবি, জুব্বা, পায়জামা, কোট, ব্লেজার, কোটি, ব্লেজার প্যান্ট ও ফরমাল পোশাকের প্রিমিয়াম কাস্টম টেইলারিং।
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
                 onClick={() => {
                   resetDraft();
                   navigate('/custom-order');
                 }}
-                className="bg-emerald-800 hover:bg-emerald-900 text-white font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                className="bg-forest hover:bg-forest-hover text-white font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
               >
                 <span>নিজের মাপে বানান</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -197,13 +283,13 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate('/products')}
-                className="border border-emerald-800 text-emerald-800 bg-transparent hover:bg-emerald-50 font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                className="border border-forest text-forest bg-transparent hover:bg-forest-soft font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
               >
                 কালেকশন দেখুন
               </button>
             </div>
           </div>
-        </HeroProductSlider>
+        </div>
       </section>
 
       {/* ০২ • আমাদের ৮টি পোশাক ও টেইলারিং সেবা */}
