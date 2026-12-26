@@ -25,6 +25,7 @@ import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { CustomInput, CustomSelect, sanitizeTextInput } from '../forms';
 import { AddressManagerSection } from './AddressManagerSection';
+import { CustomerServerPanel } from './CustomerServerPanel';
 import { MoneyReceiptModal } from './MoneyReceiptModal';
 import { OrderDetailDrawer } from './OrderDetailDrawer';
 import {
@@ -842,6 +843,8 @@ export function AccountPageSection() {
             )}
           </div>
         )}
+
+        <CustomerServerPanel />
 
         <DemoNotice />
       </div>

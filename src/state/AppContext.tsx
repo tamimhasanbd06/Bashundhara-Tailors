@@ -29,6 +29,7 @@ import {
   removeStorageKey,
   writeStorageJson,
 } from '../services/localStorageStore';
+import { setInMemoryAuthToken } from '../services/serverSession';
 
 export interface CustomDraft {
   productId: string;
@@ -69,6 +70,7 @@ interface AppContextValue {
   refreshSession: () => Promise<void>;
   reloadShellData: () => Promise<void>;
   loginWithCredentials: (identifier: string, pin: string) => Promise<SessionUser>;
+  applyServerSession: (next: SessionUser) => void;
   switchRole: (role: UserRole, customerId?: string) => Promise<void>;
   logout: () => Promise<void>;
   resetDemo: () => Promise<void>;
@@ -295,6 +297,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [resetDraft, showToast],
   );
 
+  const applyServerSession = useCallback(
+    (next: SessionUser) => {
+      setSession(next);
+      resetDraft();
+      showToast(`${next.roleLabelBn} হিসেবে প্রবেশ করেছেন`);
+    },
+    [resetDraft, showToast],
+  );
+
   const switchRole = useCallback(
     async (role: UserRole, customerId?: string) => {
       const next = await tailorService.switchDemoRole(role, customerId);
@@ -308,6 +319,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async () => {
+    setInMemoryAuthToken(null);
+    await fetch('/api/auth/logout', {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      credentials: 'include',
+    }).catch(() => undefined);
     const next = await tailorService.logout();
     setSession(next);
     resetDraft();
@@ -348,6 +365,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         refreshSession,
         reloadShellData,
         loginWithCredentials,
+        applyServerSession,
         switchRole,
         logout,
         resetDemo,

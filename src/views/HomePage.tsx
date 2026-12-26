@@ -157,7 +157,7 @@ export function HomePage() {
       {/* ০১ • একক ফুল-হাইট হিরো ব্যানার (কোনো স্লাইডার, অ্যারো বা ডট নেই — 21:9 অনুপাতে কাটা-মুক্ত) */}
       <section aria-label={t(locale, 'প্রধান ব্যানার', 'Main banner')} className="w-full bg-[#e9dcc4] border-b border-line overflow-hidden">
         {/* ডেস্কটপ ও ট্যাবলেট (md+): পূর্ণ প্রস্থে একক ব্যানার ছবি (1493×640 ≈ 21:9) ও বামে স্থির টেক্সট */}
-        <div className="hidden md:block relative w-full min-h-[300px] lg:min-h-[420px] aspect-[21/9] max-h-[780px] bg-[#e9dcc4] overflow-hidden">
+        <div className="hidden md:block relative w-full max-w-[1400px] mx-auto min-h-[340px] lg:min-h-[420px] aspect-[21/9] max-h-[780px] bg-[#e9dcc4] overflow-hidden">
           {heroImgFailed ? (
             <div className="absolute inset-0 bg-[#e9dcc4]" aria-hidden="true" />
           ) : (

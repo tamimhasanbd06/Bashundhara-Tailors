@@ -2,8 +2,9 @@ import { FormEvent, useEffect, useState } from 'react';
 import { ArrowRight, KeyRound, RotateCcw, ShieldAlert } from 'lucide-react';
 import { tailorService } from '../../services';
 import { DemoAuthAccountPreview } from '../../services/contracts';
-import { authenticateFromAuthJson } from '../../services/erpStore';
+import { UserRole } from '../../domain/types';
 import { t } from '../../services/i18n';
+import { setInMemoryAuthToken } from '../../services/serverSession';
 import { useApp } from '../../state/AppContext';
 import { Button, DemoNotice } from '../DesignPrimitives';
 import { CustomInput, sanitizeTextInput } from '../forms';
@@ -25,6 +26,7 @@ export function LoginPageSection() {
     navigate,
     session,
     loginWithCredentials,
+    applyServerSession,
     switchRole,
     logout,
     resetDemo,
@@ -61,38 +63,106 @@ export function LoginPageSection() {
     event.preventDefault();
     if (busyKey !== null) return;
 
-    const cleanId = sanitizeTextInput(identifier, { maxLength: 80 });
-    const cleanPin = sanitizeTextInput(pin, { maxLength: 16 });
-    if (!cleanId || !cleanPin) {
-      setError('মোবাইল/ইমেইল এবং ডেমো পিন উভয়ই লিখুন।');
+    const cleanId = sanitizeTextInput(identifier, { maxLength: 120 });
+    const cleanPassword = pin;
+    if (!cleanId || !cleanPassword.trim()) {
+      setError(
+        t(
+          locale,
+          'ইমেইল/মোবাইল নম্বর এবং পাসওয়ার্ড উভয়ই লিখুন।',
+          'Please enter both email/phone and password.',
+        ),
+      );
       return;
     }
 
     setBusyKey('form');
     setError(null);
     try {
-      if (roleGroupTab !== 'all') {
-        const erpMatch = authenticateFromAuthJson(cleanId, cleanPin, roleGroupTab);
-        if (!erpMatch) {
-          setError(
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          identifier: cleanId,
+          password: cleanPassword,
+          roleGroup: roleGroupTab === 'all' ? undefined : roleGroupTab,
+        }),
+      });
+      const payload = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        user?: {
+          id: string;
+          role: string;
+          role_group: 'admin' | 'employee' | 'customer';
+          customer_id?: string;
+          name_bn: string;
+          redirect_path?: string;
+        };
+      };
+
+      if (!res.ok || !payload.user) {
+        setError(
+          payload.error ||
             t(
               locale,
-              `নির্বাচিত ভূমিকা (${roleGroupTab}) অনুযায়ী ইমেইল/ফোন ও পাসওয়ার্ড মেলেনি।`,
-              `Credentials do not match the selected ${roleGroupTab} role.`,
+              'ইমেইল/ফোন নম্বর ও পাসওয়ার্ড যাচাই করুন।',
+              'Please verify your email/phone and password.',
             ),
-          );
-          setBusyKey(null);
-          return;
-        }
+        );
+        return;
       }
-      const nextSession = await loginWithCredentials(cleanId, cleanPin);
+
+      // Cookie-based session: server sets HttpOnly cookie; clear any stale in-memory token copy.
+      setInMemoryAuthToken(null);
+
+      let mappedRole: UserRole = 'customer';
+      try {
+        const nextSession = await loginWithCredentials(cleanId, cleanPassword);
+        mappedRole = nextSession.role;
+      } catch {
+        // Dynamically created server employees may not exist in the static mock JSON.
+        const rawRole = payload.user.role;
+        mappedRole =
+          rawRole === 'owner' ||
+          rawRole === 'manager' ||
+          rawRole === 'master' ||
+          rawRole === 'cutting' ||
+          rawRole === 'tailor' ||
+          rawRole === 'qc' ||
+          rawRole === 'cashier' ||
+          rawRole === 'delivery' ||
+          rawRole === 'customer'
+            ? rawRole
+            : payload.user.role_group === 'admin'
+              ? 'owner'
+              : payload.user.role_group === 'employee'
+                ? 'tailor'
+                : 'customer';
+        applyServerSession({
+          id: payload.user.id,
+          role: mappedRole,
+          customerId: payload.user.customer_id,
+          displayName: payload.user.name_bn,
+          roleLabelBn:
+            payload.user.role_group === 'admin'
+              ? 'অ্যাডমিন'
+              : payload.user.role_group === 'employee'
+                ? 'এমপ্লয়ি'
+                : 'গ্রাহক',
+        });
+      }
+
       const fallback =
-        nextSession.role === 'customer'
+        mappedRole === 'customer'
           ? '/account'
-          : nextSession.role === 'owner' || nextSession.role === 'manager'
+          : mappedRole === 'owner' || mappedRole === 'manager'
             ? '/admin'
             : '/employee';
-      const safeTarget = resolvePostLoginTarget(route.params.next, nextSession.role, fallback);
+      const safeTarget = resolvePostLoginTarget(route.params.next, mappedRole, fallback);
       navigate(safeTarget);
     } catch (err) {
       setError(
@@ -108,6 +178,12 @@ export function LoginPageSection() {
     setBusyKey(key);
     setError(null);
     try {
+      setInMemoryAuthToken(null);
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        credentials: 'include',
+      }).catch(() => undefined);
       await switchRole(option.role, option.customerId);
       const roleHome =
         option.role === 'customer'
@@ -192,8 +268,8 @@ export function LoginPageSection() {
       <div className="border border-gold-border bg-ivory-surface rounded-[14px] p-4 md:p-5 flex items-start gap-3">
         <ShieldAlert className="w-5 h-5 text-forest shrink-0 mt-0.5" aria-hidden="true" />
         <div className="text-sm text-ink-muted leading-relaxed">
-          <span className="font-semibold text-ink">ডেমো নিরাপত্তা নোট:</span>{' '}
-          কোনো বাস্তব ব্যাকএন্ড অথেনটিকেশন বা আসল পাসওয়ার্ড এখানে নেই। গ্রাহক ১ ও গ্রাহক ২-এর তথ্য এবং কর্মীদের অনুমতি (RBAC) সম্পূর্ণ আলাদা রাখা হয়েছে।
+          <span className="font-semibold text-ink">সার্ভার নিরাপত্তা নোট:</span>{' '}
+          ফর্ম লগইন সার্ভারের প্রাইভেট <code className="text-xs bg-ivory px-1 rounded">login.json</code> ফাইলে সংরক্ষিত হ্যাশড পাসওয়ার্ডের মাধ্যমে যাচাই হয় এবং নিরাপদ <code className="text-xs bg-ivory px-1 rounded">HttpOnly</code> সেশন কুকি ইস্যু করে। লগআউটে সার্ভার-সাইড সেশন বাতিল হয়।
         </div>
       </div>
 
@@ -206,12 +282,12 @@ export function LoginPageSection() {
         </div>
       )}
 
-      {/* মোবাইল / ইমেইল ও ডেমো পিন দিয়ে লগইন ফর্ম */}
+      {/* ইমেইল / মোবাইল ও পূর্ণ পাসওয়ার্ড দিয়ে লগইন ফর্ম */}
       <section className="border border-line bg-ivory-surface rounded-[14px] p-5 md:p-6 space-y-5">
         <div className="flex items-center gap-2">
           <KeyRound className="w-5 h-5 text-forest" aria-hidden="true" />
           <h2 className="font-display text-xl font-semibold text-ink">
-            মোবাইল বা ইমেইল ও ডেমো পিন দিয়ে প্রবেশ
+            {t(locale, 'ইমেইল বা মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে প্রবেশ', 'Sign In with Email/Phone & Password')}
           </h2>
         </div>
 
@@ -252,10 +328,10 @@ export function LoginPageSection() {
               autoComplete="username"
             />
             <CustomInput
-              label="ডেমো পিন"
+              label={t(locale, 'পাসওয়ার্ড', 'Password')}
               type="password"
-              inputMode="numeric"
-              placeholder="ডিফল্ট পিন: 1234"
+              maxLength={128}
+              placeholder={t(locale, 'আপনার পাসওয়ার্ড লিখুন', 'Enter your password')}
               value={pin}
               onValueChange={setPin}
               required
@@ -265,18 +341,21 @@ export function LoginPageSection() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={busyKey !== null}>
-              {busyKey === 'form' ? 'যাচাই হচ্ছে...' : 'প্রবেশ করুন'}
+              {busyKey === 'form'
+                ? t(locale, 'যাচাই হচ্ছে...', 'Verifying...')
+                : t(locale, 'প্রবেশ করুন', 'Sign In')}
             </Button>
-            {demoAccounts.slice(0, 3).map((acc) => (
-              <button
-                key={acc.id}
-                type="button"
-                onClick={() => fillCredentials(acc)}
-                className="text-xs px-3 min-h-[40px] rounded-[8px] border border-line text-ink-muted hover:border-forest hover:text-ink transition-colors cursor-pointer"
-              >
-                {acc.email} ({acc.demoPinHint})
-              </button>
-            ))}
+            {(process.env.NEXT_PUBLIC_DEMO_MODE === 'true' || process.env.NODE_ENV !== 'production') &&
+              demoAccounts.slice(0, 3).map((acc) => (
+                <button
+                  key={acc.id}
+                  type="button"
+                  onClick={() => fillCredentials(acc)}
+                  className="text-xs px-3 min-h-[40px] rounded-[8px] border border-line text-ink-muted hover:border-forest hover:text-ink transition-colors cursor-pointer"
+                >
+                  {acc.email} (Demo)
+                </button>
+              ))}
           </div>
         </form>
       </section>
@@ -322,70 +401,74 @@ export function LoginPageSection() {
         </div>
       )}
 
-      <section className="space-y-4">
-        <h2 className="font-display text-xl font-semibold text-ink">দ্রুত গ্রাহক হিসেবে প্রবেশ</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {customerCards.map((opt) => {
-            const key = `${opt.role}-${opt.customerId ?? ''}`;
-            const isCurrent =
-              session.role === 'customer' && session.customerId === opt.customerId;
-            return (
-              <button
-                key={key}
-                type="button"
-                disabled={busyKey !== null}
-                aria-current={isCurrent ? 'true' : undefined}
-                onClick={() => void handleSelect(opt)}
-                className={`text-left border rounded-[14px] p-5 min-h-[96px] flex flex-col justify-between gap-3 transition-colors cursor-pointer disabled:opacity-60 ${
-                  isCurrent
-                    ? 'border-forest bg-forest-soft'
-                    : 'border-line bg-ivory-surface hover:border-forest'
-                }`}
-              >
-                <div>
-                  <div className="font-semibold text-lg text-ink flex items-center justify-between gap-2">
-                    <span>{opt.titleBn}</span>
-                    <ArrowRight className="w-4 h-4 text-forest shrink-0" aria-hidden="true" />
-                  </div>
-                  <p className="text-sm text-ink-muted mt-1">{opt.subtitleBn}</p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      {(process.env.NEXT_PUBLIC_DEMO_MODE === 'true' || process.env.NODE_ENV !== 'production') && (
+        <>
+          <section className="space-y-4">
+            <h2 className="font-display text-xl font-semibold text-ink">দ্রুত গ্রাহক হিসেবে প্রবেশ (Demo)</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {customerCards.map((opt) => {
+                const key = `${opt.role}-${opt.customerId ?? ''}`;
+                const isCurrent =
+                  session.role === 'customer' && session.customerId === opt.customerId;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={busyKey !== null}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    onClick={() => void handleSelect(opt)}
+                    className={`text-left border rounded-[14px] p-5 min-h-[96px] flex flex-col justify-between gap-3 transition-colors cursor-pointer disabled:opacity-60 ${
+                      isCurrent
+                        ? 'border-forest bg-forest-soft'
+                        : 'border-line bg-ivory-surface hover:border-forest'
+                    }`}
+                  >
+                    <div>
+                      <div className="font-semibold text-lg text-ink flex items-center justify-between gap-2">
+                        <span>{opt.titleBn}</span>
+                        <ArrowRight className="w-4 h-4 text-forest shrink-0" aria-hidden="true" />
+                      </div>
+                      <p className="text-sm text-ink-muted mt-1">{opt.subtitleBn}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-      <section className="space-y-4">
-        <h2 className="font-display text-xl font-semibold text-ink">
-          দ্রুত দপ্তর ও কর্মী হিসেবে প্রবেশ
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {staffCards.map((opt) => {
-            const key = `${opt.role}-${opt.customerId ?? ''}`;
-            const isCurrent = session.role === opt.role;
-            return (
-              <button
-                key={key}
-                type="button"
-                disabled={busyKey !== null}
-                aria-current={isCurrent ? 'true' : undefined}
-                onClick={() => void handleSelect(opt)}
-                className={`text-left border rounded-[14px] p-4 min-h-[84px] flex flex-col justify-between transition-colors cursor-pointer disabled:opacity-60 ${
-                  isCurrent
-                    ? 'border-forest bg-forest-soft'
-                    : 'border-line bg-ivory-surface hover:border-forest'
-                }`}
-              >
-                <div className="font-semibold text-base text-ink flex items-center justify-between gap-2">
-                  <span>{opt.titleBn}</span>
-                  <ArrowRight className="w-4 h-4 text-forest shrink-0" aria-hidden="true" />
-                </div>
-                <p className="text-xs text-ink-muted mt-1 leading-relaxed">{opt.subtitleBn}</p>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+          <section className="space-y-4">
+            <h2 className="font-display text-xl font-semibold text-ink">
+              দ্রুত দপ্তর ও কর্মী হিসেবে প্রবেশ (Demo)
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {staffCards.map((opt) => {
+                const key = `${opt.role}-${opt.customerId ?? ''}`;
+                const isCurrent = session.role === opt.role;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={busyKey !== null}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    onClick={() => void handleSelect(opt)}
+                    className={`text-left border rounded-[14px] p-4 min-h-[84px] flex flex-col justify-between transition-colors cursor-pointer disabled:opacity-60 ${
+                      isCurrent
+                        ? 'border-forest bg-forest-soft'
+                        : 'border-line bg-ivory-surface hover:border-forest'
+                    }`}
+                  >
+                    <div className="font-semibold text-base text-ink flex items-center justify-between gap-2">
+                      <span>{opt.titleBn}</span>
+                      <ArrowRight className="w-4 h-4 text-forest shrink-0" aria-hidden="true" />
+                    </div>
+                    <p className="text-xs text-ink-muted mt-1 leading-relaxed">{opt.subtitleBn}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </>
+      )}
 
       <div className="pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <p className="text-xs text-ink-muted">
