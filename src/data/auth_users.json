@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "is_demo_only": true,
+  "note_bn": "ডেমো লগইন তথ্য আলাদা JSON ফাইল থেকে লোড হয়; কোনো তথ্য .env থেকে নেওয়া হয় না।",
+  "users": [
+    {
+      "id": "AU-ADMIN-1",
+      "role": "owner",
+      "role_group": "admin",
+      "name_bn": "প্রধান অ্যাডমিন",
+      "name_en": "Primary Admin",
+      "email": "admin@gmail.com",
+      "phone": "01711000001",
+      "password_demo": "1234",
+      "redirect_path": "/admin",
+      "status": "active"
+    },
+    {
+      "id": "AU-ADMIN-2",
+      "role": "manager",
+      "role_group": "admin",
+      "name_bn": "শাখা ম্যানেজার",
+      "name_en": "Branch Manager",
+      "email": "manager@demo.bashundhara.test",
+      "phone": "01800000012",
+      "password_demo": "9999",
+      "redirect_path": "/admin",
+      "status": "active"
+    },
+    {
+      "id": "AU-EMP-1",
+      "role": "master",
+      "role_group": "employee",
+      "name_bn": "মো. রফিকুল মাস্টার",
+      "name_en": "Md. Rafiqul Master",
+      "email": "employee@gmail.com",
+      "phone": "01711000002",
+      "password_demo": "1234",
+      "redirect_path": "/employee",
+      "status": "active"
+    },
+    {
+      "id": "AU-EMP-2",
+      "role": "cutting",
+      "role_group": "employee",
+      "name_bn": "মো. সাইফুল ইসলাম",
+      "name_en": "Md. Saiful Islam",
+      "email": "saiful@demo.bashundhara.test",
+      "phone": "01712000002",
+      "password_demo": "2222",
+      "redirect_path": "/employee",
+      "status": "active"
+    },
+    {
+      "id": "AU-EMP-3",
+      "role": "cashier",
+      "role_group": "employee",
+      "name_bn": "সুমাইয়া আক্তার",
+      "name_en": "Sumaiya Akter",
+      "email": "sumaiya@demo.bashundhara.test",
+      "phone": "01712000005",
+      "password_demo": "2222",
+      "redirect_path": "/employee",
+      "status": "active"
+    },
+    {
+      "id": "AU-CUST-1",
+      "role": "customer",
+      "role_group": "customer",
+      "customer_id": "C1",
+      "name_bn": "আব্দুল্লাহ আল মামুন",
+      "name_en": "Abdullah Al Mamun",
+      "email": "customer@gmail.com",
+      "phone": "01711000003",
+      "password_demo": "1234",
+      "redirect_path": "/account",
+      "status": "active"
+    },
+    {
+      "id": "AU-CUST-2",
+      "role": "customer",
+      "role_group": "customer",
+      "customer_id": "C2",
+      "name_bn": "তানভীর আহমেদ",
+      "name_en": "Tanvir Ahmed",
+      "email": "customer2@demo.bashundhara.test",
+      "phone": "01700000002",
+      "password_demo": "1234",
+      "redirect_path": "/account",
+      "status": "active"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "TX-101",
+    "date": "2026-12-01",
+    "account_id": "BA-02",
+    "type": "credit",
+    "category": "order_payment",
+    "description_bn": "অর্ডার অগ্রিম ও বিল আদায় (সপ্তাহ ১)",
+    "amount_bdt": 82000,
+    "ref": "ORD-W1",
+    "reconciled": true
+  },
+  {
+    "id": "TX-102",
+    "date": "2026-12-02",
+    "account_id": "BA-02",
+    "type": "debit",
+    "category": "supplier_payment",
+    "description_bn": "জামদানি ও ভেলভেট এম্পোরিয়াম চালান CH-1006",
+    "amount_bdt": 88000,
+    "ref": "SP-07",
+    "reconciled": true
+  },
+  {
+    "id": "TX-103",
+    "date": "2026-12-06",
+    "account_id": "BA-02",
+    "type": "debit",
+    "category": "supplier_payment",
+    "description_bn": "ইসলামপুর কটন হাউস চালান CH-1008 (আংশিক)",
+    "amount_bdt": 55000,
+    "ref": "SP-02",
+    "reconciled": true
+  },
+  {
+    "id": "TX-104",
+    "date": "2026-12-09",
+    "account_id": "BA-03",
+    "type": "debit",
+    "category": "supplier_payment",
+    "description_bn": "জামদানি ও ভেলভেট এম্পোরিয়াম চালান CH-1009",
+    "amount_bdt": 60000,
+    "ref": "SP-08",
+    "reconciled": true
+  },
+  {
+    "id": "TX-105",
+    "date": "2026-12-10",
+    "account_id": "BA-01",
+    "type": "debit",
+    "category": "supplier_payment",
+    "description_bn": "নারায়ণগঞ্জ লিনেন ট্রেডার্স নগদ পরিশোধ",
+    "amount_bdt": 30000,
+    "ref": "SP-04",
+    "reconciled": true
+  },
+  {
+    "id": "TX-106",
+    "date": "2026-12-12",
+    "account_id": "BA-03",
+    "type": "credit",
+    "category": "order_payment",
+    "description_bn": "কর্পোরেট ও শেরওয়ানি অর্ডার পেমেন্ট",
+    "amount_bdt": 132500,
+    "ref": "ORD-CORP",
+    "reconciled": true
+  },
+  {
+    "id": "TX-107",
+    "date": "2026-12-16",
+    "account_id": "BA-02",
+    "type": "credit",
+    "category": "order_payment",
+    "description_bn": "দৈনিক অর্ডার ও ডেলিভারি আদায়",
+    "amount_bdt": 135000,
+    "ref": "ORD-W2",
+    "reconciled": false
+  },
+  {
+    "id": "TX-108",
+    "date": "2026-12-18",
+    "account_id": "BA-01",
+    "type": "credit",
+    "category": "order_payment",
+    "description_bn": "কাউন্টার নগদ বিক্রয় ও অগ্রিম",
+    "amount_bdt": 53500,
+    "ref": "CASH-W2",
+    "reconciled": false
+  },
+  {
+    "id": "TX-109",
+    "date": "2026-12-20",
+    "account_id": "BA-04",
+    "type": "credit",
+    "category": "order_payment",
+    "description_bn": "বিকাশ মার্চেন্ট অনলাইন অগ্রিম",
+    "amount_bdt": 18200,
+    "ref": "BKS-W3",
+    "reconciled": true
+  },
+  {
+    "id": "TX-110",
+    "date": "2026-12-22",
+    "account_id": "BA-03",
+    "type": "debit",
+    "category": "supplier_payment",
+    "description_bn": "রয়্যাল সুটিং মিলস চালান CH-1012 (আংশিক)",
+    "amount_bdt": 45000,
+    "ref": "SP-06",
+    "reconciled": false
+  }
+]

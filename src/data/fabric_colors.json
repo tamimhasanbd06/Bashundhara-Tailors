@@ -1,0 +1,362 @@
+[
+  {
+    "id": "COL-01",
+    "fabric_id": "FC-COTTON",
+    "name_bn": "পান্না সবুজ",
+    "name_en": "Emerald Green",
+    "hex": "#184936",
+    "image_url": "/assets/fabrics/01-emerald-egyptian-cotton.svg",
+    "in_stock": true,
+    "stock_yards": 17
+  },
+  {
+    "id": "COL-02",
+    "fabric_id": "FC-COTTON",
+    "name_bn": "সাদা",
+    "name_en": "Crisp White",
+    "hex": "#F8F8F4",
+    "image_url": "/assets/fabrics/21-offwhite-end-on-end.svg",
+    "in_stock": true,
+    "stock_yards": 24
+  },
+  {
+    "id": "COL-03",
+    "fabric_id": "FC-COTTON",
+    "name_bn": "আকাশি নীল",
+    "name_en": "Sky Blue",
+    "hex": "#8FAEC7",
+    "image_url": "/assets/fabrics/18-sky-seersucker-stripe.svg",
+    "in_stock": true,
+    "stock_yards": 31
+  },
+  {
+    "id": "COL-04",
+    "fabric_id": "FC-COTTON",
+    "name_bn": "নেভি ব্লু",
+    "name_en": "Royal Navy",
+    "hex": "#1C2E4A",
+    "image_url": "/assets/fabrics/03-royal-navy-oxford.svg",
+    "in_stock": true,
+    "stock_yards": 10
+  },
+  {
+    "id": "COL-05",
+    "fabric_id": "FC-COTTON",
+    "name_bn": "অলিভ",
+    "name_en": "Olive Green",
+    "hex": "#556145",
+    "image_url": "/assets/fabrics/12-olive-cotton-twill.svg",
+    "in_stock": true,
+    "stock_yards": 17
+  },
+  {
+    "id": "COL-06",
+    "fabric_id": "FC-COTTON",
+    "name_bn": "চারকোল",
+    "name_en": "Charcoal",
+    "hex": "#3A3E42",
+    "image_url": "/assets/fabrics/07-charcoal-merino-wool.svg",
+    "in_stock": true,
+    "stock_yards": 24
+  },
+  {
+    "id": "COL-07",
+    "fabric_id": "FC-LINEN",
+    "name_bn": "আইভরি",
+    "name_en": "Ivory",
+    "hex": "#EFE9DC",
+    "image_url": "/assets/fabrics/02-ivory-belgian-linen.svg",
+    "in_stock": true,
+    "stock_yards": 31
+  },
+  {
+    "id": "COL-08",
+    "fabric_id": "FC-LINEN",
+    "name_bn": "বালি বেইজ",
+    "name_en": "Sand Beige",
+    "hex": "#D6C4A5",
+    "image_url": "/assets/fabrics/14-sand-linen-herringbone.svg",
+    "in_stock": true,
+    "stock_yards": 10
+  },
+  {
+    "id": "COL-09",
+    "fabric_id": "FC-LINEN",
+    "name_bn": "ক্রিম খাদি",
+    "name_en": "Cream Khadi",
+    "hex": "#E5D8C1",
+    "image_url": "/assets/fabrics/09-cream-khadi-slub.svg",
+    "in_stock": true,
+    "stock_yards": 17
+  },
+  {
+    "id": "COL-10",
+    "fabric_id": "FC-LINEN",
+    "name_bn": "টেরাকোটা",
+    "name_en": "Terracotta",
+    "hex": "#A85E45",
+    "image_url": "/assets/fabrics/19-terracotta-khadi-linen.svg",
+    "in_stock": true,
+    "stock_yards": 24
+  },
+  {
+    "id": "COL-11",
+    "fabric_id": "FC-LINEN",
+    "name_bn": "সেজ সবুজ",
+    "name_en": "Sage Green",
+    "hex": "#7A8C7D",
+    "image_url": "/assets/fabrics/08-sage-jamdani-weave.svg",
+    "in_stock": true,
+    "stock_yards": 31
+  },
+  {
+    "id": "COL-12",
+    "fabric_id": "FC-LINEN",
+    "name_bn": "মুক্তা ধূসর",
+    "name_en": "Pearl Grey",
+    "hex": "#C8C6C0",
+    "image_url": "/assets/fabrics/11-pearl-chiffon-drape.svg",
+    "in_stock": true,
+    "stock_yards": 10
+  },
+  {
+    "id": "COL-13",
+    "fabric_id": "FC-WOOL",
+    "name_bn": "গাঢ় নেভি",
+    "name_en": "Midnight Navy",
+    "hex": "#17263C",
+    "image_url": "/assets/fabrics/03-royal-navy-oxford.svg",
+    "in_stock": true,
+    "stock_yards": 17
+  },
+  {
+    "id": "COL-14",
+    "fabric_id": "FC-WOOL",
+    "name_bn": "চারকোল গ্রে",
+    "name_en": "Charcoal Grey",
+    "hex": "#2F3438",
+    "image_url": "/assets/fabrics/07-charcoal-merino-wool.svg",
+    "in_stock": true,
+    "stock_yards": 24
+  },
+  {
+    "id": "COL-15",
+    "fabric_id": "FC-WOOL",
+    "name_bn": "জেট ব্ল্যাক",
+    "name_en": "Jet Black",
+    "hex": "#151618",
+    "image_url": "/assets/fabrics/23-black-suiting-serge.svg",
+    "in_stock": true,
+    "stock_yards": 31
+  },
+  {
+    "id": "COL-16",
+    "fabric_id": "FC-WOOL",
+    "name_bn": "স্লেট গ্রে",
+    "name_en": "Slate Grey",
+    "hex": "#5A6570",
+    "image_url": "/assets/fabrics/17-slate-wool-tweed.svg",
+    "in_stock": true,
+    "stock_yards": 10
+  },
+  {
+    "id": "COL-17",
+    "fabric_id": "FC-WOOL",
+    "name_bn": "ইন্ডিগো",
+    "name_en": "Deep Indigo",
+    "hex": "#243554",
+    "image_url": "/assets/fabrics/06-indigo-raw-denim.svg",
+    "in_stock": true,
+    "stock_yards": 17
+  },
+  {
+    "id": "COL-18",
+    "fabric_id": "FC-WOOL",
+    "name_bn": "চকোলেট ব্রাউন",
+    "name_en": "Espresso Brown",
+    "hex": "#4A362A",
+    "image_url": "/assets/fabrics/28-editorial-suiting-denim.jpg",
+    "in_stock": true,
+    "stock_yards": 24
+  },
+  {
+    "id": "COL-19",
+    "fabric_id": "FC-SILK",
+    "name_bn": "সোনালি",
+    "name_en": "Mulberry Gold",
+    "hex": "#B89B63",
+    "image_url": "/assets/fabrics/04-gold-mulberry-silk.svg",
+    "in_stock": true,
+    "stock_yards": 31
+  },
+  {
+    "id": "COL-20",
+    "fabric_id": "FC-SILK",
+    "name_bn": "শ্যাম্পেইন",
+    "name_en": "Champagne",
+    "hex": "#E2D1AE",
+    "image_url": "/assets/fabrics/24-champagne-jamdani-silk.svg",
+    "in_stock": true,
+    "stock_yards": 10
+  },
+  {
+    "id": "COL-21",
+    "fabric_id": "FC-SILK",
+    "name_bn": "কপার",
+    "name_en": "Antique Copper",
+    "hex": "#9E6340",
+    "image_url": "/assets/fabrics/22-copper-raw-silk.svg",
+    "in_stock": true,
+    "stock_yards": 17
+  },
+  {
+    "id": "COL-22",
+    "fabric_id": "FC-SILK",
+    "name_bn": "মিডনাইট ব্লু",
+    "name_en": "Midnight Silk",
+    "hex": "#1B243A",
+    "image_url": "/assets/fabrics/13-midnight-silk-jacquard.svg",
+    "in_stock": true,
+    "stock_yards": 24
+  },
+  {
+    "id": "COL-23",
+    "fabric_id": "FC-SILK",
+    "name_bn": "টিল",
+    "name_en": "Royal Teal",
+    "hex": "#1E5B5A",
+    "image_url": "/assets/fabrics/15-teal-muslin-sheer.svg",
+    "in_stock": true,
+    "stock_yards": 31
+  },
+  {
+    "id": "COL-24",
+    "fabric_id": "FC-SILK",
+    "name_bn": "বার্গান্ডি",
+    "name_en": "Burgundy",
+    "hex": "#632231",
+    "image_url": "/assets/fabrics/16-burgundy-banarasi-motif.svg",
+    "in_stock": true,
+    "stock_yards": 10
+  },
+  {
+    "id": "COL-25",
+    "fabric_id": "FC-BLENDED",
+    "name_bn": "বন সবুজ",
+    "name_en": "Forest Green",
+    "hex": "#1B4332",
+    "image_url": "/assets/fabrics/25-editorial-jamdani-emerald.jpg",
+    "in_stock": true,
+    "stock_yards": 17
+  },
+  {
+    "id": "COL-26",
+    "fabric_id": "FC-BLENDED",
+    "name_bn": "অফ হোয়াইট",
+    "name_en": "Off White",
+    "hex": "#F2EFE9",
+    "image_url": "/assets/fabrics/21-offwhite-end-on-end.svg",
+    "in_stock": true,
+    "stock_yards": 24
+  },
+  {
+    "id": "COL-27",
+    "fabric_id": "FC-BLENDED",
+    "name_bn": "স্টিল ব্লু",
+    "name_en": "Steel Blue",
+    "hex": "#47607A",
+    "image_url": "/assets/fabrics/18-sky-seersucker-stripe.svg",
+    "in_stock": true,
+    "stock_yards": 31
+  },
+  {
+    "id": "COL-28",
+    "fabric_id": "FC-BLENDED",
+    "name_bn": "বালি",
+    "name_en": "Warm Sand",
+    "hex": "#CBB486",
+    "image_url": "/assets/fabrics/14-sand-linen-herringbone.svg",
+    "in_stock": true,
+    "stock_yards": 10
+  },
+  {
+    "id": "COL-29",
+    "fabric_id": "FC-BLENDED",
+    "name_bn": "ধূসর জলপাই",
+    "name_en": "Ash Olive",
+    "hex": "#6A7362",
+    "image_url": "/assets/fabrics/12-olive-cotton-twill.svg",
+    "in_stock": true,
+    "stock_yards": 17
+  },
+  {
+    "id": "COL-30",
+    "fabric_id": "FC-BLENDED",
+    "name_bn": "হালকা সিল্ক",
+    "name_en": "Silk Cream",
+    "hex": "#E9DFCC",
+    "image_url": "/assets/fabrics/27-editorial-linen-silk.jpg",
+    "in_stock": true,
+    "stock_yards": 24
+  },
+  {
+    "id": "COL-31",
+    "fabric_id": "FC-VELVET",
+    "name_bn": "মেরুন ভেলভেট",
+    "name_en": "Royal Maroon",
+    "hex": "#5B1B29",
+    "image_url": "/assets/fabrics/05-maroon-velvet.svg",
+    "in_stock": true,
+    "stock_yards": 31
+  },
+  {
+    "id": "COL-32",
+    "fabric_id": "FC-VELVET",
+    "name_bn": "ইম্পেরিয়াল ফরেস্ট",
+    "name_en": "Imperial Forest",
+    "hex": "#14382A",
+    "image_url": "/assets/fabrics/20-forest-velvet-imperial.svg",
+    "in_stock": true,
+    "stock_yards": 10
+  },
+  {
+    "id": "COL-33",
+    "fabric_id": "FC-VELVET",
+    "name_bn": "অ্যান্টিক ব্রোকেড",
+    "name_en": "Antique Gold",
+    "hex": "#9E824D",
+    "image_url": "/assets/fabrics/10-antique-brocade-jacquard.svg",
+    "in_stock": true,
+    "stock_yards": 17
+  },
+  {
+    "id": "COL-34",
+    "fabric_id": "FC-VELVET",
+    "name_bn": "বার্গান্ডি মোটিফ",
+    "name_en": "Wine Burgundy",
+    "hex": "#4E1A27",
+    "image_url": "/assets/fabrics/16-burgundy-banarasi-motif.svg",
+    "in_stock": true,
+    "stock_yards": 24
+  },
+  {
+    "id": "COL-35",
+    "fabric_id": "FC-VELVET",
+    "name_bn": "মিডনাইট জ্যাকার্ড",
+    "name_en": "Midnight Black",
+    "hex": "#191E29",
+    "image_url": "/assets/fabrics/13-midnight-silk-jacquard.svg",
+    "in_stock": true,
+    "stock_yards": 31
+  },
+  {
+    "id": "COL-36",
+    "fabric_id": "FC-VELVET",
+    "name_bn": "ডীপ ব্রোঞ্জ",
+    "name_en": "Deep Bronze",
+    "hex": "#6E5238",
+    "image_url": "/assets/fabrics/26-editorial-velvet-brocade.jpg",
+    "in_stock": true,
+    "stock_yards": 10
+  }
+]

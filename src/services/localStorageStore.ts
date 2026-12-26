@@ -12,6 +12,7 @@ export const STORAGE_KEYS = {
   demoState: 'bt.demo.v1',
   customDraft: 'bt.draft.v1',
   uiPrefs: 'bt.ui.prefs.v1',
+  erpState: 'bt.erp.v1',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

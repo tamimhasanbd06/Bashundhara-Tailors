@@ -44,6 +44,7 @@ import {
   computeAvailableRollYards,
   computeCustodyRemainingYards,
 } from '../desk/deskHelpers';
+import { ErpWorkspace } from '../erp/ErpWorkspace';
 
 type AdminTab = 'overview' | 'customers' | 'employees' | 'orders' | 'inventory' | 'settings';
 
@@ -640,6 +641,8 @@ export function AdminDashboardSection() {
           }}
         />
       )}
+
+      <ErpWorkspace />
 
       <DemoNotice />
     </div>

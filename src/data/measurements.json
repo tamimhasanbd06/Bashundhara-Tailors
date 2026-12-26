@@ -1,0 +1,106 @@
+[
+  {
+    "id": "MS-01",
+    "customer_id": "C1",
+    "garment_category": "panjabi",
+    "unit": "in",
+    "method": "shop_visit",
+    "verified_by": "EMP-01",
+    "updated_at": "2026-12-10",
+    "values": {
+      "length": 42,
+      "chest": 40,
+      "waist": 36,
+      "shoulder": 17.5,
+      "sleeve": 24,
+      "collar": 15.5
+    }
+  },
+  {
+    "id": "MS-02",
+    "customer_id": "C2",
+    "garment_category": "shirt",
+    "unit": "in",
+    "method": "online_self",
+    "verified_by": "EMP-01",
+    "updated_at": "2026-12-12",
+    "values": {
+      "length": 29,
+      "chest": 39,
+      "waist": 34,
+      "shoulder": 17,
+      "sleeve": 24,
+      "collar": 15,
+      "cuff": 9.5
+    }
+  },
+  {
+    "id": "MS-03",
+    "customer_id": "C3",
+    "garment_category": "blazer",
+    "unit": "in",
+    "method": "shop_visit",
+    "verified_by": "EMP-02",
+    "updated_at": "2026-12-14",
+    "values": {
+      "length": 30,
+      "chest": 42,
+      "waist": 38,
+      "shoulder": 18.5,
+      "sleeve": 24.5,
+      "hip": 41
+    }
+  },
+  {
+    "id": "MS-04",
+    "customer_id": "C5",
+    "garment_category": "sherwani",
+    "unit": "in",
+    "method": "shop_visit",
+    "verified_by": "EMP-01",
+    "updated_at": "2026-12-16",
+    "values": {
+      "length": 44,
+      "chest": 41,
+      "waist": 37,
+      "shoulder": 18,
+      "sleeve": 24.5,
+      "collar": 16,
+      "hip": 42
+    }
+  },
+  {
+    "id": "MS-05",
+    "customer_id": "C8",
+    "garment_category": "jubba",
+    "unit": "in",
+    "method": "shop_visit",
+    "verified_by": "EMP-01",
+    "updated_at": "2026-12-17",
+    "values": {
+      "length": 56,
+      "chest": 43,
+      "waist": 40,
+      "shoulder": 18.5,
+      "sleeve": 25,
+      "collar": 16.5
+    }
+  },
+  {
+    "id": "MS-06",
+    "customer_id": "C9",
+    "garment_category": "blazer_pant",
+    "unit": "in",
+    "method": "shop_visit",
+    "verified_by": "EMP-02",
+    "updated_at": "2026-12-18",
+    "values": {
+      "length": 40,
+      "waist": 34,
+      "hip": 40,
+      "thigh": 24,
+      "knee": 18,
+      "bottom": 14.5
+    }
+  }
+]

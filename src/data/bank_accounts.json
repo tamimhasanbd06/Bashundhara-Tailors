@@ -1,0 +1,50 @@
+[
+  {
+    "id": "BA-01",
+    "name_bn": "দোকানের নগদ ক্যাশ (ক্যাশ ড্রয়ার)",
+    "name_en": "Shop Cash Drawer",
+    "bank_name": "Cash in Hand",
+    "account_no": "CASH-MAIN",
+    "branch": "মাদানী নগর",
+    "type": "cash",
+    "opening_balance_bdt": 45000,
+    "balance_bdt": 68500,
+    "status": "active"
+  },
+  {
+    "id": "BA-02",
+    "name_bn": "ইসলামী ব্যাংক (বিজনেস)",
+    "name_en": "Islami Bank Business",
+    "bank_name": "Islami Bank Bangladesh PLC",
+    "account_no": "****-4109",
+    "branch": "সিদ্ধিরগঞ্জ শাখা",
+    "type": "bank",
+    "opening_balance_bdt": 210000,
+    "balance_bdt": 284000,
+    "status": "active"
+  },
+  {
+    "id": "BA-03",
+    "name_bn": "ডাচ-বাংলা ব্যাংক (চলতি)",
+    "name_en": "DBBL Current Account",
+    "bank_name": "Dutch-Bangla Bank PLC",
+    "account_no": "****-8824",
+    "branch": "নারায়ণগঞ্জ শাখা",
+    "type": "bank",
+    "opening_balance_bdt": 135000,
+    "balance_bdt": 162500,
+    "status": "active"
+  },
+  {
+    "id": "BA-04",
+    "name_bn": "বিকাশ মার্চেন্ট ওয়ালেট",
+    "name_en": "bKash Merchant Wallet",
+    "bank_name": "bKash",
+    "account_no": "01711-00XXXX",
+    "branch": "ডিজিটাল",
+    "type": "mfs",
+    "opening_balance_bdt": 28000,
+    "balance_bdt": 46200,
+    "status": "active"
+  }
+]

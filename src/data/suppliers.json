@@ -1,0 +1,196 @@
+[
+  {
+    "id": "SUP-01",
+    "name_bn": "ইসলামপুর কটন হাউস",
+    "name_en": "Islampur Cotton House",
+    "contact_person": "হাজী মো. করিম",
+    "phone": "01819001101",
+    "location_bn": "ইসলামপুর, ঢাকা",
+    "fabric_categories": [
+      "FC-COTTON",
+      "FC-BLENDED"
+    ],
+    "total_billed_bdt": 185000,
+    "total_paid_bdt": 150000,
+    "due_bdt": 35000,
+    "challans": [
+      {
+        "id": "CH-1001",
+        "date": "2026-11-12",
+        "fabric_bn": "মিশরীয় সুতি রোল (৮০ গজ)",
+        "amount_bdt": 95000,
+        "paid_bdt": 95000,
+        "status": "paid"
+      },
+      {
+        "id": "CH-1008",
+        "date": "2026-12-05",
+        "fabric_bn": "ব্লেন্ডেড পাঞ্জাবি কাপড় (১০০ গজ)",
+        "amount_bdt": 90000,
+        "paid_bdt": 55000,
+        "status": "partial"
+      }
+    ],
+    "payments": [
+      {
+        "id": "SP-01",
+        "date": "2026-11-12",
+        "method": "bank",
+        "amount_bdt": 95000,
+        "ref": "EBL-TR-88412"
+      },
+      {
+        "id": "SP-02",
+        "date": "2026-12-06",
+        "method": "bank",
+        "amount_bdt": 55000,
+        "ref": "IBBL-TR-51029"
+      }
+    ]
+  },
+  {
+    "id": "SUP-02",
+    "name_bn": "নারায়ণগঞ্জ লিনেন ট্রেডার্স",
+    "name_en": "Narayanganj Linen Traders",
+    "contact_person": "মো. আনোয়ার হোসেন",
+    "phone": "01819001102",
+    "location_bn": "টানবাজার, নারায়ণগঞ্জ",
+    "fabric_categories": [
+      "FC-LINEN"
+    ],
+    "total_billed_bdt": 112000,
+    "total_paid_bdt": 92000,
+    "due_bdt": 20000,
+    "challans": [
+      {
+        "id": "CH-1003",
+        "date": "2026-11-20",
+        "fabric_bn": "বেলজিয়ান আইভরি লিনেন (৫৫ গজ)",
+        "amount_bdt": 62000,
+        "paid_bdt": 62000,
+        "status": "paid"
+      },
+      {
+        "id": "CH-1010",
+        "date": "2026-12-10",
+        "fabric_bn": "ন্যাচারাল স্যান্ড লিনেন (৪০ গজ)",
+        "amount_bdt": 50000,
+        "paid_bdt": 30000,
+        "status": "partial"
+      }
+    ],
+    "payments": [
+      {
+        "id": "SP-03",
+        "date": "2026-11-21",
+        "method": "bank",
+        "amount_bdt": 62000,
+        "ref": "DBBL-TR-77310"
+      },
+      {
+        "id": "SP-04",
+        "date": "2026-12-11",
+        "method": "cash",
+        "amount_bdt": 30000,
+        "ref": "CASH-PV-204"
+      }
+    ]
+  },
+  {
+    "id": "SUP-03",
+    "name_bn": "রয়্যাল সুটিং মিলস",
+    "name_en": "Royal Suiting Mills",
+    "contact_person": "মিজানুর রহমান",
+    "phone": "01819001103",
+    "location_bn": "গুলিস্তান, ঢাকা",
+    "fabric_categories": [
+      "FC-WOOL"
+    ],
+    "total_billed_bdt": 210000,
+    "total_paid_bdt": 165000,
+    "due_bdt": 45000,
+    "challans": [
+      {
+        "id": "CH-1004",
+        "date": "2026-11-25",
+        "fabric_bn": "মেরিনো উল ব্লেজার রোল (৪২ গজ)",
+        "amount_bdt": 120000,
+        "paid_bdt": 120000,
+        "status": "paid"
+      },
+      {
+        "id": "CH-1012",
+        "date": "2026-12-15",
+        "fabric_bn": "চারকোল সার্জ প্যান্ট সুটিং (৩০ গজ)",
+        "amount_bdt": 90000,
+        "paid_bdt": 45000,
+        "status": "partial"
+      }
+    ],
+    "payments": [
+      {
+        "id": "SP-05",
+        "date": "2026-11-26",
+        "method": "bank",
+        "amount_bdt": 120000,
+        "ref": "EBL-TR-89004"
+      },
+      {
+        "id": "SP-06",
+        "date": "2026-12-16",
+        "method": "bank",
+        "amount_bdt": 45000,
+        "ref": "EBL-TR-91420"
+      }
+    ]
+  },
+  {
+    "id": "SUP-04",
+    "name_bn": "জামদানি ও ভেলভেট এম্পোরিয়াম",
+    "name_en": "Jamdani & Velvet Emporium",
+    "contact_person": "তারেক মাহমুদ",
+    "phone": "01819001104",
+    "location_bn": "মিরপুর বেনারসি পল্লী, ঢাকা",
+    "fabric_categories": [
+      "FC-SILK",
+      "FC-VELVET"
+    ],
+    "total_billed_bdt": 148000,
+    "total_paid_bdt": 148000,
+    "due_bdt": 0,
+    "challans": [
+      {
+        "id": "CH-1006",
+        "date": "2026-12-01",
+        "fabric_bn": "মালবেরি সিল্ক ও ব্রোকেড (৩৮ গজ)",
+        "amount_bdt": 88000,
+        "paid_bdt": 88000,
+        "status": "paid"
+      },
+      {
+        "id": "CH-1009",
+        "date": "2026-12-08",
+        "fabric_bn": "রয়্যাল মেরুন ভেলভেট (২৪ গজ)",
+        "amount_bdt": 60000,
+        "paid_bdt": 60000,
+        "status": "paid"
+      }
+    ],
+    "payments": [
+      {
+        "id": "SP-07",
+        "date": "2026-12-02",
+        "method": "bank",
+        "amount_bdt": 88000,
+        "ref": "IBBL-TR-50811"
+      },
+      {
+        "id": "SP-08",
+        "date": "2026-12-09",
+        "method": "bank",
+        "amount_bdt": 60000,
+        "ref": "DBBL-TR-79012"
+      }
+    ]
+  }
+]

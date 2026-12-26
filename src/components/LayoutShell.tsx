@@ -26,6 +26,8 @@ export function LayoutShell({ children }: { children: ReactNode }) {
     reloadShellData,
     toast,
     clearToast,
+    locale,
+    toggleLocale,
   } = useApp();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -82,7 +84,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-ivory text-ink pb-14 md:pb-0">
+    <div className="min-h-screen flex flex-col bg-ivory text-ink pb-14 md:pb-0 overflow-x-clip">
       <a
         href="#bt-main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-forest focus:text-white focus:px-4 focus:py-2 focus:rounded-[10px] focus:text-sm"
@@ -108,6 +110,8 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         cartError={cartError}
         drawerOpen={drawerOpen}
         menuBtnRef={menuBtnRef}
+        locale={locale}
+        onToggleLocale={toggleLocale}
         onOpenDrawer={() => setDrawerOpen(true)}
         onNavigate={navigate}
         onAccountClick={handleAccountClick}

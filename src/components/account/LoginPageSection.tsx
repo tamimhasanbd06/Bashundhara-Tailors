@@ -2,6 +2,8 @@ import { FormEvent, useEffect, useState } from 'react';
 import { ArrowRight, KeyRound, RotateCcw, ShieldAlert } from 'lucide-react';
 import { tailorService } from '../../services';
 import { DemoAuthAccountPreview } from '../../services/contracts';
+import { authenticateFromAuthJson } from '../../services/erpStore';
+import { t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
 import { Button, DemoNotice } from '../DesignPrimitives';
 import { CustomInput, sanitizeTextInput } from '../forms';
@@ -27,9 +29,11 @@ export function LoginPageSection() {
     logout,
     resetDemo,
     showToast,
+    locale,
   } = useApp();
 
   const [demoAccounts, setDemoAccounts] = useState<DemoAuthAccountPreview[]>([]);
+  const [roleGroupTab, setRoleGroupTab] = useState<'all' | 'admin' | 'employee' | 'customer'>('all');
   const [identifier, setIdentifier] = useState('');
   const [pin, setPin] = useState('');
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -67,6 +71,20 @@ export function LoginPageSection() {
     setBusyKey('form');
     setError(null);
     try {
+      if (roleGroupTab !== 'all') {
+        const erpMatch = authenticateFromAuthJson(cleanId, cleanPin, roleGroupTab);
+        if (!erpMatch) {
+          setError(
+            t(
+              locale,
+              `নির্বাচিত ভূমিকা (${roleGroupTab}) অনুযায়ী ইমেইল/ফোন ও পাসওয়ার্ড মেলেনি।`,
+              `Credentials do not match the selected ${roleGroupTab} role.`,
+            ),
+          );
+          setBusyKey(null);
+          return;
+        }
+      }
       const nextSession = await loginWithCredentials(cleanId, cleanPin);
       const fallback =
         nextSession.role === 'customer'
@@ -195,6 +213,31 @@ export function LoginPageSection() {
           <h2 className="font-display text-xl font-semibold text-ink">
             মোবাইল বা ইমেইল ও ডেমো পিন দিয়ে প্রবেশ
           </h2>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5 border-b border-line pb-3">
+          {([
+            ['all', 'সব ভূমিকা', 'All Roles'],
+            ['admin', 'অ্যাডমিন', 'Admin'],
+            ['employee', 'এমপ্লয়ি', 'Employee'],
+            ['customer', 'কাস্টমার', 'Customer'],
+          ] as const).map(([key, bn, en]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => {
+                setRoleGroupTab(key);
+                setError(null);
+              }}
+              className={`px-3.5 min-h-[38px] rounded-[8px] text-xs sm:text-sm font-medium cursor-pointer transition-colors ${
+                roleGroupTab === key
+                  ? 'bg-forest text-white'
+                  : 'text-ink-muted hover:text-ink hover:bg-forest-soft/70'
+              }`}
+            >
+              {t(locale, bn, en)}
+            </button>
+          ))}
         </div>
 
         <form onSubmit={(e) => void handleCredentialSubmit(e)} noValidate className="space-y-4">

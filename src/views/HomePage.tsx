@@ -15,6 +15,7 @@ import { BRAND_DIRECTORY, toTelHref } from '../data/brandDirectory';
 import { formatBdtFromMinor, toBnDigits } from '../domain/format';
 import { Fabric, Product } from '../domain/types';
 import { tailorService } from '../services';
+import { GARMENT_CATEGORY_LABELS, t } from '../services/i18n';
 import { useApp } from '../state/AppContext';
 import { ProductSpriteTile } from '../components/home/HomeAssets';
 import {
@@ -117,7 +118,7 @@ function LocalCardImage({
  * ০৯ বিস্তারিত FAQ অ্যাকর্ডিয়ন (৮টি প্রশ্ন-উত্তর)
  */
 export function HomePage() {
-  const { navigate, resetDraft, site } = useApp();
+  const { navigate, resetDraft, site, locale } = useApp();
   const [products, setProducts] = useState<Product[]>([]);
   const [fabrics, setFabrics] = useState<Fabric[]>([]);
   const [faqs, setFaqs] = useState<HomeFaqEntry[]>(() => buildHomeDetailedFaqs([]));
@@ -154,7 +155,7 @@ export function HomePage() {
   return (
     <div className="bg-ivory-surface text-ink overflow-x-clip">
       {/* ০১ • একক ফুল-হাইট হিরো ব্যানার (কোনো স্লাইডার, অ্যারো বা ডট নেই — 21:9 অনুপাতে কাটা-মুক্ত) */}
-      <section aria-label="প্রধান ব্যানার" className="w-full bg-[#e9dcc4] border-b border-line overflow-hidden">
+      <section aria-label={t(locale, 'প্রধান ব্যানার', 'Main banner')} className="w-full bg-[#e9dcc4] border-b border-line overflow-hidden">
         {/* ডেস্কটপ ও ট্যাবলেট (md+): পূর্ণ প্রস্থে একক ব্যানার ছবি (1493×640 ≈ 21:9) ও বামে স্থির টেক্সট */}
         <div className="hidden md:block relative w-full min-h-[300px] lg:min-h-[420px] aspect-[21/9] max-h-[780px] bg-[#e9dcc4] overflow-hidden">
           {heroImgFailed ? (
@@ -162,7 +163,11 @@ export function HomePage() {
           ) : (
             <img
               src={HERO_PRIMARY_BANNER_SRC}
-              alt="বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — পাঞ্জাবি, জুব্বা, ব্লেজার, কোট ও কোটির সমন্বিত ডিসপ্লে"
+              alt={t(
+                locale,
+                'বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — পাঞ্জাবি, জুব্বা, ব্লেজার, কোট ও কোটির সমন্বিত ডিসপ্লে',
+                'Bashundhara Fabrics & Tailors — bespoke panjabi, jubba, blazer, coat, and koti display',
+              )}
               referrerPolicy="no-referrer"
               onError={() => setHeroImgFailed(true)}
               className="absolute inset-0 w-full h-full object-cover object-top select-none"
@@ -193,15 +198,29 @@ export function HomePage() {
                   <circle cx="17.5" cy="6.5" r="1.4" />
                   <path d="M18.6 5.4c1.6-1.4 3.4-.2 2.4 1.8-.9 1.9-3.9 2.3-4.6 5.1-.5 2 .7 3.8-.8 5.2" />
                 </svg>
-                <span>{BRAND_DIRECTORY.primaryNameBn}</span>
+                <span>{t(locale, BRAND_DIRECTORY.primaryNameBn, 'Bashundhara Fabrics & Tailors')}</span>
               </p>
               <h1 className="font-display text-[26px] lg:text-[40px] xl:text-[46px] font-bold leading-[1.16] text-ink mb-2 lg:mb-3.5">
-                আপনার মাপে,
-                <br />
-                আপনার পছন্দে
+                {locale === 'en' ? (
+                  <>
+                    Tailored to You,
+                    <br />
+                    Styled Your Way
+                  </>
+                ) : (
+                  <>
+                    আপনার মাপে,
+                    <br />
+                    আপনার পছন্দে
+                  </>
+                )}
               </h1>
               <p className="text-[12.5px] lg:text-[16px] xl:text-[17px] text-[#292929] leading-[1.45] lg:leading-relaxed max-w-[34ch] lg:max-w-[38ch] mb-3.5 lg:mb-6">
-                পাঞ্জাবি, জুব্বা, পায়জামা, কোট, ব্লেজার, কোটি, ব্লেজার প্যান্ট ও ফরমাল পোশাকের প্রিমিয়াম কাস্টম টেইলারিং।
+                {t(
+                  locale,
+                  'পাঞ্জাবি, জুব্বা, পায়জামা, কোট, ব্লেজার, কোটি, ব্লেজার প্যান্ট ও ফরমাল পোশাকের প্রিমিয়াম কাস্টম টেইলারিং।',
+                  'Custom tailoring for panjabi, jubba, pajama, coat, blazer, koti, blazer pant, and formal shirts & trousers.',
+                )}
               </p>
               <div className="flex flex-wrap gap-2.5 lg:gap-3">
                 <button
@@ -212,7 +231,7 @@ export function HomePage() {
                   }}
                   className="bg-forest hover:bg-forest-hover text-white font-medium text-[13px] lg:text-[15px] px-4 lg:px-6 min-h-[42px] lg:min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
                 >
-                  <span>নিজের মাপে বানান</span>
+                  <span>{t(locale, 'নিজের মাপে বানান', 'Order Custom Fit')}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </button>
                 <button
@@ -220,7 +239,7 @@ export function HomePage() {
                   onClick={() => navigate('/products')}
                   className="border border-forest text-forest bg-ivory-surface/80 hover:bg-forest-soft font-medium text-[13px] lg:text-[15px] px-4 lg:px-6 min-h-[42px] lg:min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap shrink-0 transition-colors"
                 >
-                  কালেকশন দেখুন
+                  {t(locale, 'কালেকশন দেখুন', 'Browse Collection')}
                 </button>
               </div>
             </div>
@@ -235,7 +254,11 @@ export function HomePage() {
             ) : (
               <img
                 src={HERO_PRIMARY_BANNER_SRC}
-                alt="বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — পাঞ্জাবি, জুব্বা, ব্লেজার, কোট ও কোটির সমন্বিত ডিসপ্লে"
+                alt={t(
+                  locale,
+                  'বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — পাঞ্জাবি, জুব্বা, ব্লেজার, কোট ও কোটির সমন্বিত ডিসপ্লে',
+                  'Bashundhara Fabrics & Tailors — bespoke panjabi, jubba, blazer, coat, and koti display',
+                )}
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}
                 className="w-full h-full object-cover object-[100%_top] select-none"
@@ -258,15 +281,29 @@ export function HomePage() {
                 <circle cx="17.5" cy="6.5" r="1.4" />
                 <path d="M18.6 5.4c1.6-1.4 3.4-.2 2.4 1.8-.9 1.9-3.9 2.3-4.6 5.1-.5 2 .7 3.8-.8 5.2" />
               </svg>
-              <span>{BRAND_DIRECTORY.primaryNameBn}</span>
+              <span>{t(locale, BRAND_DIRECTORY.primaryNameBn, 'Bashundhara Fabrics & Tailors')}</span>
             </p>
             <h1 className="font-display text-[28px] sm:text-[32px] font-bold leading-[1.2] text-ink mb-3">
-              আপনার মাপে,
-              <br />
-              আপনার পছন্দে
+              {locale === 'en' ? (
+                <>
+                  Tailored to You,
+                  <br />
+                  Styled Your Way
+                </>
+              ) : (
+                <>
+                  আপনার মাপে,
+                  <br />
+                  আপনার পছন্দে
+                </>
+              )}
             </h1>
             <p className="text-sm text-[#292929] leading-relaxed mb-5">
-              পাঞ্জাবি, জুব্বা, পায়জামা, কোট, ব্লেজার, কোটি, ব্লেজার প্যান্ট ও ফরমাল পোশাকের প্রিমিয়াম কাস্টম টেইলারিং।
+              {t(
+                locale,
+                'পাঞ্জাবি, জুব্বা, পায়জামা, কোট, ব্লেজার, কোটি, ব্লেজার প্যান্ট ও ফরমাল পোশাকের প্রিমিয়াম কাস্টম টেইলারিং।',
+                'Custom tailoring for panjabi, jubba, pajama, coat, blazer, koti, blazer pant, and formal shirts & trousers.',
+              )}
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
               <button
@@ -277,7 +314,7 @@ export function HomePage() {
                 }}
                 className="bg-forest hover:bg-forest-hover text-white font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
               >
-                <span>নিজের মাপে বানান</span>
+                <span>{t(locale, 'নিজের মাপে বানান', 'Order Custom Fit')}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
               <button
@@ -285,23 +322,27 @@ export function HomePage() {
                 onClick={() => navigate('/products')}
                 className="border border-forest text-forest bg-transparent hover:bg-forest-soft font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
               >
-                কালেকশন দেখুন
+                {t(locale, 'কালেকশন দেখুন', 'Browse Collection')}
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ০২ • আমাদের ৮টি পোশাক ও টেইলারিং সেবা */}
+      {/* ০২ • আমাদের ৯টি পোশাক ও টেইলারিং সেবা */}
       <section className="bg-ivory-surface border-t border-line">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-7 gap-3">
+        <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-10 md:py-14">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
             <div>
               <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
-                আমাদের ৮টি পোশাক ও টেইলারিং সেবা
+                {t(locale, 'আমাদের ৯টি পোশাকের ক্যাটাগরি', 'Our 9 Garment Categories')}
               </h2>
-              <p className="text-sm text-ink-muted mt-1.5 max-w-[60ch]">
-                পাঞ্জাবি ও পায়জামার কাপড়সহ দৈনন্দিন, উৎসব ও ফরমাল ব্যবহারের ৮ ধরনের পোশাক প্রস্তুতির সেবা।
+              <p className="text-sm text-ink-muted mt-1.5 max-w-[65ch]">
+                {t(
+                  locale,
+                  'শার্ট, প্যান্ট, পায়জামা, ব্লেজার, ব্লেজার প্যান্ট, কোটি, পাঞ্জাবি, জুব্বা ও শেরওয়ানি — সবগুলোর জন্য আলাদা ক্যাটালগ ও মাপ।',
+                  'Dedicated catalog items and tailoring measurements for shirts, pants, pajamas, blazers, blazer pants, kotis, panjabis, jubbas, and sherwanis.',
+                )}
               </p>
             </div>
             <button
@@ -309,8 +350,21 @@ export function HomePage() {
               onClick={() => navigate('/products')}
               className="text-sm font-medium text-forest hover:underline cursor-pointer whitespace-nowrap min-h-[44px] inline-flex items-center self-start sm:self-auto"
             >
-              সব পোশাক দেখুন
+              {t(locale, 'সব পোশাক দেখুন', 'View All Garments')}
             </button>
+          </div>
+
+          <div className="flex flex-wrap gap-2 mb-7">
+            {Object.entries(GARMENT_CATEGORY_LABELS).map(([slug, label]) => (
+              <button
+                key={slug}
+                type="button"
+                onClick={() => navigate(`/products?category=${slug}`)}
+                className="border border-line hover:border-forest hover:bg-forest-soft text-ink text-sm font-medium px-4 min-h-[40px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
+              >
+                {t(locale, label.bn, label.en)}
+              </button>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

@@ -22,6 +22,7 @@ import {
   UserRole,
 } from '../domain/types';
 import { tailorService } from '../services';
+import { AppLocale } from '../services/i18n';
 import {
   STORAGE_KEYS,
   readStorageJson,
@@ -74,6 +75,9 @@ interface AppContextValue {
   toast: string | null;
   showToast: (message: string) => void;
   clearToast: () => void;
+  locale: AppLocale;
+  setLocale: (next: AppLocale) => void;
+  toggleLocale: () => void;
 }
 
 const DEFAULT_DRAFT: CustomDraft = {
@@ -134,9 +138,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [cartError, setCartError] = useState<string | null>(null);
   const [draft, setDraftState] = useState<CustomDraft>(DEFAULT_DRAFT);
   const [toast, setToast] = useState<string | null>(null);
+  const [locale, setLocaleState] = useState<AppLocale>('bn');
 
-  // Hydrate custom draft after mount to prevent SSR/client hydration mismatch
+  // Hydrate custom draft and UI locale after mount to prevent SSR/client hydration mismatch
   useEffect(() => {
+    const savedPrefs = readStorageJson<{ locale?: string } | null>(STORAGE_KEYS.uiPrefs, null);
+    if (savedPrefs?.locale === 'en' || savedPrefs?.locale === 'bn') {
+      setLocaleState(savedPrefs.locale);
+    }
     const saved = readStorageJson<Partial<CustomDraft> | null>(STORAGE_KEYS.customDraft, null);
     if (!saved || typeof saved !== 'object') return;
     setDraftState({
@@ -146,6 +155,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       referencePhotoName: null,
     });
   }, []);
+
+  const setLocale = useCallback((next: AppLocale) => {
+    setLocaleState(next);
+    const existing = readStorageJson<Record<string, unknown>>(STORAGE_KEYS.uiPrefs, {});
+    writeStorageJson(STORAGE_KEYS.uiPrefs, { ...existing, locale: next });
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = next;
+    }
+  }, []);
+
+  const toggleLocale = useCallback(() => {
+    setLocale(locale === 'bn' ? 'en' : 'bn');
+  }, [locale, setLocale]);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -332,6 +354,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         toast,
         showToast,
         clearToast,
+        locale,
+        setLocale,
+        toggleLocale,
       }}
     >
       {children}

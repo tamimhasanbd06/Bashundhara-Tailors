@@ -26,6 +26,7 @@ import { DeskPrintModal } from '../desk/DeskPrintModal';
 import { MeasurementVerifyPanel } from '../desk/MeasurementVerifyPanel';
 import { InventoryFormsPanel } from '../desk/InventoryFormsPanel';
 import { getDeskPermissions } from '../desk/deskHelpers';
+import { ErpWorkspace } from '../erp/ErpWorkspace';
 
 type EmployeeTab = 'tasks' | 'measurements' | 'custody';
 
@@ -330,6 +331,8 @@ export function EmployeeDashboardSection() {
           }}
         />
       )}
+
+      <ErpWorkspace />
 
       <DemoNotice />
     </div>
