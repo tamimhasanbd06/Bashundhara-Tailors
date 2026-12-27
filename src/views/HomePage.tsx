@@ -18,6 +18,7 @@ import { tailorService } from '../services';
 import { GARMENT_CATEGORY_LABELS, t } from '../services/i18n';
 import { useApp } from '../state/AppContext';
 import { ProductSpriteTile } from '../components/home/HomeAssets';
+import { LuxuryLogoLoader } from '../components/ui/LuxuryLogoLoader';
 import {
   buildHomeDetailedFaqs,
   CORE_EIGHT_GARMENTS,
@@ -229,7 +230,7 @@ export function HomePage() {
                     resetDraft();
                     navigate('/custom-order');
                   }}
-                  className="bg-forest hover:bg-forest-hover text-white font-medium text-[13px] lg:text-[15px] px-4 lg:px-6 min-h-[42px] lg:min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                  className="bg-forest hover:bg-forest-hover text-white font-medium text-[13px] lg:text-[15px] px-4 lg:px-6 min-h-[42px] lg:min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors bt-btn-lift border border-gold/25 hover:border-gold/70"
                 >
                   <span>{t(locale, 'নিজের মাপে বানান', 'Order Custom Fit')}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -237,7 +238,7 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={() => navigate('/products')}
-                  className="border border-forest text-forest bg-ivory-surface/80 hover:bg-forest-soft font-medium text-[13px] lg:text-[15px] px-4 lg:px-6 min-h-[42px] lg:min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                  className="border border-forest text-forest bg-ivory-surface/85 hover:bg-forest-soft hover:border-gold font-medium text-[13px] lg:text-[15px] px-4 lg:px-6 min-h-[42px] lg:min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap shrink-0 transition-colors bt-btn-lift"
                 >
                   {t(locale, 'কালেকশন দেখুন', 'Browse Collection')}
                 </button>
@@ -312,7 +313,7 @@ export function HomePage() {
                   resetDraft();
                   navigate('/custom-order');
                 }}
-                className="bg-forest hover:bg-forest-hover text-white font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+                className="bg-forest hover:bg-forest-hover text-white font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors bt-btn-lift border border-gold/25 hover:border-gold/70"
               >
                 <span>{t(locale, 'নিজের মাপে বানান', 'Order Custom Fit')}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -320,7 +321,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate('/products')}
-                className="border border-forest text-forest bg-transparent hover:bg-forest-soft font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
+                className="border border-forest text-forest bg-transparent hover:bg-forest-soft hover:border-gold font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors bt-btn-lift"
               >
                 {t(locale, 'কালেকশন দেখুন', 'Browse Collection')}
               </button>
@@ -371,7 +372,7 @@ export function HomePage() {
             {CORE_EIGHT_GARMENTS.map((garment) => (
               <article
                 key={garment.id}
-                className="flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface hover:border-forest/70 transition-colors"
+                className="flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface bt-card-hover"
               >
                 <LocalCardImage
                   src={garment.imageSrc}
@@ -453,10 +454,12 @@ export function HomePage() {
               </button>
             </div>
           ) : loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" aria-busy="true">
-              {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-80 bg-ivory rounded-[14px] border border-line animate-pulse" />
-              ))}
+            <div className="border border-line rounded-[14px] bg-ivory/40 py-10">
+              <LuxuryLogoLoader
+                compact
+                labelBn="নির্বাচিত নকশা লোড হচ্ছে…"
+                labelEn="Loading Featured Designs…"
+              />
             </div>
           ) : products.length === 0 ? (
             <p className="text-ink-muted py-10 border border-line rounded-[14px] bg-ivory-surface text-center text-sm">
@@ -467,7 +470,7 @@ export function HomePage() {
               {products.map((product) => (
                 <article
                   key={product.id}
-                  className="flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface"
+                  className="flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface bt-card-hover"
                 >
                   {product.imageSrc ? (
                     <LocalCardImage
@@ -528,10 +531,12 @@ export function HomePage() {
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5" aria-busy="true">
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="h-56 bg-ivory rounded-[14px] border border-line animate-pulse" />
-              ))}
+            <div className="border border-line rounded-[14px] bg-ivory/40 py-10">
+              <LuxuryLogoLoader
+                compact
+                labelBn="কাপড়ের সংগ্রহ লোড হচ্ছে…"
+                labelEn="Loading Fabrics…"
+              />
             </div>
           ) : fabrics.length === 0 ? (
             <p className="text-ink-muted py-8 border border-line rounded-[14px] bg-ivory-surface text-center text-sm">
@@ -542,7 +547,7 @@ export function HomePage() {
               {fabrics.map((fab) => (
                 <article
                   key={fab.id}
-                  className="border border-line rounded-[14px] overflow-hidden bg-ivory-surface flex flex-col"
+                  className="border border-line rounded-[14px] overflow-hidden bg-ivory-surface flex flex-col bt-card-hover"
                 >
                   {fab.imageSrc ? (
                     <LocalCardImage

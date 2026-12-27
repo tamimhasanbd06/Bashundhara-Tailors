@@ -16,15 +16,17 @@ export function Button({
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
 }) {
   const styles = {
-    primary: 'bg-forest hover:bg-forest-hover text-white',
-    secondary: 'border border-forest text-forest bg-ivory-surface hover:bg-forest-soft',
-    danger: 'bg-danger text-white hover:opacity-90',
-    ghost: 'text-ink hover:bg-forest-soft',
+    primary:
+      'bg-forest hover:bg-forest-hover text-white border border-gold/30 hover:border-gold/70 shadow-sm hover:shadow-[0_8px_18px_-10px_rgba(15,61,46,0.45)]',
+    secondary:
+      'border border-gold-border text-forest bg-ivory-surface hover:bg-forest hover:text-white hover:border-forest',
+    danger: 'bg-danger text-white hover:opacity-92 border border-danger/20',
+    ghost: 'text-ink hover:bg-sand/70 hover:text-forest',
   }[variant];
 
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-[10px] text-sm font-medium whitespace-nowrap transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${styles} ${className}`}
+      className={`group inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-[10px] text-sm font-medium whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${styles} ${className}`}
       {...props}
     >
       {children}

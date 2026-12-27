@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { GlobalErrorView } from '../components/errors/GlobalErrorView';
+import { LuxuryLogoLoader } from '../components/ui/LuxuryLogoLoader';
 
 export default function RouteError({
   error,
@@ -10,6 +11,7 @@ export default function RouteError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const [retrying, setRetrying] = useState(false);
   const refId = useMemo(
     () => error.digest || `BT-ERR-${Date.now().toString(36).toUpperCase()}`,
     [error.digest],
@@ -20,5 +22,24 @@ export default function RouteError({
     console.error('Route error boundary triggered. Ref:', refId);
   }, [refId]);
 
-  return <GlobalErrorView kind="500" digest={refId} onRetry={() => reset()} />;
+  if (retrying) {
+    return (
+      <LuxuryLogoLoader
+        fullScreen
+        labelBn="পুনরায় লোড হচ্ছে…"
+        labelEn="Reconnecting Atelier…"
+      />
+    );
+  }
+
+  return (
+    <GlobalErrorView
+      kind="500"
+      digest={refId}
+      onRetry={() => {
+        setRetrying(true);
+        reset();
+      }}
+    />
+  );
 }

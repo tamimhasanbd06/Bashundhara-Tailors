@@ -1,22 +1,23 @@
 # Asset Audit & Cleanup Report
 
-**Generated:** 2026-12-27 (Part 5/5 Verification)  
-**Scope:** `public/` image assets checked against all references in `src/` and `database/`
+**Updated:** 2026-12-27 (Luxury Polish & Unused Asset Removal Pass)  
+**Scope:** `public/` image assets scanned against `src/`, `database/`, `planning/`, `next.config.mjs`, and `README.md`.
 
 ## Summary
-- **Total public image files:** 49
-- **Actively referenced files:** 46
-- **Unreferenced candidates (retained safely — zero deletions made):** 3
+- **Previous total public images:** 49
+- **Removed unused files:** 3 (**2.34 MB** reclaimed)
+- **Remaining active public images:** 46
 - **Broken image links across 42 normalized seed JSON tables:** 0
 
-## Unreferenced Candidates (Not Deleted)
-| Asset Path | Status | Reason Retained |
+## Removed Unused Assets
+| Asset Path | Size Reclaimed | Reason Removed |
 | --- | --- | --- |
-| `public/favicon.webp` | Retained | Browser/legacy favicon fallback |
-| `public/assets/aistudio/image_2a7c6667.png` | Retained | Archived design reference — verify manually before pruning |
-| `public/assets/aistudio/image_e80eba76.png` | Retained | Archived design reference — verify manually before pruning |
+| `public/assets/aistudio/image_2a7c6667.png` | `857,174 bytes` | Zero references in code, JSON seeds, CSS, docs, or metadata |
+| `public/assets/aistudio/image_e80eba76.png` | `1,453,753 bytes` | Zero references in code, JSON seeds, CSS, docs, or metadata |
+| `public/favicon.webp` | `32,486 bytes` | Unused (`src/app/layout.tsx` uses `/assets/brand-logo.webp` and `/icon.svg`) |
 
-## Protected Assets (Must Never Remove)
+## Protected Active Assets (Kept Intact)
 - Approved `21:9` sand-ivory hero banner: `public/assets/aistudio/image_2e2ac560.png`
 - Brand logo: `public/assets/brand-logo.webp`
-- All fabric swatches (`public/assets/fabrics/*`) and garment photographs (`public/assets/tailoring/*`) referenced by `database/seed/` and `src/server/seedData.ts`
+- App icon: `public/icon.svg`
+- All active fabric swatches (`public/assets/fabrics/*`) and garment photographs (`public/assets/tailoring/*`) referenced by `database/seed/` and `src/server/seedData.ts`
