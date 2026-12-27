@@ -157,7 +157,7 @@ export function HomePage() {
       {/* ০১ • একক ফুল-হাইট হিরো ব্যানার (কোনো স্লাইডার, অ্যারো বা ডট নেই — 21:9 অনুপাতে কাটা-মুক্ত) */}
       <section aria-label={t(locale, 'প্রধান ব্যানার', 'Main banner')} className="w-full bg-[#e9dcc4] border-b border-line overflow-hidden">
         {/* ডেস্কটপ ও ট্যাবলেট (md+): পূর্ণ প্রস্থে একক ব্যানার ছবি (1493×640 ≈ 21:9) ও বামে স্থির টেক্সট */}
-        <div className="hidden md:block relative w-full max-w-[1400px] mx-auto min-h-[340px] lg:min-h-[420px] aspect-[21/9] max-h-[780px] bg-[#e9dcc4] overflow-hidden">
+        <div className="hidden md:block relative w-full max-w-[var(--container-max-width)] mx-auto min-h-[340px] lg:min-h-[420px] aspect-[21/9] max-h-[780px] bg-[#e9dcc4] overflow-hidden">
           {heroImgFailed ? (
             <div className="absolute inset-0 bg-[#e9dcc4]" aria-hidden="true" />
           ) : (
@@ -181,7 +181,7 @@ export function HomePage() {
           />
 
           {/* বাম পাশে স্থির টেক্সট ও CTA (বাম দিকের প্রাকৃতিক খালি দেয়ালের ওপর) */}
-          <div className="relative z-10 h-full w-full max-w-[1280px] mx-auto px-5 lg:px-10 flex items-center">
+          <div className="relative z-10 h-full w-full max-w-[1280px] mx-auto px-5 md:px-6 lg:px-10 flex items-center">
             <div className="max-w-[295px] lg:max-w-[420px] xl:max-w-[480px] py-4 lg:py-6">
               <p className="inline-flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm font-medium text-forest mb-1.5 lg:mb-3">
                 <svg
@@ -330,7 +330,7 @@ export function HomePage() {
       </section>
 
       {/* ০২ • আমাদের ৯টি পোশাক ও টেইলারিং সেবা */}
-      <section className="bg-ivory-surface border-t border-line">
+      <section className="bg-ivory-surface border-t border-line/60">
         <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-10 md:py-14">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
             <div>
@@ -418,7 +418,7 @@ export function HomePage() {
       </section>
 
       {/* ০৩ • নির্বাচিত নকশা / জনপ্রিয় কালেকশন */}
-      <section className="bg-ivory-surface border-t border-line">
+      <section className="bg-ivory-surface border-t border-line/60">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
           <div className="flex items-end justify-between mb-6 gap-4">
             <div>
@@ -507,7 +507,7 @@ export function HomePage() {
       </section>
 
       {/* ০৪ • ফেব্রিক্স ও কাপড়ের সংগ্রহ */}
-      <section className="bg-ivory-surface border-t border-line">
+      <section className="bg-ivory-surface border-t border-line/60">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
           <div className="flex items-end justify-between mb-6 gap-4">
             <div>
@@ -580,7 +580,7 @@ export function HomePage() {
       </section>
 
       {/* ০৫ • কীভাবে অর্ডার করবেন (৪ ধাপ) */}
-      <section className="bg-ivory-surface border-t border-line">
+      <section className="bg-ivory-surface border-t border-line/60">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
             <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
@@ -612,7 +612,7 @@ export function HomePage() {
       </section>
 
       {/* ০৬ • কেন বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স? */}
-      <section className="bg-ivory-surface border-t border-line">
+      <section className="bg-ivory-surface border-t border-line/60">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
           <div className="mb-7 max-w-[60ch]">
             <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
@@ -638,7 +638,7 @@ export function HomePage() {
       </section>
 
       {/* ০৭ • প্রতিষ্ঠান পরিচিতি ও এলাকা (মাদানী নগর, সিদ্ধিরগঞ্জ) */}
-      <section className="bg-ivory-surface border-t border-line" aria-label="প্রতিষ্ঠান পরিচিতি ও এলাকা">
+      <section className="bg-ivory-surface border-t border-line/60" aria-label="প্রতিষ্ঠান পরিচিতি ও এলাকা">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
           <div className="border border-line rounded-[14px] bg-ivory-surface p-6 md:p-8 space-y-6">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-line pb-5">
@@ -740,7 +740,7 @@ export function HomePage() {
       </section>
 
       {/* ০৮ • দ্রুত অ্যাকশন ব্যানার (CTA) — ইউনিফাইড ব্যাকগ্রাউন্ডে সফট বর্ডারড কার্ড */}
-      <section className="bg-ivory-surface border-t border-line">
+      <section className="bg-ivory-surface border-t border-line/60">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
           <div className="border border-gold-border/80 rounded-[14px] bg-ivory-surface p-6 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-[58ch]">
@@ -776,7 +776,7 @@ export function HomePage() {
       </section>
 
       {/* ০৯ • বিস্তারিত FAQ (সচরাচর জিজ্ঞাসা) — ৮টি প্রশ্ন-উত্তর */}
-      <section className="bg-ivory-surface border-t border-line">
+      <section className="bg-ivory-surface border-t border-line/60">
         <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
           <div className="flex items-end justify-between mb-6 gap-4">
             <div>
