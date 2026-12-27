@@ -5,6 +5,7 @@ import {
   AuthRoleGroup,
   signSessionToken,
 } from '../../../../server/auth';
+import { checkRateLimit, clearRateLimit } from '../../../../server/rateLimit';
 
 export async function POST(req: NextRequest) {
   let body: { identifier?: unknown; password?: unknown; roleGroup?: unknown };
@@ -28,6 +29,19 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const ip =
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    req.headers.get('x-real-ip')?.trim() ||
+    'local';
+  const rateKey = `login:${ip}:${identifier.toLowerCase()}`;
+  const rate = checkRateLimit(rateKey, 12, 5 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'অনেকবার ভুল চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন। / Too many login attempts.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } },
+    );
+  }
+
   const user = await authenticateUser(identifier, password, roleGroup);
   if (!user) {
     return NextResponse.json(
@@ -36,6 +50,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  clearRateLimit(rateKey);
   const token = signSessionToken(user);
   const res = NextResponse.json({ user, server_auth: true, auth_mode: 'httpOnly_cookie' });
   attachSessionCookie(res, token);

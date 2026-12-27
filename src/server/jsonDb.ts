@@ -255,6 +255,25 @@ export const readRevokedSessions = () =>
 export const writeRevokedSessions = (d: RevokedSessionMap) =>
   writeJsonTable('revoked_sessions.json', d);
 
+export interface DbCustomerFabric {
+  id: string;
+  customer_id: string;
+  order_id: string;
+  order_no: string;
+  note_bn: string;
+  yards: number;
+  received_date: string;
+  status: 'in_custody' | 'used' | 'returned';
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export const readCustomerFabrics = () =>
+  readJsonTable<DbCustomerFabric[]>('customer_fabrics.json', () => []);
+export const writeCustomerFabrics = (d: DbCustomerFabric[]) =>
+  writeJsonTable('customer_fabrics.json', d);
+
 export const readGarments = () => readJsonTable<DbGarment[]>('garments.json', buildGarmentsSeed);
 export const readFabrics = () => readJsonTable<DbFabric[]>('fabrics.json', buildFabricsSeed);
 export const writeFabrics = (d: DbFabric[]) => writeJsonTable('fabrics.json', d);

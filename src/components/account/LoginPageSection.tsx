@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { ArrowRight, KeyRound, RotateCcw, ShieldAlert } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, KeyRound, RotateCcw, ShieldAlert } from 'lucide-react';
 import { tailorService } from '../../services';
 import { DemoAuthAccountPreview } from '../../services/contracts';
 import { UserRole } from '../../domain/types';
@@ -20,7 +20,11 @@ import {
  * একক ডেমো প্রবেশ উৎস: src/data/auth-users.json (tailorService পোর্টের মাধ্যমে)।
  * সফল সেশন কেন্দ্রীয় স্টোরেজ সহায়ক দিয়ে ব্রাউজারে সংরক্ষিত থাকে।
  */
-export function LoginPageSection() {
+export function LoginPageSection({
+  defaultRoleGroup = 'all',
+}: {
+  defaultRoleGroup?: 'all' | 'admin' | 'employee' | 'customer';
+} = {}) {
   const {
     route,
     navigate,
@@ -35,9 +39,12 @@ export function LoginPageSection() {
   } = useApp();
 
   const [demoAccounts, setDemoAccounts] = useState<DemoAuthAccountPreview[]>([]);
-  const [roleGroupTab, setRoleGroupTab] = useState<'all' | 'admin' | 'employee' | 'customer'>('all');
+  const [roleGroupTab, setRoleGroupTab] = useState<'all' | 'admin' | 'employee' | 'customer'>(
+    defaultRoleGroup,
+  );
   const [identifier, setIdentifier] = useState('');
   const [pin, setPin] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -291,29 +298,44 @@ export function LoginPageSection() {
           </h2>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 border-b border-line pb-3">
-          {([
-            ['all', 'সব ভূমিকা', 'All Roles'],
-            ['admin', 'অ্যাডমিন', 'Admin'],
-            ['employee', 'এমপ্লয়ি', 'Employee'],
-            ['customer', 'কাস্টমার', 'Customer'],
-          ] as const).map(([key, bn, en]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => {
-                setRoleGroupTab(key);
-                setError(null);
-              }}
-              className={`px-3.5 min-h-[38px] rounded-[8px] text-xs sm:text-sm font-medium cursor-pointer transition-colors ${
-                roleGroupTab === key
-                  ? 'bg-forest text-white'
-                  : 'text-ink-muted hover:text-ink hover:bg-forest-soft/70'
-              }`}
-            >
-              {t(locale, bn, en)}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+          <div className="flex flex-wrap gap-1.5">
+            {([
+              ['all', 'সব ভূমিকা', 'All Roles'],
+              ['admin', 'অ্যাডমিন', 'Admin'],
+              ['employee', 'এমপ্লয়ি', 'Employee'],
+              ['customer', 'কাস্টমার', 'Customer'],
+            ] as const).map(([key, bn, en]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setRoleGroupTab(key);
+                  setError(null);
+                }}
+                className={`px-3.5 min-h-[40px] rounded-[8px] text-xs sm:text-sm font-medium cursor-pointer transition-colors ${
+                  roleGroupTab === key
+                    ? 'bg-forest text-white'
+                    : 'text-ink-muted hover:text-ink hover:bg-forest-soft/70'
+                }`}
+              >
+                {t(locale, bn, en)}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <a href="/login/admin" className="text-forest underline underline-offset-4 hover:text-forest-hover">
+              {t(locale, 'অ্যাডমিন পোর্টাল', 'Admin Login')}
+            </a>
+            <span className="text-line-strong">/</span>
+            <a href="/login/employee" className="text-forest underline underline-offset-4 hover:text-forest-hover">
+              {t(locale, 'এমপ্লয়ি পোর্টাল', 'Employee Login')}
+            </a>
+            <span className="text-line-strong">/</span>
+            <a href="/login/customer" className="text-forest underline underline-offset-4 hover:text-forest-hover">
+              {t(locale, 'কাস্টমার পোর্টাল', 'Customer Login')}
+            </a>
+          </div>
         </div>
 
         <form onSubmit={(e) => void handleCredentialSubmit(e)} noValidate className="space-y-4">
@@ -327,16 +349,30 @@ export function LoginPageSection() {
               required
               autoComplete="username"
             />
-            <CustomInput
-              label={t(locale, 'পাসওয়ার্ড', 'Password')}
-              type="password"
-              maxLength={128}
-              placeholder={t(locale, 'আপনার পাসওয়ার্ড লিখুন', 'Enter your password')}
-              value={pin}
-              onValueChange={setPin}
-              required
-              autoComplete="current-password"
-            />
+            <div className="relative">
+              <CustomInput
+                label={t(locale, 'পাসওয়ার্ড', 'Password')}
+                type={showPassword ? 'text' : 'password'}
+                maxLength={128}
+                placeholder={t(locale, 'আপনার পাসওয়ার্ড লিখুন', 'Enter your password')}
+                value={pin}
+                onValueChange={setPin}
+                required
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={
+                  showPassword
+                    ? t(locale, 'পাসওয়ার্ড লুকান', 'Hide password')
+                    : t(locale, 'পাসওয়ার্ড দেখুন', 'Show password')
+                }
+                className="absolute right-1.5 bottom-[2px] inline-flex items-center justify-center min-h-[42px] min-w-[42px] rounded-[8px] text-ink-muted hover:text-ink hover:bg-forest-soft/60 cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
