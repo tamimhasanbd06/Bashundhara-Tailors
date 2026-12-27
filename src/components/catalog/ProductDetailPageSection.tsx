@@ -6,6 +6,7 @@ import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { ProductSpriteTile } from '../home/HomeAssets';
+import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
 import {
   APPROVED_MEASUREMENT_METHODS,
   buildCustomOrderHref,
@@ -121,25 +122,15 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10" aria-busy="true">
-        <div className="h-8 w-40 bg-forest-soft/60 rounded-[8px] mb-6 animate-pulse" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-          <div className="w-full aspect-square bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
-          <div className="space-y-4 border border-line rounded-[14px] bg-ivory-surface p-6 md:p-8">
-            <div className="h-4 w-32 bg-forest-soft/60 rounded animate-pulse" />
-            <div className="h-9 w-3/4 bg-forest-soft/60 rounded animate-pulse" />
-            <div className="h-16 w-full bg-forest-soft/40 rounded animate-pulse" />
-            <div className="h-44 w-full bg-forest-soft/40 rounded animate-pulse" />
-            <div className="h-12 w-full bg-forest-soft/70 rounded-[10px] animate-pulse" />
-          </div>
-        </div>
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14" aria-busy="true">
+        <LuxuryLogoLoader labelBn="পোশাকের বিবরণ লোড হচ্ছে…" labelEn="Loading Garment…" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10">
         {backButton}
         <div
           role="alert"
@@ -162,7 +153,7 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
 
   if (!product) {
     return (
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-12 text-center space-y-4">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-16 text-center space-y-4">
         <p className="text-xs font-medium text-forest">৪০৪ · পোশাক পাওয়া যায়নি</p>
         <h1 className="font-display text-3xl font-bold text-ink">পোশাকটি খুঁজে পাওয়া যায়নি</h1>
         <p className="text-sm text-ink-muted max-w-md mx-auto">
@@ -186,12 +177,15 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
   const checklist = template ? buildMeasurementChecklist(template) : null;
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 bt-fade-in">
       {backButton}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
         {/* উপাদান ০১ • ছবি */}
-        <section aria-label="পোশাকের ছবি" className="space-y-3">
+        <section
+          aria-label="পোশাকের ছবি"
+          className="space-y-3 md:sticky md:top-[calc(var(--header-height)+24px)]"
+        >
           <div className="relative rounded-[14px] overflow-hidden border border-line bg-ivory-surface">
             <ProductSpriteTile
               cell={spriteCell}
@@ -367,9 +361,9 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
 
             <div className="border-t border-line pt-4 space-y-2.5">
               <h3 className="text-xs font-semibold text-ink">মাপ দেওয়ার অনুমোদিত পদ্ধতি (২টি)</h3>
-              <ul className="space-y-2 text-xs text-ink-muted leading-relaxed">
+              <ul className="divide-y divide-line text-xs text-ink-muted leading-relaxed">
                 {APPROVED_MEASUREMENT_METHODS.map((method) => (
-                  <li key={method.id} className="border-l-2 border-forest pl-3">
+                  <li key={method.id} className="py-2.5 first:pt-1 last:pb-0">
                     <span className="font-semibold text-ink">{method.titleBn}: </span>
                     <span>{method.descBn}</span>
                   </li>
@@ -395,7 +389,7 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
             }
           }}
         >
-          <div className="w-full max-w-[680px] rounded-[14px] border border-line bg-ivory-surface overflow-hidden">
+          <div className="bt-panel-in w-full max-w-[680px] rounded-[14px] border border-gold-border/70 bg-ivory-surface shadow-[var(--shadow-elevated)] overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-line">
               <div className="min-w-0">
                 <p className="font-semibold text-sm text-ink truncate">{product.nameBn}</p>
@@ -413,7 +407,7 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
-            <div className="bg-[#ebe2d1]">
+            <div className="bg-sand/60">
               <ProductSpriteTile
                 cell={spriteCell}
                 alt={`${product.nameBn} — বড় প্রিভিউ`}

@@ -39,7 +39,7 @@ export function PolicyPageSection({
   }, [loadPolicy]);
 
   return (
-    <div className="max-w-[900px] mx-auto px-4 md:px-6 py-10 space-y-6">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-6">
       {/* নীতিমালা পরিবর্তন বার */}
       <nav
         aria-label="নীতিমালা তালিকা"

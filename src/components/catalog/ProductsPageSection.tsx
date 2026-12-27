@@ -6,6 +6,7 @@ import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { CustomSelect, CustomSelectOption } from '../forms';
 import { ProductSpriteTile } from '../home/HomeAssets';
+import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
 import {
   buildCatalogQueryString,
   CATALOG_COLOR_OPTIONS,
@@ -135,11 +136,11 @@ export function ProductsPageSection() {
   const activeFilterCount = countActiveCatalogFilters(filters);
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12 bt-fade-in">
       {/* শিরোনাম */}
-      <div className="mb-6">
-        <h1 className="font-display text-3xl font-bold text-ink mb-2">সকল পোশাক</h1>
-        <p className="text-sm text-ink-muted">
+      <div className="mb-7 space-y-1.5">
+        <h1 className="font-display text-3xl md:text-4xl font-bold text-ink">সকল পোশাক</h1>
+        <p className="text-sm md:text-base text-ink-muted max-w-[65ch]">
           ধরন, রং ও সর্বোচ্চ সেলাই মজুরি দিয়ে খুঁজুন। কাপড়ের দাম আলাদাভাবে হিসাব করা হয়।
         </p>
       </div>
@@ -292,13 +293,8 @@ export function ProductsPageSection() {
             </button>
           </div>
         ) : loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true">
-            {[1, 2, 3].map((n) => (
-              <div
-                key={n}
-                className="h-96 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse"
-              />
-            ))}
+          <div className="border border-line rounded-[14px] bg-ivory-surface/80 py-14" aria-busy="true">
+            <LuxuryLogoLoader compact labelBn="পোশাকের তালিকা লোড হচ্ছে…" labelEn="Loading Garments…" />
           </div>
         ) : products.length === 0 ? (
           <div className="py-16 px-4 text-center border border-line rounded-[14px] bg-ivory-surface">
@@ -324,12 +320,12 @@ export function ProductsPageSection() {
                   className="group bt-card-hover flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface"
                 >
                   {product.imageSrc ? (
-                    <div className="relative w-full aspect-square overflow-hidden bg-forest-soft/30">
+                    <div className="relative w-full aspect-square overflow-hidden bg-sand/40 border-b border-line/70">
                       <img
                         src={product.imageSrc}
                         alt={product.nameBn}
                         loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="bt-img-zoom w-full h-full object-cover"
                       />
                     </div>
                   ) : (
@@ -341,7 +337,7 @@ export function ProductsPageSection() {
                     />
                   )}
                   <div className="p-5 flex flex-col flex-1">
-                    <div className="text-xs text-ink-muted mb-1">
+                    <div className="text-xs text-ink-muted mb-1 tabular-nums">
                       {product.code} · {product.styleGroupBn ?? product.categoryLabelBn} · {product.colorBn}
                     </div>
                     <h2 className="font-semibold text-lg text-ink mb-1">{product.nameBn}</h2>
@@ -353,7 +349,7 @@ export function ProductsPageSection() {
                       <button
                         type="button"
                         onClick={() => navigate(`/products/${product.slug}`)}
-                        className="w-full bg-forest hover:bg-forest-hover text-white min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer transition-colors"
+                        className="bt-btn-lift w-full bg-forest hover:bg-forest-hover text-white border border-gold/25 hover:border-gold/70 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer transition-colors"
                       >
                         বিস্তারিত
                       </button>

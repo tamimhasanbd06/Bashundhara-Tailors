@@ -6,6 +6,7 @@ import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { CustomSelect } from '../forms';
+import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
 import {
   calculateStitchingEstimate,
   EMBROIDERY_EXTRA_MINOR,
@@ -64,11 +65,11 @@ export function PricingPageSection() {
   });
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 space-y-10">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12 space-y-10 bt-fade-in">
       {/* শিরোনাম */}
       <div className="space-y-2">
-        <h1 className="font-display text-3xl font-bold text-ink">সেবা ও মজুরির তালিকা</h1>
-        <p className="text-sm text-ink-muted max-w-2xl">
+        <h1 className="font-display text-3xl md:text-4xl font-bold text-ink">সেবা ও মজুরির তালিকা</h1>
+        <p className="text-sm md:text-base text-ink-muted max-w-[65ch]">
           শুধু সেলাই মজুরি ও অতিরিক্ত কাজের নমুনা হার। কাপড়ের দাম আলাদাভাবে যোগ হয় এবং চূড়ান্ত মূল্য ও তারিখ দোকান পর্যালোচনার পর নিশ্চিত করবে।
         </p>
       </div>
@@ -91,7 +92,9 @@ export function PricingPageSection() {
             </button>
           </div>
         ) : loading ? (
-          <div className="h-56 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" aria-busy="true" />
+          <div className="border border-line rounded-[14px] bg-ivory-surface/80 py-14" aria-busy="true">
+            <LuxuryLogoLoader compact labelBn="মজুরির তালিকা লোড হচ্ছে…" labelEn="Loading Rates…" />
+          </div>
         ) : products.length === 0 ? (
           <div className="py-12 px-4 text-center border border-line rounded-[14px] bg-ivory-surface text-sm text-ink-muted">
             বর্তমানে কোনো প্রকাশিত সেবার তালিকা নেই।
@@ -249,11 +252,11 @@ export function PricingPageSection() {
           </div>
 
           {/* নীতি নোট */}
-          <div className="border border-line rounded-[14px] bg-ivory-surface p-6 space-y-4">
+          <div className="border border-line rounded-[14px] bg-ivory-surface p-6 md:p-8 space-y-4 shadow-[var(--shadow-card)]">
             <h2 className="font-display text-xl font-bold text-ink">হিসাব ও সেবার নীতি</h2>
-            <div className="space-y-4">
+            <div className="divide-y divide-line">
               {PRICING_POLICY_NOTES.map((note) => (
-                <div key={note.id} className="border-l-2 border-forest pl-4 space-y-1">
+                <div key={note.id} className="py-3.5 first:pt-1 last:pb-0 space-y-1">
                   <h3 className="text-sm font-semibold text-ink">{note.titleBn}</h3>
                   <p className="text-xs text-ink-muted leading-relaxed">{note.bodyBn}</p>
                 </div>

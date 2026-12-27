@@ -96,9 +96,10 @@ function LocalCardImage({
       <img
         src={src}
         alt={alt}
+        loading="lazy"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="w-full h-full object-cover object-center select-none"
+        className="bt-img-zoom w-full h-full object-cover object-center select-none"
       />
     </div>
   );
@@ -181,8 +182,8 @@ export function HomePage() {
             className="pointer-events-none absolute inset-y-0 left-0 w-[46%] lg:w-[44%] bg-gradient-to-r from-[#ece1cb]/85 via-[#ece1cb]/45 to-transparent"
           />
 
-          {/* বাম পাশে স্থির টেক্সট ও CTA (বাম দিকের প্রাকৃতিক খালি দেয়ালের ওপর) */}
-          <div className="relative z-10 h-full w-full max-w-[1280px] mx-auto px-5 md:px-6 lg:px-10 flex items-center">
+          {/* বাম পাশে স্থির টেক্সট ও CTA (বাম দিকের প্রাকৃতিক খালি দেয়ালের ওপর — নেভবারের সাথে একই ১৪০০px অ্যালাইনমেন্ট) */}
+          <div className="relative z-10 h-full w-full max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 flex items-center">
             <div className="max-w-[295px] lg:max-w-[420px] xl:max-w-[480px] py-4 lg:py-6">
               <p className="inline-flex items-center gap-1.5 lg:gap-2 text-xs lg:text-sm font-medium text-forest mb-1.5 lg:mb-3">
                 <svg
@@ -331,8 +332,8 @@ export function HomePage() {
       </section>
 
       {/* ০২ • আমাদের ৯টি পোশাক ও টেইলারিং সেবা */}
-      <section className="bg-ivory-surface border-t border-line/60">
-        <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-10 md:py-14">
+      <section className="bg-ivory-surface border-t border-line/70">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-16">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
             <div>
               <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
@@ -368,11 +369,11 @@ export function HomePage() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
             {CORE_EIGHT_GARMENTS.map((garment) => (
               <article
                 key={garment.id}
-                className="flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface bt-card-hover"
+                className="group flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface bt-card-hover"
               >
                 <LocalCardImage
                   src={garment.imageSrc}
@@ -419,8 +420,8 @@ export function HomePage() {
       </section>
 
       {/* ০৩ • নির্বাচিত নকশা / জনপ্রিয় কালেকশন */}
-      <section className="bg-ivory-surface border-t border-line/60">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+      <section className="bt-editorial-wash border-t border-line/70">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-16">
           <div className="flex items-end justify-between mb-6 gap-4">
             <div>
               <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
@@ -466,11 +467,11 @@ export function HomePage() {
               বর্তমানে কোনো প্রকাশিত পোশাক নেই।
             </p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
               {products.map((product) => (
                 <article
                   key={product.id}
-                  className="flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface bt-card-hover"
+                  className="group flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface bt-card-hover"
                 >
                   {product.imageSrc ? (
                     <LocalCardImage
@@ -510,8 +511,8 @@ export function HomePage() {
       </section>
 
       {/* ০৪ • ফেব্রিক্স ও কাপড়ের সংগ্রহ */}
-      <section className="bg-ivory-surface border-t border-line/60">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+      <section className="bg-ivory-surface border-t border-line/70">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-16">
           <div className="flex items-end justify-between mb-6 gap-4">
             <div>
               <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
@@ -543,11 +544,11 @@ export function HomePage() {
               বর্তমানে কোনো প্রকাশিত কাপড় নেই।
             </p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 lg:gap-6">
               {fabrics.map((fab) => (
                 <article
                   key={fab.id}
-                  className="border border-line rounded-[14px] overflow-hidden bg-ivory-surface flex flex-col bt-card-hover"
+                  className="group border border-line rounded-[14px] overflow-hidden bg-ivory-surface flex flex-col bt-card-hover"
                 >
                   {fab.imageSrc ? (
                     <LocalCardImage
@@ -585,9 +586,9 @@ export function HomePage() {
       </section>
 
       {/* ০৫ • কীভাবে অর্ডার করবেন (৪ ধাপ) */}
-      <section className="bg-ivory-surface border-t border-line/60">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+      <section className="bt-editorial-wash border-t border-line/70">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-16">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
             <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
               কীভাবে অর্ডার করবেন
             </h2>
@@ -599,13 +600,13 @@ export function HomePage() {
               মাপের নিয়ম দেখুন
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
             {ORDER_STEPS_FOUR.map((step) => (
               <div
                 key={step.noBn}
-                className="bg-ivory-surface border border-line rounded-[14px] p-5 flex flex-col"
+                className="bg-ivory-surface border border-line rounded-[14px] p-6 flex flex-col bt-card-hover"
               >
-                <span className="text-sm font-bold text-forest tabular-nums mb-2">
+                <span className="font-display text-lg font-semibold text-gold-hover tabular-nums mb-3">
                   {step.noBn}
                 </span>
                 <h3 className="font-semibold text-lg text-ink mb-1.5">{step.titleBn}</h3>
@@ -617,8 +618,8 @@ export function HomePage() {
       </section>
 
       {/* ০৬ • কেন বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স? */}
-      <section className="bg-ivory-surface border-t border-line/60">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+      <section className="bg-ivory-surface border-t border-line/70">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-16">
           <div className="mb-7 max-w-[60ch]">
             <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
               কেন {BRAND_DIRECTORY.primaryNameBn}?
@@ -643,9 +644,9 @@ export function HomePage() {
       </section>
 
       {/* ০৭ • প্রতিষ্ঠান পরিচিতি ও এলাকা (মাদানী নগর, সিদ্ধিরগঞ্জ) */}
-      <section className="bg-ivory-surface border-t border-line/60" aria-label="প্রতিষ্ঠান পরিচিতি ও এলাকা">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
-          <div className="border border-line rounded-[14px] bg-ivory-surface p-6 md:p-8 space-y-6">
+      <section className="bt-editorial-wash border-t border-line/70" aria-label="প্রতিষ্ঠান পরিচিতি ও এলাকা">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-16">
+          <div className="border border-line rounded-[14px] bg-ivory-surface p-6 md:p-8 lg:p-10 space-y-6 shadow-[var(--shadow-card)]">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-line pb-5">
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-forest mt-1 shrink-0" aria-hidden="true" />
@@ -744,10 +745,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ০৮ • দ্রুত অ্যাকশন ব্যানার (CTA) — ইউনিফাইড ব্যাকগ্রাউন্ডে সফট বর্ডারড কার্ড */}
-      <section className="bg-ivory-surface border-t border-line/60">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
-          <div className="border border-gold-border/80 rounded-[14px] bg-ivory-surface p-6 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      {/* ০৮ • দ্রুত অ্যাকশন ব্যানার (CTA) — ইউনিফাইড ব্যাকগ্রাউন্ডে সফট গোল্ড-হেয়ারলাইন কার্ড */}
+      <section className="bg-ivory-surface border-t border-line/70">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-16">
+          <div className="bt-editorial-wash border border-gold-border/90 rounded-[14px] p-6 md:p-10 lg:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[var(--shadow-card)]">
             <div className="space-y-2 max-w-[58ch]">
               <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">
                 কাপড় আপনার হোক বা আমাদের—মাপমতো তৈরি করুন আজই
@@ -763,7 +764,7 @@ export function HomePage() {
                   resetDraft();
                   navigate('/custom-order');
                 }}
-                className="bg-forest hover:bg-forest-hover text-white font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap transition-colors"
+                className="bt-btn-lift bg-forest hover:bg-forest-hover text-white font-medium px-6 min-h-[48px] rounded-[10px] border border-gold/30 hover:border-gold/70 cursor-pointer inline-flex items-center gap-2 whitespace-nowrap transition-colors"
               >
                 <span>কাস্টম অর্ডার করুন</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -771,7 +772,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate('/measure')}
-                className="border border-forest text-forest bg-ivory-surface hover:bg-forest-soft/50 font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
+                className="bt-btn-lift border border-forest text-forest bg-ivory-surface hover:bg-forest-soft/60 hover:border-gold font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
               >
                 মাপ প্রদান করুন
               </button>
@@ -781,8 +782,8 @@ export function HomePage() {
       </section>
 
       {/* ০৯ • বিস্তারিত FAQ (সচরাচর জিজ্ঞাসা) — ৮টি প্রশ্ন-উত্তর */}
-      <section className="bg-ivory-surface border-t border-line/60">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 md:py-14">
+      <section className="bt-editorial-wash border-t border-line/70">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-16">
           <div className="flex items-end justify-between mb-6 gap-4">
             <div>
               <h2 className="font-display text-2xl md:text-3xl font-bold text-ink">

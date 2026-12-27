@@ -196,7 +196,7 @@ export function GalleryPageSection({ onNavigate }: { onNavigate: (to: string) =>
   };
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 space-y-12">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12 space-y-12 bt-fade-in">
       {/* শিরোনাম */}
       <header className="space-y-3">
         <p className="text-xs font-semibold text-forest">
@@ -426,7 +426,7 @@ export function GalleryPageSection({ onNavigate }: { onNavigate: (to: string) =>
             if (e.target === e.currentTarget) closePreview();
           }}
         >
-          <div className="w-full max-w-[820px] rounded-[16px] bg-ivory-surface border border-line overflow-hidden shadow-2xl">
+          <div className="bt-panel-in w-full max-w-[820px] rounded-[16px] bg-ivory-surface border border-gold-border/70 overflow-hidden shadow-[var(--shadow-elevated)]">
             <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-line">
               <div className="min-w-0">
                 <p className="text-xs text-ink-muted">{activeAsset.categoryLabelBn} · নমুনা</p>
@@ -445,13 +445,13 @@ export function GalleryPageSection({ onNavigate }: { onNavigate: (to: string) =>
               </button>
             </div>
 
-            <div className="bg-[#EFE8DA]">
+            <div className="bg-sand/60">
               <TailorAssetImage
                 assetId={activeAsset.id}
                 priority
                 showSampleTag
                 className="w-full aspect-[4/3] max-h-[58vh]"
-                imgClassName="object-contain bg-[#EFE8DA]"
+                imgClassName="object-contain bg-sand/60"
               />
             </div>
 

@@ -43,7 +43,7 @@ export function FaqPageSection({ onNavigate }: { onNavigate: (to: string) => voi
   const hasFilters = topic !== 'all' || query.trim().length > 0;
 
   return (
-    <div className="max-w-[900px] mx-auto px-4 md:px-6 py-10 space-y-6">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-6">
       <header className="space-y-2">
         <p className="text-xs font-semibold text-forest">সহায়তা কেন্দ্র</p>
         <h1 className="font-display text-3xl md:text-4xl font-bold text-ink">প্রশ্নোত্তর</h1>

@@ -358,7 +358,7 @@ export function DeskPageSection() {
   return (
     <>
       <div
-        className={`max-w-[1240px] mx-auto px-4 md:px-6 py-10 space-y-8 ${
+        className={`max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8 ${
           isPrintOpen ? 'no-print' : ''
         }`}
       >

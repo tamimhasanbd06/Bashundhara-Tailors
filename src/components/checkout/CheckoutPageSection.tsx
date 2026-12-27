@@ -78,7 +78,7 @@ export function CheckoutPageSection() {
 
   if (cartLoading && cart.length === 0) {
     return (
-      <div className="max-w-[1000px] mx-auto px-4 md:px-6 py-10 space-y-6" aria-busy="true">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-6" aria-busy="true">
         <div className="h-9 w-72 bg-forest-soft/60 rounded animate-pulse" />
         <div className="h-64 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
       </div>
@@ -145,7 +145,7 @@ export function CheckoutPageSection() {
   };
 
   return (
-    <div className="max-w-[1000px] mx-auto px-4 md:px-6 py-10 space-y-6">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-6">
       <button
         type="button"
         onClick={() => navigate('/cart')}

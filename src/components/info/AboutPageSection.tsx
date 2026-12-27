@@ -9,7 +9,7 @@ import { getApprovedMeasurementNoteBn } from './infoHelpers';
  */
 export function AboutPageSection({ onNavigate }: { onNavigate: (to: string) => void }) {
   return (
-    <div className="max-w-[960px] mx-auto px-4 md:px-6 py-10 space-y-8">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
       <header className="space-y-3">
         <p className="text-xs font-semibold text-forest">আমাদের সম্পর্কে</p>
         <h1 className="font-display text-3xl md:text-4xl font-bold text-ink">

@@ -51,7 +51,7 @@ export function TrackOrderPageSection() {
   };
 
   return (
-    <div className="max-w-[820px] mx-auto px-4 md:px-6 py-10 space-y-6">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-6">
       <div className="space-y-2">
         <h1 className="font-display text-3xl font-bold text-ink">অর্ডার অনুসন্ধান</h1>
         <p className="text-sm text-ink-muted leading-relaxed">

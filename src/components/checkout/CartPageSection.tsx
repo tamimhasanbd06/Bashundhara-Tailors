@@ -75,7 +75,7 @@ export function CartPageSection() {
 
   if (cartLoading && cart.length === 0) {
     return (
-      <div className="max-w-[1100px] mx-auto px-4 md:px-6 py-10 space-y-6" aria-busy="true">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-6" aria-busy="true">
         <div className="h-9 w-56 bg-forest-soft/60 rounded animate-pulse" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-4">
@@ -116,7 +116,7 @@ export function CartPageSection() {
   }
 
   return (
-    <div className="max-w-[1100px] mx-auto px-4 md:px-6 py-10 space-y-8">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-bold text-ink">অর্ডার ব্যাগ</h1>

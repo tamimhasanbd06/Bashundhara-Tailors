@@ -126,7 +126,7 @@ export function SiteHeader({
   const moreActive = [...secondaryLinks, ...portalLinks].some((l) => isRouteActive(currentPath, l.path));
 
   return (
-    <header className="sticky top-0 z-40 bg-ivory-surface border-b border-line no-print">
+    <header className="sticky top-0 z-40 bg-ivory-surface/95 backdrop-blur-md border-b border-line/90 shadow-[0_1px_0_rgba(200,184,154,0.28)] no-print">
       <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 min-h-[var(--header-height)] py-2 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
         {/* বাঁয়ে: মোবাইল মেনু বোতাম + রেসপন্সিভ লোগো */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
@@ -171,10 +171,10 @@ export function SiteHeader({
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(item.path)}
-                className={`min-h-[44px] px-1 py-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors border-b-2 ${
+                className={`bt-nav-link min-h-[44px] px-1 py-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   active
-                    ? 'text-forest border-forest font-semibold'
-                    : 'text-ink-muted border-transparent hover:text-ink hover:border-line-strong'
+                    ? 'text-forest font-semibold'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {label}
@@ -190,15 +190,15 @@ export function SiteHeader({
               aria-haspopup="menu"
               aria-controls="bt-desktop-more-menu"
               onClick={() => setMoreOpen((prev) => !prev)}
-              className={`min-h-[44px] px-2 py-2 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors border-b-2 ${
+              className={`bt-nav-link min-h-[44px] px-2 py-2 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 moreOpen || moreActive
-                  ? 'text-forest border-forest font-semibold'
-                  : 'text-ink-muted border-transparent hover:text-ink hover:border-line-strong'
+                  ? 'text-forest font-semibold'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               <span>{t(locale, 'আরও', 'More')}</span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform ${moreOpen ? 'rotate-180' : ''}`}
+                className={`w-4 h-4 transition-transform duration-200 ${moreOpen ? 'rotate-180' : ''}`}
                 aria-hidden="true"
               />
             </button>
@@ -208,7 +208,7 @@ export function SiteHeader({
                 id="bt-desktop-more-menu"
                 role="menu"
                 aria-label={t(locale, 'অতিরিক্ত লিংক ও পোর্টাল', 'More links and portals')}
-                className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-var(--header-height)-16px)] overflow-y-auto overscroll-contain bg-ivory-surface border border-line rounded-[12px] shadow-lg p-2 z-50"
+                className="bt-panel-in absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-var(--header-height)-16px)] overflow-y-auto overscroll-contain bg-ivory-surface/98 backdrop-blur-md border border-gold-border/70 rounded-[14px] shadow-[var(--shadow-elevated)] p-2 z-50"
               >
                 <div className="space-y-0.5">
                   {secondaryLinks.map((link) => {

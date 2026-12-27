@@ -150,13 +150,13 @@ export function MobileMenu({
           aria-label={t(locale, 'মোবাইল মেনু', 'Mobile menu')}
         >
           <div
-            className="fixed inset-0 bg-obsidian/60"
+            className="fixed inset-0 bg-obsidian/55 backdrop-blur-[2px]"
             aria-hidden="true"
             onClick={handleCloseWithFocus}
           />
           <div
             ref={drawerRef}
-            className="relative z-10 w-80 max-w-[85vw] bg-ivory-surface h-full max-h-[100dvh] flex flex-col border-r border-line shadow-xl"
+            className="bt-fade-in relative z-10 w-80 max-w-[85vw] bg-ivory-surface h-full max-h-[100dvh] flex flex-col border-r border-gold-border/70 shadow-[var(--shadow-elevated)]"
           >
             <div className="flex items-center justify-between px-4 min-h-[var(--header-height)] border-b border-line shrink-0">
               <BrandLogo width={112} brandName={brandName} fluid className="w-[100px] sm:w-[116px]" />

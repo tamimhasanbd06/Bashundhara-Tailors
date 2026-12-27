@@ -200,7 +200,7 @@ export function AdminDashboardSection() {
   };
 
   return (
-    <div className="max-w-[1240px] mx-auto px-4 md:px-6 py-8 md:py-10 space-y-6 bt-fade-in">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-8 md:py-10 space-y-6 bt-fade-in">
       {/* শিরোনাম */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-line pb-5">
         <div className="space-y-1">

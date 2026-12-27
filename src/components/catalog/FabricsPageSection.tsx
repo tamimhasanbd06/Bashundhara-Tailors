@@ -7,6 +7,7 @@ import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { CustomSelect, CustomSelectOption } from '../forms';
 import { ProductSpriteTile } from '../home/HomeAssets';
+import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
 import {
   buildCustomerFabricHref,
   buildFabricQueryString,
@@ -74,12 +75,12 @@ export function FabricsPageSection() {
   }, [color, loadFabrics]);
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 space-y-10">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12 space-y-10 bt-fade-in">
       {/* শিরোনাম ও রং ছাঁকনি */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-2">
-          <h1 className="font-display text-3xl font-bold text-ink">কাপড়ের ক্যাটালগ</h1>
-          <p className="text-sm text-ink-muted max-w-2xl">
+          <h1 className="font-display text-3xl md:text-4xl font-bold text-ink">কাপড়ের ক্যাটালগ</h1>
+          <p className="text-sm md:text-base text-ink-muted max-w-[65ch]">
             দোকান থেকে কাপড় নিলে প্রতি গজের বিক্রয়মূল্য ও প্রাপ্যতা নিচে দেখুন। ক্রয়মূল্য গোপন রাখা হয় এবং সেলাই মজুরি আলাদাভাবে হিসাব করা হয়।
           </p>
         </div>
@@ -138,13 +139,8 @@ export function FabricsPageSection() {
             </button>
           </div>
         ) : loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" aria-busy="true">
-            {[1, 2, 3, 4].map((n) => (
-              <div
-                key={n}
-                className="h-80 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse"
-              />
-            ))}
+          <div className="border border-line rounded-[14px] bg-ivory-surface/80 py-14" aria-busy="true">
+            <LuxuryLogoLoader compact labelBn="কাপড়ের তালিকা লোড হচ্ছে…" labelEn="Loading Fabrics…" />
           </div>
         ) : fabrics.length === 0 ? (
           <div className="py-16 px-4 text-center border border-line rounded-[14px] bg-ivory-surface space-y-3">
@@ -171,12 +167,12 @@ export function FabricsPageSection() {
                   className="group bt-card-hover border border-line rounded-[14px] overflow-hidden bg-ivory-surface flex flex-col"
                 >
                   {fab.imageSrc ? (
-                    <div className="relative w-full aspect-[4/3] overflow-hidden bg-forest-soft/30">
+                    <div className="relative w-full aspect-[4/3] overflow-hidden bg-sand/40 border-b border-line/70">
                       <img
                         src={fab.imageSrc}
                         alt={`${fab.nameBn} — ${fab.colorBn}`}
                         loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="bt-img-zoom w-full h-full object-cover"
                       />
                     </div>
                   ) : (
@@ -285,9 +281,9 @@ export function FabricsPageSection() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {FABRIC_RETAIL_POLICY_NOTES.map((note) => (
-            <div key={note.id} className="space-y-1.5 border-l-2 border-forest pl-4">
+            <div key={note.id} className="space-y-1.5 border border-line rounded-[12px] bg-ivory/60 p-5">
               <h3 className="text-sm font-semibold text-ink">{note.titleBn}</h3>
               <p className="text-xs text-ink-muted leading-relaxed">{note.descBn}</p>
             </div>

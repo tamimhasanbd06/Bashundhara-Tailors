@@ -170,7 +170,7 @@ export function CustomOrderPageSection() {
 
   if (loading) {
     return (
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 space-y-6" aria-busy="true">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-6" aria-busy="true">
         <div className="h-9 w-72 bg-forest-soft/60 rounded animate-pulse" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
@@ -186,7 +186,7 @@ export function CustomOrderPageSection() {
 
   if (error) {
     return (
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-12">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12">
         <div
           role="alert"
           className="max-w-xl mx-auto py-12 px-6 text-center border border-danger/40 rounded-[14px] bg-danger-soft space-y-4"
@@ -207,7 +207,7 @@ export function CustomOrderPageSection() {
   }
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 space-y-8">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
       <div>
         <h1 className="font-display text-3xl font-bold text-ink mb-2">নিজের মাপে পোশাক বানান</h1>
         <p className="text-sm text-ink-muted">

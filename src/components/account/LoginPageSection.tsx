@@ -261,7 +261,7 @@ export function LoginPageSection({
       : [...DEMO_STAFF_OPTIONS];
 
   return (
-    <div className="max-w-[960px] mx-auto px-4 md:px-6 py-10 md:py-14 space-y-8">
+    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-14 space-y-8">
       <div className="space-y-2 border-b border-line pb-6">
         <p className="text-xs font-medium tracking-wide text-forest">ডেমো প্রবেশদ্বার</p>
         <h1 className="font-display text-3xl md:text-4xl font-bold text-ink">
