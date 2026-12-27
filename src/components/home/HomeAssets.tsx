@@ -91,14 +91,14 @@ export function ProductSpriteTile({
     <div
       role="img"
       aria-label={alt}
-      className={`relative overflow-hidden bg-[#ebe2d1] ${className}`}
+      className={`relative overflow-hidden bg-sand/60 ${className}`}
     >
       <img
         src={PRODUCT_SPRITE_SRC}
         alt={alt}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="absolute max-w-none pointer-events-none select-none"
+        className="bt-img-zoom absolute max-w-none pointer-events-none select-none"
         style={{
           width: '200%',
           height: '200%',

@@ -6,6 +6,7 @@ import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { CustomDatePicker } from '../forms';
+import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
 import {
   CheckoutFieldKey,
   DELIVERY_OPTIONS,
@@ -78,16 +79,15 @@ export function CheckoutPageSection() {
 
   if (cartLoading && cart.length === 0) {
     return (
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-6" aria-busy="true">
-        <div className="h-9 w-72 bg-forest-soft/60 rounded animate-pulse" />
-        <div className="h-64 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14" aria-busy="true">
+        <LuxuryLogoLoader compact labelBn="চেকআউট প্রস্তুত হচ্ছে…" labelEn="Preparing Checkout…" />
       </div>
     );
   }
 
   if (cart.length === 0) {
     return (
-      <div className="max-w-[800px] mx-auto px-4 md:px-6 py-16 text-center space-y-4">
+      <div className="max-w-[800px] mx-auto px-4 sm:px-6 lg:px-10 py-16 text-center space-y-4 bt-fade-in">
         <h1 className="font-display text-2xl font-bold text-ink">চেকআউটের জন্য ব্যাগ খালি</h1>
         <p className="text-sm text-ink-muted">আগে পছন্দের পোশাক ব্যাগে যোগ করুন।</p>
         <button

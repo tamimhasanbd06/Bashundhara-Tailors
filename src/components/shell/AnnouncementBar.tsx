@@ -31,7 +31,7 @@ export function AnnouncementBar({
     <div
       role="region"
       aria-label={t(locale, 'ঘোষণা', 'Announcement')}
-      className="bg-obsidian text-ivory text-xs no-print border-b border-white/10 overflow-x-clip"
+      className="bg-midnight-forest text-ivory text-xs no-print border-b border-gold/25 overflow-x-clip"
     >
       <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 min-h-[36px] py-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
         <span>{demoNotice}</span>

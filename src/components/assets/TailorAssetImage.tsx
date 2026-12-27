@@ -44,7 +44,7 @@ export function TailorAssetImage({
       <div
         role="img"
         aria-label={`${resolvedAlt} — ছবি আসছে`}
-        className={`relative flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-forest-soft via-ivory-surface to-[#EFE8DA] text-ink-muted p-4 text-center ${className}`}
+        className={`relative flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-forest-soft via-ivory-surface to-sand text-ink-muted p-4 text-center ${className}`}
       >
         <ImageOff className="w-6 h-6 text-forest/70" aria-hidden="true" />
         <span className="text-xs font-medium text-ink">ছবি আসছে</span>
@@ -57,7 +57,7 @@ export function TailorAssetImage({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#EFE8DA] ${className}`}>
+    <div className={`relative overflow-hidden bg-sand/60 ${className}`}>
       <img
         src={resolvedSrc}
         alt={resolvedAlt}
@@ -65,7 +65,7 @@ export function TailorAssetImage({
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className={`w-full h-full object-cover ${imgClassName}`}
+        className={`bt-img-zoom w-full h-full object-cover ${imgClassName}`}
       />
       {shouldShowSample && (
         <span className="absolute bottom-2.5 right-2.5 bg-obsidian/80 text-ivory text-[11px] font-medium px-2.5 py-1 rounded-[6px] tracking-wide">

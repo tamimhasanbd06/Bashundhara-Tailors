@@ -5,6 +5,7 @@ import { QuoteBreakdown } from '../../domain/types';
 import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
+import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
 import { computeCartLineTotalMinor, measurementModeLabelBn } from './checkoutHelpers';
 
 /**
@@ -53,7 +54,7 @@ export function CartPageSection() {
 
   if (cartError) {
     return (
-      <div className="max-w-[900px] mx-auto px-4 md:px-6 py-16">
+      <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-10 py-16">
         <div
           role="alert"
           className="max-w-lg mx-auto py-10 px-6 text-center border border-danger/40 rounded-[14px] bg-danger-soft space-y-4"
@@ -75,22 +76,15 @@ export function CartPageSection() {
 
   if (cartLoading && cart.length === 0) {
     return (
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-6" aria-busy="true">
-        <div className="h-9 w-56 bg-forest-soft/60 rounded animate-pulse" />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-4">
-            <div className="h-36 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
-            <div className="h-36 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
-          </div>
-          <div className="h-64 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
-        </div>
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14" aria-busy="true">
+        <LuxuryLogoLoader compact labelBn="ব্যাগ লোড হচ্ছে…" labelEn="Loading Bag…" />
       </div>
     );
   }
 
   if (cart.length === 0) {
     return (
-      <div className="max-w-[900px] mx-auto px-4 md:px-6 py-16 text-center space-y-4">
+      <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-10 py-16 text-center space-y-4 bt-fade-in">
         <h1 className="font-display text-3xl font-bold text-ink">আপনার ব্যাগ খালি</h1>
         <p className="text-sm text-ink-muted max-w-md mx-auto">
           পছন্দের পাঞ্জাবি, জুব্বা বা পায়জামা বাছাই করে মাপ দিয়ে ব্যাগে যোগ করুন।

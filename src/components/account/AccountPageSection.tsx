@@ -162,7 +162,7 @@ export function AccountPageSection() {
 
   if (session.role !== 'customer') {
     return (
-      <div className="max-w-[760px] mx-auto px-4 md:px-6 py-16 text-center space-y-5">
+      <div className="max-w-[760px] mx-auto px-4 sm:px-6 lg:px-10 py-16 text-center space-y-5">
         <h1 className="font-display text-3xl font-bold text-ink">গ্রাহক অ্যাকাউন্ট</h1>
         <p className="text-sm text-ink-muted max-w-md mx-auto">
           আপনার অর্ডার, সদস্যদের তালিকা, মাপের ইতিহাস ও ডেলিভারি ঠিকানা দেখতে গ্রাহক হিসেবে প্রবেশ করুন।

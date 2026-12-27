@@ -152,7 +152,7 @@ export function AdminDashboardSection() {
 
   if (!allowed) {
     return (
-      <div className="max-w-[720px] mx-auto px-4 py-16 text-center space-y-5">
+      <div className="max-w-[720px] mx-auto px-4 sm:px-6 lg:px-10 py-16 text-center space-y-5">
         <div className="border border-danger/40 bg-danger-soft rounded-[14px] p-8 space-y-4">
           <ShieldCheck className="w-10 h-10 text-danger mx-auto" aria-hidden="true" />
           <h1 className="font-display text-2xl font-bold text-ink">অ্যাডমিন অনুমতি প্রয়োজন</h1>

@@ -207,7 +207,7 @@ export function DeskPageSection() {
 
   if (!permissions.isStaff) {
     return (
-      <div className="max-w-[760px] mx-auto px-4 md:px-6 py-16 text-center space-y-5">
+      <div className="max-w-[760px] mx-auto px-4 sm:px-6 lg:px-10 py-16 text-center space-y-5">
         <h1 className="font-display text-3xl font-bold text-ink">দপ্তর প্যানেল সংরক্ষিত</h1>
         <p className="text-sm text-ink-muted max-w-md mx-auto">
           এই প্যানেলটি শুধু অনুমোদিত কর্মীদের জন্য। ডেমোতে কর্মী ভূমিকা নির্বাচন করে প্রবেশ করুন।

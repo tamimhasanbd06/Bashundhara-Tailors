@@ -65,7 +65,7 @@ export function GlobalErrorView({
   const Icon = kind === '403' ? ShieldAlert : kind === '404' ? SearchX : AlertTriangle;
 
   return (
-    <div className="max-w-[760px] mx-auto px-4 md:px-6 py-16 md:py-24">
+    <div className="max-w-[760px] mx-auto px-4 sm:px-6 lg:px-10 py-16 md:py-24">
       <div className={`border bg-ivory-surface rounded-[14px] p-8 md:p-10 text-center space-y-5 ${info.tone.split(' ')[1]}`}>
         <Icon className={`w-10 h-10 mx-auto ${info.tone.split(' ')[0]}`} aria-hidden="true" />
         <p className={`text-xs font-semibold ${info.tone.split(' ')[0]}`}>

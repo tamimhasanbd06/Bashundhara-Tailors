@@ -26,8 +26,8 @@ export function SiteFooter({
   );
 
   return (
-    <footer className="bg-obsidian text-ivory mt-16 border-t border-gold/50 no-print overflow-x-clip">
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 lg:gap-10">
+    <footer className="bg-midnight-forest text-ivory border-t border-gold/45 no-print overflow-x-clip">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14 md:py-16 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 lg:gap-10">
         {/* কলাম ১: আইভরি প্যানেলে ১১২ পিক্সেল লোগো ও সংক্ষিপ্ত পরিচয় */}
         <div className="space-y-3 min-w-0">
           <button

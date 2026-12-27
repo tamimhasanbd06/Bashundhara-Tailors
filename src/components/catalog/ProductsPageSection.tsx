@@ -265,7 +265,7 @@ export function ProductsPageSection() {
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 text-forest font-medium hover:underline cursor-pointer min-h-[36px]"
+              className="inline-flex items-center gap-1 text-forest font-medium hover:underline cursor-pointer min-h-[44px] sm:min-h-[36px]"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               <span>সব ফিল্টার মুছুন</span>

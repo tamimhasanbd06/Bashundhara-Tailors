@@ -27,8 +27,8 @@ export function ConfirmationPageSection() {
   };
 
   return (
-    <div className="max-w-[700px] mx-auto px-4 md:px-6 py-16 space-y-6">
-      <div className="border border-line rounded-[14px] bg-ivory-surface p-8 md:p-10 text-center space-y-5">
+    <div className="max-w-[700px] mx-auto px-4 sm:px-6 lg:px-10 py-16 space-y-6 bt-fade-in">
+      <div className="border border-line rounded-[14px] bg-ivory-surface p-8 md:p-10 text-center space-y-5 shadow-[var(--shadow-card)]">
         <div className="space-y-2">
           <p className="text-xs font-medium text-forest">অনুরোধ প্রাপ্ত</p>
           <h1 className="font-display text-3xl font-bold text-ink">
@@ -49,7 +49,7 @@ export function ConfirmationPageSection() {
               <button
                 type="button"
                 onClick={() => void copyId()}
-                className="text-forest hover:text-forest-hover cursor-pointer min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
+                className="text-forest hover:text-forest-hover hover:bg-forest-soft/60 rounded-[8px] cursor-pointer min-h-[44px] min-w-[44px] inline-flex items-center justify-center transition-colors"
                 aria-label="অর্ডার নম্বর কপি করুন"
               >
                 {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}

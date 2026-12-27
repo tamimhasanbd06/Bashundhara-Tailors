@@ -8,6 +8,7 @@
   --color-ink-muted: #57534e;
   --color-ink-subtle: #78716c;
   --color-obsidian: #111613;
+  --color-midnight-forest: #0b221a;
   --color-forest: #0f3d2e;
   --color-forest-hover: #09291f;
   --color-forest-soft: #e6eee9;
@@ -130,6 +131,27 @@ h1, h2, h3, .font-display {
   border: 1px solid #dfd3be;
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
+}
+
+.bt-forest-editorial {
+  background-color: #0b221a;
+  background-image:
+    radial-gradient(ellipse 65% 85% at 85% 15%, rgba(184, 146, 74, 0.14), transparent 62%),
+    radial-gradient(ellipse 55% 75% at 10% 90%, rgba(15, 61, 46, 0.55), transparent 65%);
+}
+
+.bt-accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms var(--ease-luxury), opacity 220ms var(--ease-luxury);
+  opacity: 0;
+}
+.bt-accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.bt-accordion-inner {
+  overflow: hidden;
 }
 
 .bt .cta {

@@ -7,6 +7,7 @@ import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { CustomSelect } from '../forms';
 import { ProductSpriteTile } from '../home/HomeAssets';
+import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
 import { getFabricSpriteCell, getProductSpriteCell } from '../home/homeHelpers';
 import {
   computeCustomOrderTotals,
@@ -170,16 +171,8 @@ export function CustomOrderPageSection() {
 
   if (loading) {
     return (
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-6" aria-busy="true">
-        <div className="h-9 w-72 bg-forest-soft/60 rounded animate-pulse" />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-6">
-            <div className="h-36 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
-            <div className="h-52 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
-            <div className="h-60 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
-          </div>
-          <div className="h-96 bg-forest-soft/50 rounded-[14px] border border-line animate-pulse" />
-        </div>
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14" aria-busy="true">
+        <LuxuryLogoLoader labelBn="কাস্টম অর্ডার স্টুডিও প্রস্তুত হচ্ছে…" labelEn="Preparing Custom Atelier…" />
       </div>
     );
   }
