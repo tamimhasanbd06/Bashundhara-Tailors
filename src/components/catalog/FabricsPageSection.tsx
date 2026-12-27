@@ -23,6 +23,40 @@ const FABRIC_COLOR_SELECT_OPTIONS: readonly CustomSelectOption<string>[] = [
   ...FABRIC_COLOR_OPTIONS.map((c) => ({ value: c, labelBn: c })),
 ];
 
+function FabricCardImage({
+  src,
+  alt,
+  swatchHex,
+}: {
+  src: string;
+  alt: string;
+  swatchHex?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <ProductSpriteTile
+        cell={null}
+        alt={alt}
+        swatchHex={swatchHex}
+        className="w-full aspect-[4/3]"
+      />
+    );
+  }
+  return (
+    <div className="relative w-full aspect-[4/3] overflow-hidden bg-sand/40 border-b border-line/70">
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="bt-img-zoom w-full h-full object-cover"
+      />
+    </div>
+  );
+}
+
 /**
  * বসুন্ধরা টেইলার্স — ০৩-ক্যাটালগ / ০৩-কাপড়ের-ক্যাটালগ (/fabrics)
  * ক্রম: শিরোনাম ও রং ছাঁকনি → ০১ কাপড়ের কার্ড (৪র্থ ঘর কেবল F1) → ০২ খুচরা বিক্রি ও নিজের কাপড়ের নীতি।
@@ -117,7 +151,7 @@ export function FabricsPageSection() {
               ? 'তথ্য লোড করা যায়নি'
               : `${toBnDigits(fabrics.length)}টি কাপড় পাওয়া গেছে`}
         </span>
-        <span>অনুমোদিত সবুজ বুননের নমুনা ছবি কেবল F1 কাপড়ে দেখানো হয়।</span>
+        <span>অনুমোদিত কাপড়ের নমুনা ও সোয়াচ ছবি দেখানো হচ্ছে; আলোভেদে রঙ সামান্য ভিন্ন হতে পারে।</span>
       </div>
 
       {/* উপাদান ০১ • কাপড়ের কার্ড */}
@@ -167,14 +201,11 @@ export function FabricsPageSection() {
                   className="group bt-card-hover border border-line rounded-[14px] overflow-hidden bg-ivory-surface flex flex-col"
                 >
                   {fab.imageSrc ? (
-                    <div className="relative w-full aspect-[4/3] overflow-hidden bg-sand/40 border-b border-line/70">
-                      <img
-                        src={fab.imageSrc}
-                        alt={`${fab.nameBn} — ${fab.colorBn}`}
-                        loading="lazy"
-                        className="bt-img-zoom w-full h-full object-cover"
-                      />
-                    </div>
+                    <FabricCardImage
+                      src={fab.imageSrc}
+                      alt={`${fab.nameBn} — ${fab.colorBn}`}
+                      swatchHex={fab.swatchHex}
+                    />
                   ) : (
                     <ProductSpriteTile
                       cell={spriteCell}
@@ -233,7 +264,7 @@ export function FabricsPageSection() {
                           }));
                           navigate('/custom-order');
                         }}
-                        className="w-full border border-forest text-forest bg-ivory-surface hover:bg-forest hover:text-white min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer transition-colors"
+                        className="bt-btn-lift w-full border border-forest text-forest bg-ivory-surface hover:bg-forest hover:text-white min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer transition-colors"
                       >
                         এই কাপড় নেব
                       </button>

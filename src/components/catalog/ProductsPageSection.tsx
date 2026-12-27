@@ -38,6 +38,40 @@ const CATALOG_COLOR_SELECT_OPTIONS: readonly CustomSelectOption<string>[] = [
   ...CATALOG_COLOR_OPTIONS.map((c) => ({ value: c, labelBn: c })),
 ];
 
+function CatalogCardImage({
+  src,
+  alt,
+  swatchHex,
+}: {
+  src: string;
+  alt: string;
+  swatchHex?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <ProductSpriteTile
+        cell={null}
+        alt={alt}
+        swatchHex={swatchHex}
+        className="w-full aspect-square"
+      />
+    );
+  }
+  return (
+    <div className="relative w-full aspect-square overflow-hidden bg-sand/40 border-b border-line/70">
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="bt-img-zoom w-full h-full object-cover"
+      />
+    </div>
+  );
+}
+
 /**
  * বসুন্ধরা টেইলার্স — ০৩-ক্যাটালগ / ০১-সকল-পোশাক
  * ক্রম: শিরোনাম → ০১ অনুসন্ধান (URL-এ নির্বাচন) → ০২ ফলাফল (৩/২ কলাম, পণ্যের-ছবি.png)।
@@ -320,14 +354,11 @@ export function ProductsPageSection() {
                   className="group bt-card-hover flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface"
                 >
                   {product.imageSrc ? (
-                    <div className="relative w-full aspect-square overflow-hidden bg-sand/40 border-b border-line/70">
-                      <img
-                        src={product.imageSrc}
-                        alt={product.nameBn}
-                        loading="lazy"
-                        className="bt-img-zoom w-full h-full object-cover"
-                      />
-                    </div>
+                    <CatalogCardImage
+                      src={product.imageSrc}
+                      alt={product.nameBn}
+                      swatchHex={product.visualTone}
+                    />
                   ) : (
                     <ProductSpriteTile
                       cell={getCatalogSpriteByType(product)}

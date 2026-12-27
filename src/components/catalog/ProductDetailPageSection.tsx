@@ -29,6 +29,7 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [zoomOpen, setZoomOpen] = useState<boolean>(false);
+  const [imgFailed, setImgFailed] = useState<boolean>(false);
   const zoomTriggerRef = useRef<HTMLButtonElement | null>(null);
   const zoomCloseRef = useRef<HTMLButtonElement | null>(null);
   const requestSeq = useRef(0);
@@ -50,6 +51,7 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
     setError(null);
     setTemplateError(false);
     setZoomOpen(false);
+    setImgFailed(false);
 
     try {
       const found = await tailorService.getProductBySlug(targetSlug);
@@ -173,6 +175,8 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
   }
 
   const spriteCell = getDetailSpriteCell(product);
+  const activeImageSrc = product.imageSrc && !imgFailed ? product.imageSrc : null;
+  const hasZoomableMedia = Boolean(activeImageSrc || spriteCell);
   const orderable = isDetailOrderable(product);
   const checklist = template ? buildMeasurementChecklist(template) : null;
 
@@ -186,21 +190,33 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
           aria-label="পোশাকের ছবি"
           className="space-y-3 md:sticky md:top-[calc(var(--header-height)+24px)]"
         >
-          <div className="relative rounded-[14px] overflow-hidden border border-line bg-ivory-surface">
-            <ProductSpriteTile
-              cell={spriteCell}
-              alt={`${product.nameBn} — ${product.colorBn}`}
-              swatchHex={product.visualTone}
-              showSampleTag={Boolean(spriteCell)}
-              className="w-full aspect-square"
-            />
-            {spriteCell && (
+          <div className="group relative rounded-[14px] overflow-hidden border border-line bg-ivory-surface shadow-[var(--shadow-card)]">
+            {activeImageSrc ? (
+              <div className="relative w-full aspect-square overflow-hidden bg-sand/50">
+                <img
+                  src={activeImageSrc}
+                  alt={`${product.nameBn} — ${product.colorBn}`}
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgFailed(true)}
+                  className="bt-img-zoom w-full h-full object-cover object-center select-none"
+                />
+              </div>
+            ) : (
+              <ProductSpriteTile
+                cell={spriteCell}
+                alt={`${product.nameBn} — ${product.colorBn}`}
+                swatchHex={product.visualTone}
+                showSampleTag={Boolean(spriteCell)}
+                className="w-full aspect-square"
+              />
+            )}
+            {hasZoomableMedia && (
               <button
                 ref={zoomTriggerRef}
                 type="button"
                 aria-label="বড় করে ছবি দেখুন"
                 onClick={() => setZoomOpen(true)}
-                className="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-ivory-surface/95 hover:bg-white text-ink border border-line px-3 min-h-[44px] rounded-[10px] text-xs font-medium cursor-pointer transition-colors"
+                className="bt-btn-lift absolute top-3 right-3 inline-flex items-center gap-1.5 bg-ivory-surface/95 hover:bg-white text-ink border border-gold-border/80 px-3 min-h-[44px] rounded-[10px] text-xs font-medium cursor-pointer transition-colors"
               >
                 <Maximize2 className="w-4 h-4 text-forest" aria-hidden="true" />
                 <span>বড় করে দেখুন</span>
@@ -209,8 +225,8 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
           </div>
 
           <p className="text-xs text-ink-muted leading-relaxed">
-            {spriteCell
-              ? 'অনুমোদিত নমুনা ছবি (পণ্যের-ছবি.png)। কাপড়ের আসল রঙ আলো ও পর্দাভেদে সামান্য ভিন্ন হতে পারে।'
+            {activeImageSrc || spriteCell
+              ? 'অনুমোদিত নমুনা ছবি। কাপড়ের আসল রঙ আলো ও পর্দাভেদে সামান্য ভিন্ন হতে পারে।'
               : 'এই রঙের আলাদা অনুমোদিত ছবি এখনো যোগ হয়নি, তাই ভুল রঙের ছবি না দেখিয়ে রঙের নমুনা দেখানো হচ্ছে।'}
           </p>
         </section>
@@ -377,7 +393,7 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
       </div>
 
       {/* বড় ছবির প্রিভিউ মোডাল (শুধু অনুমোদিত ছবি থাকলে) */}
-      {zoomOpen && spriteCell && (
+      {zoomOpen && hasZoomableMedia && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
           role="dialog"
@@ -408,13 +424,25 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
               </button>
             </div>
             <div className="bg-sand/60">
-              <ProductSpriteTile
-                cell={spriteCell}
-                alt={`${product.nameBn} — বড় প্রিভিউ`}
-                swatchHex={product.visualTone}
-                showSampleTag
-                className="w-full aspect-square max-h-[75vh]"
-              />
+              {activeImageSrc ? (
+                <div className="w-full aspect-square max-h-[75vh] overflow-hidden bg-sand/60 flex items-center justify-center">
+                  <img
+                    src={activeImageSrc}
+                    alt={`${product.nameBn} — বড় প্রিভিউ`}
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgFailed(true)}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              ) : (
+                <ProductSpriteTile
+                  cell={spriteCell}
+                  alt={`${product.nameBn} — বড় প্রিভিউ`}
+                  swatchHex={product.visualTone}
+                  showSampleTag
+                  className="w-full aspect-square max-h-[75vh]"
+                />
+              )}
             </div>
           </div>
         </div>

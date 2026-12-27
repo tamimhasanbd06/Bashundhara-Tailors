@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Scissors } from 'lucide-react';
 import { HERO_BANNER_SRC, PRODUCT_SPRITE_SRC, SpriteCell } from './homeHelpers';
 
 const SPRITE_POSITION: Record<SpriteCell, { left: string; top: string }> = {
@@ -7,6 +8,17 @@ const SPRITE_POSITION: Record<SpriteCell, { left: string; top: string }> = {
   pajama: { left: '0%', top: '-100%' },
   fabric: { left: '-100%', top: '-100%' },
 };
+
+function isDarkHex(hex?: string): boolean {
+  if (!hex) return false;
+  const clean = hex.replace('#', '').trim();
+  if (clean.length !== 6) return clean.startsWith('1') || clean.startsWith('2') || clean.startsWith('0');
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  if ([r, g, b].some(Number.isNaN)) return false;
+  return r * 0.299 + g * 0.587 + b * 0.114 < 140;
+}
 
 /**
  * ০১-ব্যানার: অনুমোদিত প্রচ্ছদ.png (ডানে মডেল, বাঁয়ে খালি অংশ)।
@@ -46,7 +58,7 @@ export function HeroBannerImage({
 
 /**
  * ০২, ০৩, ০৫, ০৭: অনুমোদিত পণ্যের-ছবি.png (২x২ গ্রিড) থেকে নির্দিষ্ট ঘর।
- * ঘর অনুপস্থিত হলে বা ছবি ব্যর্থ হলে পরিষ্কার ‘ছবি আসছে’ ফলব্যাক দেখাবে।
+ * ঘর অনুপস্থিত হলে বা ছবি ব্যর্থ হলে পরিশীলিত টেক্সটাইল সোয়াচ কার্ড দেখাবে।
  */
 export function ProductSpriteTile({
   cell,
@@ -64,23 +76,45 @@ export function ProductSpriteTile({
   const [failed, setFailed] = useState(false);
 
   if (!cell || failed) {
+    const dark = isDarkHex(swatchHex);
     return (
       <div
         role="img"
         aria-label={alt}
-        className={`relative overflow-hidden flex items-center justify-center border-b border-line ${className}`}
-        style={{ backgroundColor: swatchHex ?? '#eef2ec' }}
+        className={`relative overflow-hidden bt-swatch-fallback flex flex-col items-center justify-center p-6 border-b border-line ${className}`}
+        style={{ backgroundColor: swatchHex ?? '#ede3d2' }}
       >
-        <span
-          className={`text-xs font-medium px-3 py-1.5 rounded-[10px] ${
-            swatchHex &&
-            (swatchHex.startsWith('#1') || swatchHex.startsWith('#2') || swatchHex.startsWith('#0'))
-              ? 'bg-obsidian/70 text-ivory'
-              : 'bg-ivory-surface/90 text-ink-muted border border-line'
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-3 rounded-[10px] border ${
+            dark ? 'border-gold-light/30' : 'border-gold-border/75'
           }`}
-        >
-          ছবি আসছে
-        </span>
+        />
+        <div className="relative z-10 flex flex-col items-center text-center gap-2.5 px-3">
+          <span
+            className={`inline-flex items-center justify-center w-11 h-11 rounded-full border ${
+              dark
+                ? 'border-gold-light/45 bg-white/[0.06] text-gold-light'
+                : 'border-gold-border bg-ivory-surface/85 text-forest'
+            }`}
+          >
+            <Scissors className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <span
+            className={`font-display text-sm font-medium leading-snug line-clamp-2 ${
+              dark ? 'text-ivory' : 'text-ink'
+            }`}
+          >
+            {alt}
+          </span>
+          <span
+            className={`text-[11px] font-medium ${
+              dark ? 'text-gold-light' : 'text-ink-muted'
+            }`}
+          >
+            রঙের নমুনা · ছবি আসছে
+          </span>
+        </div>
       </div>
     );
   }

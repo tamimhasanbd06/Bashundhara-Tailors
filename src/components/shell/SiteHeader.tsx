@@ -126,8 +126,8 @@ export function SiteHeader({
   const moreActive = [...secondaryLinks, ...portalLinks].some((l) => isRouteActive(currentPath, l.path));
 
   return (
-    <header className="sticky top-0 z-40 bg-ivory-surface/95 backdrop-blur-md border-b border-line/90 shadow-[0_1px_0_rgba(200,184,154,0.28)] no-print">
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 min-h-[var(--header-height)] py-2 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
+    <header className="sticky top-0 z-40 bg-ivory-surface/96 backdrop-blur-md border-b border-gold-border/55 shadow-[0_1px_12px_-6px_rgba(11,34,26,0.14)] no-print">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 min-h-[60px] lg:min-h-[var(--header-height)] py-1.5 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
         {/* বাঁয়ে: মোবাইল মেনু বোতাম + রেসপন্সিভ লোগো */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
           <button
@@ -146,13 +146,13 @@ export function SiteHeader({
             type="button"
             onClick={() => onNavigate('/')}
             aria-label={`${brandName} — ${t(locale, 'হোমপেইজ', 'Homepage')}`}
-            className="inline-flex items-center min-h-[44px] py-1 cursor-pointer shrink-0 whitespace-nowrap"
+            className="inline-flex items-center min-h-[44px] py-0.5 cursor-pointer shrink-0 whitespace-nowrap"
           >
             <BrandLogo
-              width={130}
+              width={118}
               brandName={brandName}
               fluid
-              className="w-[88px] sm:w-[114px] md:w-[126px] lg:w-[130px]"
+              className="w-[86px] sm:w-[104px] md:w-[112px] lg:w-[118px]"
             />
           </button>
         </div>

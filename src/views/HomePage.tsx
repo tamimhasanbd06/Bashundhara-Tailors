@@ -107,13 +107,11 @@ function LocalCardImage({
 
   if (failed) {
     return (
-      <div
-        role="img"
-        aria-label={alt}
-        className={`bg-sand/50 flex items-center justify-center p-4 text-center text-xs text-ink-muted border-b border-line ${className}`}
-      >
-        <span>{alt}</span>
-      </div>
+      <ProductSpriteTile
+        cell={null}
+        alt={alt}
+        className={`w-full ${className}`}
+      />
     );
   }
 
@@ -194,9 +192,9 @@ export function HomePage() {
   return (
     <div className="bg-ivory-surface text-ink overflow-x-clip">
       {/* ০১ • অনুমোদিত একক হিরো ব্যানার (21:9 ডেস্কটপ / 16:9 মোবাইল — ফটোগ্রাফি অক্ষুণ্ণ) */}
-      <section aria-label={t(locale, 'প্রধান ব্যানার', 'Main banner')} className="w-full bg-[#e9dcc4] border-b border-line overflow-hidden">
-        {/* ডেস্কটপ ও ট্যাবলেট (md+) */}
-        <div className="hidden md:block relative w-full max-w-[var(--container-max-width)] mx-auto min-h-[380px] lg:min-h-[460px] aspect-[21/9] max-h-[780px] bg-[#e9dcc4] overflow-hidden">
+      <section aria-label={t(locale, 'প্রধান ব্যানার', 'Main banner')} className="w-full bg-[#e9dcc4] border-b border-gold-border/60 overflow-hidden">
+        {/* ডেস্কটপ ও ট্যাবলেট (md+) — ফুল-ব্লিড ব্যাকগ্রাউন্ড, ১৪০০px কন্টেইনারে কনটেন্ট অ্যালাইনমেন্ট */}
+        <div className="hidden md:block relative w-full min-h-[420px] lg:min-h-[500px] xl:min-h-[580px] 2xl:min-h-[640px] max-h-[760px] bg-[#e9dcc4] overflow-hidden">
           {heroImgFailed ? (
             <div className="absolute inset-0 bg-[#e9dcc4]" aria-hidden="true" />
           ) : (
@@ -209,23 +207,23 @@ export function HomePage() {
               )}
               referrerPolicy="no-referrer"
               onError={() => setHeroImgFailed(true)}
-              className="absolute inset-0 w-full h-full object-cover object-top select-none"
+              className="absolute inset-0 w-full h-full object-cover object-[86%_14%] lg:object-[78%_14%] xl:object-[72%_16%] select-none"
             />
           )}
 
-          {/* বাম পাশে নরম স্যান্ড-আইভরি গ্রেডিয়েন্ট যেন সব স্ক্রিন সাইজে কনট্রাস্ট ≥ ৪.৫:১ থাকে */}
+          {/* সূক্ষ্ম উষ্ণ স্যান্ড স্ক্রিম — ফটোগ্রাফির স্বাভাবিক আলো বজায় রেখে ≥ ৪.৫:১ কনট্রাস্ট নিশ্চিত করে */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-[50%] lg:w-[46%] bg-gradient-to-r from-[#ece1cb]/92 via-[#ece1cb]/62 to-transparent"
+            className="bt-hero-scrim pointer-events-none absolute inset-0"
           />
 
-          <div className="relative z-10 h-full w-full max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 flex items-center">
-            <div className="bt-fade-in max-w-[330px] lg:max-w-[460px] xl:max-w-[520px] py-6">
+          <div className="relative z-10 h-full min-h-[420px] lg:min-h-[500px] xl:min-h-[580px] 2xl:min-h-[640px] max-h-[760px] w-full max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 flex items-center">
+            <div className="bt-fade-in max-w-[295px] lg:max-w-[460px] xl:max-w-[520px] py-8 lg:py-12">
               <div className="inline-flex items-center gap-2.5 text-xs lg:text-sm font-semibold text-forest mb-3 lg:mb-4">
-                <span aria-hidden="true" className="w-6 h-px bg-gold inline-block shrink-0" />
+                <span aria-hidden="true" className="w-7 h-px bg-gold inline-block shrink-0" />
                 <span>{t(locale, BRAND_DIRECTORY.primaryNameBn, 'Bashundhara Fabrics & Tailors')}</span>
               </div>
-              <h1 className="bt-hero-title font-display font-bold text-ink mb-3 lg:mb-4">
+              <h1 className="bt-hero-title font-display font-bold text-ink mb-3.5 lg:mb-5">
                 {locale === 'en' ? (
                   <>
                     Tailored to You,
@@ -240,21 +238,21 @@ export function HomePage() {
                   </>
                 )}
               </h1>
-              <p className="text-[13px] lg:text-[16px] xl:text-[17px] text-[#292929] leading-[1.55] lg:leading-relaxed max-w-[36ch] lg:max-w-[40ch] mb-5 lg:mb-7">
+              <p className="text-[13.5px] lg:text-[16px] xl:text-[17px] text-[#262421] leading-[1.6] lg:leading-relaxed max-w-[28ch] lg:max-w-[39ch] mb-6 lg:mb-8">
                 {t(
                   locale,
                   'পাঞ্জাবি, জুব্বা, পায়জামা, কোট, ব্লেজার, কোটি, ব্লেজার প্যান্ট ও ফরমাল পোশাকের প্রিমিয়াম কাস্টম টেইলারিং।',
                   'Custom tailoring for panjabi, jubba, pajama, coat, blazer, koti, blazer pant, and formal shirts & trousers.',
                 )}
               </p>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-3.5">
                 <button
                   type="button"
                   onClick={() => {
                     resetDraft();
                     navigate('/custom-order');
                   }}
-                  className="bt-btn-lift bg-forest hover:bg-forest-hover text-white font-medium text-[13px] lg:text-[15px] px-5 lg:px-7 min-h-[44px] lg:min-h-[50px] rounded-[10px] border border-gold/30 hover:border-gold/80 cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                  className="bt-btn-lift bg-forest hover:bg-forest-hover text-white font-semibold text-[13.5px] lg:text-[15px] px-6 lg:px-7 min-h-[46px] lg:min-h-[52px] rounded-[10px] border border-gold/40 hover:border-gold shadow-[0_10px_24px_-12px_rgba(11,34,26,0.55)] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
                 >
                   <span>{t(locale, 'নিজের মাপে বানান', 'Order Custom Fit')}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -262,7 +260,7 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={() => navigate('/products')}
-                  className="bt-btn-lift border border-forest/80 text-forest bg-ivory-surface/90 hover:bg-forest hover:text-white hover:border-forest font-medium text-[13px] lg:text-[15px] px-5 lg:px-7 min-h-[44px] lg:min-h-[50px] rounded-[10px] cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                  className="bt-btn-lift border border-forest/75 text-forest bg-ivory-surface/92 hover:bg-forest hover:text-white hover:border-forest font-semibold text-[13.5px] lg:text-[15px] px-6 lg:px-7 min-h-[46px] lg:min-h-[52px] rounded-[10px] shadow-[0_4px_14px_-8px_rgba(23,22,20,0.2)] cursor-pointer whitespace-nowrap shrink-0 transition-colors"
                 >
                   {t(locale, 'কালেকশন দেখুন', 'Browse Collection')}
                 </button>
@@ -286,7 +284,7 @@ export function HomePage() {
                 )}
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}
-                className="w-full h-full object-cover object-[100%_top] select-none"
+                className="w-full h-full object-cover object-[78%_14%] select-none"
               />
             )}
           </div>
@@ -388,7 +386,7 @@ export function HomePage() {
                 key={slug}
                 type="button"
                 onClick={() => navigate(`/products?category=${slug}`)}
-                className="border border-gold-border/80 bg-ivory/70 hover:border-forest hover:bg-forest hover:text-white text-ink text-sm font-medium px-4 min-h-[42px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
+                className="bt-btn-hover border border-gold-border/80 bg-ivory/75 hover:border-forest hover:bg-forest hover:text-white text-ink text-sm font-medium px-4 min-h-[44px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
               >
                 {t(locale, label.bn, label.en)}
               </button>
@@ -754,7 +752,7 @@ export function HomePage() {
 
       {/* ০৭ • প্রতিষ্ঠান পরিচিতি ও এলাকা (এডিটোরিয়াল দুই-কলাম লেআউট) */}
       <section className="bt-editorial-wash border-t border-line/70" aria-label={t(locale, 'প্রতিষ্ঠান পরিচিতি ও এলাকা', 'Brand Profile & Area')}>
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14 md:py-20">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* বাম কলাম: ব্র্যান্ড পরিচিতি ও যাচাই নোট */}
             <div className="lg:col-span-5 space-y-5">
