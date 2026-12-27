@@ -225,7 +225,7 @@ export function HomePage() {
                 <span aria-hidden="true" className="w-6 h-px bg-gold inline-block shrink-0" />
                 <span>{t(locale, BRAND_DIRECTORY.primaryNameBn, 'Bashundhara Fabrics & Tailors')}</span>
               </div>
-              <h1 className="font-display text-[30px] lg:text-[44px] xl:text-[52px] font-bold leading-[1.15] tracking-[-0.01em] text-ink mb-3 lg:mb-4">
+              <h1 className="bt-hero-title font-display font-bold text-ink mb-3 lg:mb-4">
                 {locale === 'en' ? (
                   <>
                     Tailored to You,
@@ -295,7 +295,7 @@ export function HomePage() {
               <span aria-hidden="true" className="w-5 h-px bg-gold inline-block shrink-0" />
               <span>{t(locale, BRAND_DIRECTORY.primaryNameBn, 'Bashundhara Fabrics & Tailors')}</span>
             </div>
-            <h1 className="font-display text-[30px] sm:text-[34px] font-bold leading-[1.18] text-ink mb-3">
+            <h1 className="bt-hero-title font-display font-bold text-ink mb-3">
               {locale === 'en' ? (
                 <>
                   Tailored to You,
@@ -355,13 +355,13 @@ export function HomePage() {
 
       {/* ০২ • আমাদের ৯টি পোশাকের ক্যাটাগরি */}
       <section className="bg-ivory-surface">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14 md:py-20">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'কাস্টম টেইলারিং সেবা', 'Bespoke Tailoring')}
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl md:text-[34px] font-bold text-ink">
+              <h2 className="bt-section-title font-display font-bold text-ink">
                 {t(locale, 'আমাদের ৯টি পোশাকের ক্যাটাগরি', 'Our 9 Garment Categories')}
               </h2>
               <p className="text-sm md:text-base text-ink-muted max-w-[64ch]">
@@ -447,13 +447,13 @@ export function HomePage() {
 
       {/* ০৩ • নির্বাচিত নকশা / জনপ্রিয় কালেকশন */}
       <section className="bt-editorial-wash border-t border-line/70">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14 md:py-20">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'বাছাইকৃত সংগ্রহ', 'Signature Selection')}
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl md:text-[34px] font-bold text-ink">
+              <h2 className="bt-section-title font-display font-bold text-ink">
                 {t(locale, 'নির্বাচিত নকশা', 'Selected Designs')}
               </h2>
               <p className="text-sm md:text-base text-ink-muted">
@@ -548,13 +548,13 @@ export function HomePage() {
 
       {/* ০৪ • ফেব্রিক্স ও কাপড়ের সংগ্রহ */}
       <section className="bg-ivory-surface border-t border-line/70">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14 md:py-20">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'বুনন ও টেক্সটাইল', 'Fine Textiles')}
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl md:text-[34px] font-bold text-ink">
+              <h2 className="bt-section-title font-display font-bold text-ink">
                 {t(locale, 'ফেব্রিক্স ও কাপড়ের সংগ্রহ', 'Fabric Collection')}
               </h2>
               <p className="text-sm md:text-base text-ink-muted">
@@ -660,13 +660,13 @@ export function HomePage() {
 
       {/* ০৫ • কীভাবে অর্ডার করবেন (৪ ধাপের ভিজ্যুয়াল প্রসেস ও কানেক্টর) */}
       <section className="bt-editorial-wash border-t border-line/70">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14 md:py-20">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'সহজ ৪ ধাপ', 'The Atelier Process')}
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl md:text-[34px] font-bold text-ink">
+              <h2 className="bt-section-title font-display font-bold text-ink">
                 {t(locale, 'কীভাবে অর্ডার করবেন', 'How to Order')}
               </h2>
             </div>
@@ -715,13 +715,13 @@ export function HomePage() {
 
       {/* ০৬ • কেন বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স? */}
       <section className="bg-ivory-surface border-t border-line/70">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14 md:py-20">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-4 space-y-4">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'আমাদের কারুকাজ', 'Craftsmanship & Care')}
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl md:text-[34px] font-bold text-ink leading-tight">
+              <h2 className="bt-section-title font-display font-bold text-ink leading-tight">
                 {t(locale, `কেন ${BRAND_DIRECTORY.primaryNameBn}?`, 'Why Bashundhara Fabrics & Tailors?')}
               </h2>
               <div className="w-12 h-px bg-gold" aria-hidden="true" />
@@ -866,21 +866,21 @@ export function HomePage() {
       </section>
 
       {/* ০৮ • মিডনাইট ফরেস্ট লাক্সারি CTA ব্যান্ড */}
-      <section className="bt-forest-editorial border-y border-gold/40 text-ivory">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14 md:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+      <section className="bt-forest-editorial bg-midnight-forest border-y border-gold/40 text-ivory">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 md:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="space-y-3 max-w-[60ch]">
             <div className="inline-flex items-center gap-2.5 text-xs font-semibold text-gold-light tracking-[0.05em]">
               <span aria-hidden="true" className="w-6 h-px bg-gold inline-block shrink-0" />
               <span>{t(locale, 'কাস্টম অর্ডার সেবা', 'Bespoke Commission')}</span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-ivory leading-tight">
+            <h2 className="bt-section-title font-display font-bold text-ivory leading-tight">
               {t(
                 locale,
                 'কাপড় আপনার হোক বা আমাদের—মাপমতো তৈরি করুন আজই',
                 'Your Fabric or Ours — Tailored Precisely to You',
               )}
             </h2>
-            <p className="text-sm md:text-base text-ivory/80 leading-relaxed">
+            <p className="text-sm md:text-base text-ivory/85 leading-relaxed">
               {t(
                 locale,
                 'নিজের কাপড় নিয়ে এলে আলাদা ট্যাগে হিসাব রাখা হয় এবং কেবল সেলাই মজুরি যোগ হয়। অনলাইনে নিজে মাপ দিন অথবা দোকানে এসে মাপ দিন।',
@@ -896,7 +896,7 @@ export function HomePage() {
                 resetDraft();
                 navigate('/custom-order');
               }}
-              className="bt-btn-lift bg-gold hover:bg-gold-light text-[#0b221a] font-semibold px-7 min-h-[50px] rounded-[10px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap transition-colors"
+              className="bt-btn-lift bg-gold hover:bg-gold-light text-midnight-forest font-semibold px-7 min-h-[50px] rounded-[10px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap transition-colors"
             >
               <span>{t(locale, 'কাস্টম অর্ডার করুন', 'Start Custom Order')}</span>
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -904,7 +904,7 @@ export function HomePage() {
             <button
               type="button"
               onClick={() => navigate('/measure')}
-              className="bt-btn-lift border border-ivory/40 text-ivory bg-transparent hover:border-gold-light hover:text-gold-light font-medium px-7 min-h-[50px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
+              className="bt-btn-lift border border-ivory/45 text-ivory bg-transparent hover:border-gold-light hover:text-gold-light font-medium px-7 min-h-[50px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
             >
               {t(locale, 'মাপ প্রদান করুন', 'Submit Measurements')}
             </button>
@@ -914,13 +914,13 @@ export function HomePage() {
 
       {/* ০৯ • বিস্তারিত FAQ (মসৃণ CSS গ্রিড অ্যাকর্ডিয়ন) */}
       <section className="bg-ivory-surface">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14 md:py-20">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'সাধারণ জিজ্ঞাসা', 'Client Care')}
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl md:text-[34px] font-bold text-ink">
+              <h2 className="bt-section-title font-display font-bold text-ink">
                 {t(locale, 'সচরাচর জিজ্ঞাসা (FAQ)', 'Frequently Asked Questions')}
               </h2>
               <p className="text-sm text-ink-muted">
@@ -970,6 +970,7 @@ export function HomePage() {
                   <div
                     id={panelId}
                     role="region"
+                    aria-hidden={!expanded}
                     data-open={expanded}
                     className="bt-accordion-grid"
                   >
