@@ -27,6 +27,7 @@
 :root {
   color-scheme: light;
   --container-max-width: 1400px;
+  --header-height: 72px;
   --color-primary: #184936;
   --color-secondary: #526057;
   --color-accent: #b89b63;

@@ -27,19 +27,21 @@ export function SiteFooter({
 
   return (
     <footer className="bg-obsidian text-ivory mt-16 border-t-4 border-gold no-print overflow-x-clip">
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 md:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
         {/* কলাম ১: আইভরি প্যানেলে ১১২ পিক্সেল লোগো ও সংক্ষিপ্ত পরিচয় */}
-        <div className="space-y-3">
+        <div className="space-y-3 min-w-0">
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            aria-label={`${brandName} — হোমপেইজ`}
+            aria-label={`${brandName} — ${t(locale, 'হোমপেইজ', 'Homepage')}`}
             className="inline-block bg-ivory px-3 py-2 rounded-[10px] cursor-pointer"
           >
             <BrandLogo width={112} brandName={brandName} />
           </button>
           <p className="text-sm text-ivory/85 leading-relaxed">
-            {site?.tagline ?? 'আপনার মাপে, আপনার পছন্দে'}। কাপড় ও নকশা বাছাই থেকে শুরু করে ডেলিভারি পর্যন্ত সব হিসাব এক জায়গায়।
+            {locale === 'en'
+              ? 'Tailored to your fit and style — from fabric selection through final delivery.'
+              : `${site?.tagline ?? 'আপনার মাপে, আপনার পছন্দে'}। কাপড় ও নকশা বাছাই থেকে শুরু করে ডেলিভারি পর্যন্ত সব হিসাব এক জায়গায়।`}
           </p>
           {hasContactDetails && (
             <div className="pt-1 space-y-1 text-xs text-ivory/75">
@@ -178,7 +180,7 @@ export function SiteFooter({
 
       {/* অনুমোদিত শাখা ও হটলাইন পরিচিতি (J06 মাল্টি-ব্রাঞ্চ গুদাম/ক্যাশ চালু নয়) */}
       <div className="border-t border-white/10">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 md:px-6 py-8 space-y-5">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-8 space-y-5">
           <div className="space-y-1.5">
             <p className="text-sm font-semibold text-gold-light">
               {BRAND_DIRECTORY.primaryNameBn} ({BRAND_DIRECTORY.englishName})

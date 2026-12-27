@@ -33,7 +33,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  const isAuthPage = route.path === '/login';
+  const isAuthPage = route.path === '/login' || route.path.startsWith('/login/');
   const brandName = site?.brandName ?? 'বসুন্ধরা টেইলার্স';
   const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
 
@@ -59,15 +59,15 @@ export function LayoutShell({ children }: { children: ReactNode }) {
           locale={locale}
           onRetry={() => void reloadShellData()}
         />
-        <header className="border-b border-line bg-ivory-surface no-print overflow-x-clip">
-          <div className="max-w-[var(--container-max-width)] mx-auto px-4 md:px-6 min-h-[72px] py-2 flex items-center justify-between gap-4">
+        <header className="border-b border-line bg-ivory-surface no-print">
+          <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 min-h-[var(--header-height)] py-2 flex items-center justify-between gap-2 sm:gap-4">
             <button
               type="button"
               onClick={() => navigate('/')}
               aria-label={`${brandName} — হোমপেইজ`}
               className="inline-flex items-center min-h-[44px] py-1 cursor-pointer shrink-0"
             >
-              <BrandLogo width={130} brandName={brandName} />
+              <BrandLogo width={130} brandName={brandName} fluid className="w-[96px] sm:w-[116px] md:w-[130px]" />
             </button>
             <div className="flex items-center gap-2">
               <button

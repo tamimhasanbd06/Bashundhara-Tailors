@@ -33,11 +33,11 @@ export function AnnouncementBar({
       aria-label={t(locale, 'ঘোষণা', 'Announcement')}
       className="bg-obsidian text-ivory text-xs no-print border-b border-white/10 overflow-x-clip"
     >
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 md:px-6 min-h-[36px] py-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 min-h-[36px] py-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
         <span>{demoNotice}</span>
 
         {state.verifiedNoticeBn && (
-          <span className="text-gold-light border-l border-white/25 pl-3">
+          <span className="text-gold-light sm:border-l sm:border-white/25 sm:pl-3">
             {state.verifiedNoticeBn}
           </span>
         )}
@@ -45,7 +45,7 @@ export function AnnouncementBar({
         {state.hasError && (
           <span
             role="alert"
-            className="inline-flex items-center gap-2 text-gold-light border-l border-white/25 pl-3"
+            className="inline-flex flex-wrap items-center justify-center gap-2 text-gold-light sm:border-l sm:border-white/25 sm:pl-3"
           >
             <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{siteError}</span>

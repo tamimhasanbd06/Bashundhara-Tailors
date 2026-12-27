@@ -17,8 +17,8 @@ const MOBILE_NAV_EN: Record<string, string> = {
 
 /**
  * উপাদান ০৩ • মোবাইল-মেনু
- * বাঁয়ের বোতামে ড্রয়ার (স্ক্রল লক + ফোকাস ট্র্যাপ + Esc দিয়ে ফোকাস ফেরত)।
- * নিচে স্থির নেভিগেশন বার: হোম · পোশাক · ব্যাগ · অ্যাকাউন্ট।
+ * বাঁয়ের বোতামে ড্রয়ার (স্ক্রল লক + overscroll-contain + ফোকাস ট্র্যাপ + Esc দিয়ে ফোকাস ফেরত)।
+ * ডেস্কটপ "আরও / More" ড্রপডাউনের সাথে ১০০% রাউট প্যারিটি।
  */
 export function MobileMenu({
   open,
@@ -93,24 +93,33 @@ export function MobileMenu({
     };
   }, [open, onClose, menuBtnRef]);
 
-  const drawerLinks = [
-    ...PRIMARY_NAV_ITEMS.map((item) => ({
-      path: item.path,
-      label: locale === 'en' ? MOBILE_NAV_EN[item.path] ?? item.label : item.label,
-    })),
+  const primaryLinks = PRIMARY_NAV_ITEMS.map((item) => ({
+    path: item.path,
+    label: locale === 'en' ? MOBILE_NAV_EN[item.path] ?? item.label : item.label,
+  }));
+
+  const secondaryLinks = [
     { label: getDictText('nav', 'measurementGuide', locale), path: '/measurement-guide' },
     { label: getDictText('nav', 'trackOrder', locale), path: '/track-order' },
     { label: getDictText('nav', 'faq', locale), path: '/faq' },
-    {
-      label:
-        session.role === 'guest'
-          ? getDictText('nav', 'login', locale)
-          : session.role === 'customer'
-            ? getDictText('nav', 'myOrders', locale)
-            : getDictText('nav', 'dashboard', locale),
-      path: session.role === 'guest' ? '/login' : session.role === 'customer' ? '/account' : '/desk',
-    },
+    { label: getDictText('nav', 'about', locale), path: '/about' },
   ];
+
+  const portalLinks =
+    session.role === 'guest'
+      ? [
+          { path: '/login', label: t(locale, 'লগইন (সব ভূমিকা)', 'Sign In (All Roles)') },
+          { path: '/login/admin', label: t(locale, 'অ্যাডমিন লগইন', 'Admin Login') },
+          { path: '/login/employee', label: t(locale, 'এমপ্লয়ী লগইন', 'Employee Login') },
+          { path: '/login/customer', label: t(locale, 'কাস্টমার লগইন', 'Customer Login') },
+        ]
+      : session.role === 'customer'
+        ? [{ path: '/account', label: getDictText('nav', 'myOrders', locale) }]
+        : [
+            { path: '/admin', label: t(locale, 'অ্যাডমিন ড্যাশবোর্ড', 'Admin Dashboard') },
+            { path: '/employee', label: t(locale, 'এমপ্লয়ী ড্যাশবোর্ড', 'Employee Dashboard') },
+            { path: '/desk', label: t(locale, 'ওয়ার্কশপ ডেস্ক', 'Workshop Desk') },
+          ];
 
   const handleCloseWithFocus = () => {
     onClose();
@@ -138,7 +147,7 @@ export function MobileMenu({
           className="fixed inset-0 z-50 lg:hidden flex no-print"
           role="dialog"
           aria-modal="true"
-          aria-label="মোবাইল মেনু"
+          aria-label={t(locale, 'মোবাইল মেনু', 'Mobile menu')}
         >
           <div
             className="fixed inset-0 bg-obsidian/60"
@@ -147,23 +156,26 @@ export function MobileMenu({
           />
           <div
             ref={drawerRef}
-            className="relative z-10 w-80 max-w-[85vw] bg-ivory-surface h-full flex flex-col border-r border-line"
+            className="relative z-10 w-80 max-w-[85vw] bg-ivory-surface h-full max-h-[100dvh] flex flex-col border-r border-line shadow-xl"
           >
-            <div className="flex items-center justify-between px-4 min-h-[72px] border-b border-line">
-              <BrandLogo width={112} brandName={brandName} />
+            <div className="flex items-center justify-between px-4 min-h-[var(--header-height)] border-b border-line shrink-0">
+              <BrandLogo width={112} brandName={brandName} fluid className="w-[100px] sm:w-[116px]" />
               <button
                 ref={closeBtnRef}
                 type="button"
-                aria-label="মেনু বন্ধ করুন"
+                aria-label={t(locale, 'মেনু বন্ধ করুন', 'Close menu')}
                 onClick={handleCloseWithFocus}
-                className="w-11 h-11 inline-flex items-center justify-center text-ink border border-line rounded-[10px] hover:bg-forest-soft cursor-pointer transition-colors"
+                className="w-11 h-11 inline-flex items-center justify-center text-ink border border-line rounded-[10px] hover:bg-forest-soft cursor-pointer transition-colors shrink-0"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <nav aria-label={t(locale, 'মোবাইল তালিকা', 'Mobile navigation')} className="p-4 flex flex-col gap-1 flex-1 overflow-y-auto">
-              {drawerLinks.map((link) => {
+            <nav
+              aria-label={t(locale, 'মোবাইল তালিকা', 'Mobile navigation')}
+              className="p-4 flex flex-col gap-1 flex-1 overflow-y-auto overscroll-contain max-h-[calc(100dvh-var(--header-height))]"
+            >
+              {primaryLinks.map((link) => {
                 const active = isRouteActive(currentPath, link.path);
                 return (
                   <button
@@ -185,8 +197,59 @@ export function MobileMenu({
                 );
               })}
 
+              <div className="my-2 border-t border-line pt-2 flex flex-col gap-1">
+                {secondaryLinks.map((link) => {
+                  const active = isRouteActive(currentPath, link.path);
+                  return (
+                    <button
+                      key={link.path}
+                      type="button"
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => {
+                        onClose();
+                        onNavigate(link.path);
+                      }}
+                      className={`text-left px-3 min-h-[44px] rounded-[10px] text-sm cursor-pointer transition-colors ${
+                        active
+                          ? 'bg-forest-soft text-forest font-semibold'
+                          : 'text-ink-muted hover:text-ink hover:bg-ivory'
+                      }`}
+                    >
+                      {link.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="my-2 border-t border-line pt-2 flex flex-col gap-1">
+                <p className="px-3 pb-1 text-xs font-semibold text-ink-muted">
+                  {t(locale, 'অ্যাকাউন্ট ও ড্যাশবোর্ড', 'Portals & Dashboards')}
+                </p>
+                {portalLinks.map((link) => {
+                  const active = isRouteActive(currentPath, link.path);
+                  return (
+                    <button
+                      key={link.path}
+                      type="button"
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => {
+                        onClose();
+                        onNavigate(link.path);
+                      }}
+                      className={`text-left px-3 min-h-[44px] rounded-[10px] text-sm cursor-pointer transition-colors ${
+                        active
+                          ? 'bg-forest-soft text-forest font-semibold'
+                          : 'text-ink hover:bg-ivory'
+                      }`}
+                    >
+                      {link.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               {onToggleLocale && (
-                <div className="pt-3 mt-3 border-t border-line">
+                <div className="pt-3 mt-2 border-t border-line">
                   <button
                     type="button"
                     onClick={onToggleLocale}
@@ -204,7 +267,7 @@ export function MobileMenu({
 
       {/* মোবাইল নিচের স্থির নেভিগেশন বার: হোম · পোশাক · ব্যাগ · অ্যাকাউন্ট */}
       <nav
-        aria-label="মোবাইল দ্রুত মেনু"
+        aria-label={t(locale, 'মোবাইল দ্রুত মেনু', 'Mobile quick navigation')}
         className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-surface border-t border-line grid grid-cols-4 h-14 no-print"
       >
         <button
@@ -246,13 +309,19 @@ export function MobileMenu({
         <button
           type="button"
           aria-current={
-            isRouteActive(currentPath, '/account') || isRouteActive(currentPath, '/desk')
+            isRouteActive(currentPath, '/account') ||
+            isRouteActive(currentPath, '/admin') ||
+            isRouteActive(currentPath, '/employee') ||
+            isRouteActive(currentPath, '/desk')
               ? 'page'
               : undefined
           }
           onClick={onAccountClick}
           className={`flex flex-col items-center justify-center text-xs gap-0.5 cursor-pointer min-h-[44px] ${
-            isRouteActive(currentPath, '/account') || isRouteActive(currentPath, '/desk')
+            isRouteActive(currentPath, '/account') ||
+            isRouteActive(currentPath, '/admin') ||
+            isRouteActive(currentPath, '/employee') ||
+            isRouteActive(currentPath, '/desk')
               ? 'text-forest font-semibold'
               : 'text-ink-muted'
           }`}

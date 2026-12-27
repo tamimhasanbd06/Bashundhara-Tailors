@@ -8,18 +8,20 @@ export function BrandLogo({
   width,
   brandName = 'বসুন্ধরা টেইলার্স',
   className = '',
+  fluid = false,
 }: {
   width: 130 | 112 | number;
   brandName?: string;
   className?: string;
+  fluid?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
 
   if (failed) {
     return (
       <span
-        className={`inline-block font-display font-bold leading-tight text-ink whitespace-nowrap ${className}`}
-        style={{ width }}
+        className={`inline-block font-display font-bold leading-tight text-ink whitespace-nowrap truncate max-w-[140px] sm:max-w-none ${className}`}
+        style={fluid ? undefined : { width }}
       >
         {brandName}
       </span>
@@ -29,7 +31,7 @@ export function BrandLogo({
   return (
     <span
       className={`relative block overflow-hidden shrink-0 ${className}`}
-      style={{ width, aspectRatio: '408 / 206' }}
+      style={fluid ? { aspectRatio: '408 / 206' } : { width, aspectRatio: '408 / 206' }}
     >
       <img
         src="/assets/brand-logo.webp"

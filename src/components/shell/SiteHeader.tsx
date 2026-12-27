@@ -1,7 +1,8 @@
-import { RefObject } from 'react';
-import { Globe, Menu, ShoppingBag, User } from 'lucide-react';
+import { RefObject, useEffect, useRef, useState } from 'react';
+import { ChevronDown, Globe, Menu, ShoppingBag, User } from 'lucide-react';
+import { toBnDigits } from '../../domain/format';
 import { SessionUser, SiteInfo } from '../../domain/types';
-import { AppLocale, t } from '../../services/i18n';
+import { AppLocale, getDictText, t } from '../../services/i18n';
 import { BrandLogo } from './BrandLogo';
 import { formatCartBadgeText, isRouteActive, PRIMARY_NAV_ITEMS } from './shellHelpers';
 
@@ -16,8 +17,8 @@ const NAV_LABELS_EN: Record<string, string> = {
 
 /**
  * উপাদান ০২ • নেভিগেশন
- * বাঁয়ে হোম লিংক (লোগো ১৩০ পিক্সেল), মাঝে মেনু, ডানে ভাষা টগল, ‘প্রবেশ করুন’ ও ‘ব্যাগ’।
- * নির্বাচিত পথে সবুজ দাগ (border-forest)।
+ * ১৪০০px বক্স-উইডথ (px-4 sm:px-6 lg:px-10), মোবাইল-বান্ধব লোগো স্কেলিং এবং
+ * ডেস্কটপ-মোবাইল রাউট প্যারিটির জন্য overflow-safe "আরও / More" ড্রপডাউনসহ।
  */
 export function SiteHeader({
   currentPath,
@@ -48,18 +49,48 @@ export function SiteHeader({
   onNavigate: (to: string) => void;
   onAccountClick: () => void;
 }) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreWrapRef = useRef<HTMLDivElement | null>(null);
+  const moreBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (moreWrapRef.current && !moreWrapRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMoreOpen(false);
+        moreBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
+
   const brandName =
     locale === 'en'
       ? 'Bashundhara Fabrics & Tailors'
       : site?.brandName ?? 'বসুন্ধরা টেইলার্স';
+  const safeCount = Number.isFinite(cartCount) && cartCount > 0 ? Math.floor(cartCount) : 0;
   const badgeText =
     locale === 'en'
       ? cartError
         ? 'Bag (!)'
         : cartLoading
           ? 'Bag (…)'
-          : `Bag (${Math.max(0, Math.floor(cartCount))})`
+          : `Bag (${safeCount})`
       : formatCartBadgeText(cartCount, cartLoading, cartError);
+  const compactCount =
+    cartError ? '!' : cartLoading ? '…' : locale === 'en' ? String(safeCount) : toBnDigits(safeCount);
+
   const accountLabel =
     session.role === 'guest'
       ? t(locale, 'প্রবেশ করুন', 'Sign In')
@@ -69,11 +100,36 @@ export function SiteHeader({
           ? t(locale, session.roleLabelBn, 'Admin')
           : t(locale, session.roleLabelBn, 'Dashboard');
 
+  const secondaryLinks = [
+    { path: '/measurement-guide', label: getDictText('nav', 'measurementGuide', locale) },
+    { path: '/track-order', label: getDictText('nav', 'trackOrder', locale) },
+    { path: '/faq', label: getDictText('nav', 'faq', locale) },
+    { path: '/about', label: getDictText('nav', 'about', locale) },
+  ];
+
+  const portalLinks =
+    session.role === 'guest'
+      ? [
+          { path: '/login', label: t(locale, 'লগইন (সব ভূমিকা)', 'Sign In (All Roles)') },
+          { path: '/login/admin', label: t(locale, 'অ্যাডমিন লগইন', 'Admin Login') },
+          { path: '/login/employee', label: t(locale, 'এমপ্লয়ী লগইন', 'Employee Login') },
+          { path: '/login/customer', label: t(locale, 'কাস্টমার লগইন', 'Customer Login') },
+        ]
+      : session.role === 'customer'
+        ? [{ path: '/account', label: getDictText('nav', 'myOrders', locale) }]
+        : [
+            { path: '/admin', label: t(locale, 'অ্যাডমিন ড্যাশবোর্ড', 'Admin Dashboard') },
+            { path: '/employee', label: t(locale, 'এমপ্লয়ী ড্যাশবোর্ড', 'Employee Dashboard') },
+            { path: '/desk', label: t(locale, 'ওয়ার্কশপ ডেস্ক', 'Workshop Desk') },
+          ];
+
+  const moreActive = [...secondaryLinks, ...portalLinks].some((l) => isRouteActive(currentPath, l.path));
+
   return (
-    <header className="sticky top-0 z-30 bg-ivory-surface border-b border-line no-print overflow-x-clip">
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 md:px-6 min-h-[72px] py-2 flex items-center justify-between gap-2 sm:gap-4">
-        {/* বাঁয়ে: মোবাইল মেনু বোতাম + ১৩০ পিক্সেল মূল লোগো */}
-        <div className="flex items-center gap-3 shrink-0">
+    <header className="sticky top-0 z-40 bg-ivory-surface border-b border-line no-print">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 min-h-[var(--header-height)] py-2 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
+        {/* বাঁয়ে: মোবাইল মেনু বোতাম + রেসপন্সিভ লোগো */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
           <button
             ref={menuBtnRef}
             type="button"
@@ -81,7 +137,7 @@ export function SiteHeader({
             aria-label={t(locale, 'মেনু খুলুন', 'Open menu')}
             aria-expanded={drawerOpen}
             aria-controls="bt-mobile-drawer"
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 text-ink border border-line rounded-[10px] hover:bg-forest-soft cursor-pointer transition-colors"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 text-ink border border-line rounded-[10px] hover:bg-forest-soft cursor-pointer transition-colors shrink-0"
           >
             <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -92,12 +148,20 @@ export function SiteHeader({
             aria-label={`${brandName} — ${t(locale, 'হোমপেইজ', 'Homepage')}`}
             className="inline-flex items-center min-h-[44px] py-1 cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <BrandLogo width={130} brandName={brandName} />
+            <BrandLogo
+              width={130}
+              brandName={brandName}
+              fluid
+              className="w-[88px] sm:w-[114px] md:w-[126px] lg:w-[130px]"
+            />
           </button>
         </div>
 
-        {/* মাঝে: প্রধান ৬টি নেভিগেশন লিংক (ডেস্কটপে এক লাইনে) */}
-        <nav aria-label={t(locale, 'প্রধান মেনু', 'Main navigation')} className="hidden lg:flex items-center gap-5 xl:gap-6 text-sm font-medium">
+        {/* মাঝে: প্রধান ৬টি নেভিগেশন লিংক + overflow-safe "আরও / More" ড্রপডাউন */}
+        <nav
+          aria-label={t(locale, 'প্রধান মেনু', 'Main navigation')}
+          className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-sm font-medium min-w-0"
+        >
           {PRIMARY_NAV_ITEMS.map((item) => {
             const active = isRouteActive(currentPath, item.path);
             const label = locale === 'en' ? NAV_LABELS_EN[item.path] ?? item.label : item.label;
@@ -117,16 +181,100 @@ export function SiteHeader({
               </button>
             );
           })}
+
+          <div ref={moreWrapRef} className="relative shrink-0">
+            <button
+              ref={moreBtnRef}
+              type="button"
+              aria-expanded={moreOpen}
+              aria-haspopup="menu"
+              aria-controls="bt-desktop-more-menu"
+              onClick={() => setMoreOpen((prev) => !prev)}
+              className={`min-h-[44px] px-2 py-2 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors border-b-2 ${
+                moreOpen || moreActive
+                  ? 'text-forest border-forest font-semibold'
+                  : 'text-ink-muted border-transparent hover:text-ink hover:border-line-strong'
+              }`}
+            >
+              <span>{t(locale, 'আরও', 'More')}</span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform ${moreOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {moreOpen && (
+              <div
+                id="bt-desktop-more-menu"
+                role="menu"
+                aria-label={t(locale, 'অতিরিক্ত লিংক ও পোর্টাল', 'More links and portals')}
+                className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-var(--header-height)-16px)] overflow-y-auto overscroll-contain bg-ivory-surface border border-line rounded-[12px] shadow-lg p-2 z-50"
+              >
+                <div className="space-y-0.5">
+                  {secondaryLinks.map((link) => {
+                    const active = isRouteActive(currentPath, link.path);
+                    return (
+                      <button
+                        key={link.path}
+                        type="button"
+                        role="menuitem"
+                        aria-current={active ? 'page' : undefined}
+                        onClick={() => {
+                          setMoreOpen(false);
+                          onNavigate(link.path);
+                        }}
+                        className={`w-full text-left px-3 min-h-[44px] rounded-[8px] text-sm cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-forest-soft text-forest font-semibold'
+                            : 'text-ink hover:bg-ivory'
+                        }`}
+                      >
+                        {link.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="my-2 border-t border-line pt-2 space-y-0.5">
+                  <p className="px-3 pb-1 text-[11px] font-semibold text-ink-muted">
+                    {t(locale, 'অ্যাকাউন্ট ও ড্যাশবোর্ড', 'Portals & Dashboards')}
+                  </p>
+                  {portalLinks.map((link) => {
+                    const active = isRouteActive(currentPath, link.path);
+                    return (
+                      <button
+                        key={link.path}
+                        type="button"
+                        role="menuitem"
+                        aria-current={active ? 'page' : undefined}
+                        onClick={() => {
+                          setMoreOpen(false);
+                          onNavigate(link.path);
+                        }}
+                        className={`w-full text-left px-3 min-h-[44px] rounded-[8px] text-sm cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-forest-soft text-forest font-semibold'
+                            : 'text-ink hover:bg-ivory'
+                        }`}
+                      >
+                        {link.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </nav>
 
         {/* ডানে: ভাষা টগল, প্রবেশ করুন ও ব্যাগ */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {onToggleLocale && (
             <button
               type="button"
               onClick={onToggleLocale}
               aria-label={t(locale, 'ইংরেজি ভাষায় দেখুন', 'Switch to Bengali')}
-              className="inline-flex items-center justify-center gap-1.5 border border-line hover:border-forest text-ink text-xs font-semibold px-2.5 sm:px-3 min-h-[44px] min-w-[44px] rounded-[10px] hover:bg-forest-soft/60 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="inline-flex items-center justify-center gap-1 border border-line hover:border-forest text-ink text-xs font-semibold px-2 sm:px-3 min-h-[44px] min-w-[44px] rounded-[10px] hover:bg-forest-soft/60 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
               <Globe className="w-3.5 h-3.5 text-forest shrink-0" aria-hidden="true" />
               <span>{locale === 'bn' ? 'EN' : 'বাংলা'}</span>
@@ -146,10 +294,11 @@ export function SiteHeader({
             type="button"
             onClick={() => onNavigate('/cart')}
             aria-label={cartError ? t(locale, 'ব্যাগের সংখ্যা লোড হয়নি, ব্যাগ খুলুন', 'Open bag') : badgeText}
-            className="bt-btn-lift inline-flex items-center gap-2 bg-forest hover:bg-forest-hover text-white text-sm font-medium px-3.5 sm:px-4 min-h-[44px] rounded-[10px] whitespace-nowrap shrink-0 cursor-pointer"
+            className="bt-btn-lift inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-forest hover:bg-forest-hover text-white text-sm font-medium px-2.5 sm:px-4 min-h-[44px] min-w-[44px] rounded-[10px] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="tabular-nums">{badgeText}</span>
+            <span className="tabular-nums hidden sm:inline">{badgeText}</span>
+            <span className="tabular-nums sm:hidden text-xs font-semibold">{compactCount}</span>
           </button>
         </div>
       </div>
