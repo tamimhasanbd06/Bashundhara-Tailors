@@ -1,5 +1,6 @@
 import { ReactNode, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { getDictText } from '../services/i18n';
 import { useApp } from '../state/AppContext';
 import { AnnouncementBar } from './shell/AnnouncementBar';
 import { BrandLogo } from './shell/BrandLogo';
@@ -50,15 +51,16 @@ export function LayoutShell({ children }: { children: ReactNode }) {
 
   if (isAuthPage) {
     return (
-      <div className="min-h-screen flex flex-col bg-ivory text-ink">
+      <div className="min-h-screen flex flex-col bg-ivory text-ink overflow-x-clip">
         <AnnouncementBar
           site={site}
           siteError={siteError}
           retrying={siteLoading}
+          locale={locale}
           onRetry={() => void reloadShellData()}
         />
-        <header className="border-b border-line bg-ivory-surface no-print">
-          <div className="max-w-[1200px] mx-auto px-4 md:px-6 min-h-[72px] py-2 flex items-center justify-between gap-4">
+        <header className="border-b border-line bg-ivory-surface no-print overflow-x-clip">
+          <div className="max-w-[var(--container-max-width)] mx-auto px-4 md:px-6 min-h-[72px] py-2 flex items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => navigate('/')}
@@ -67,13 +69,23 @@ export function LayoutShell({ children }: { children: ReactNode }) {
             >
               <BrandLogo width={130} brandName={brandName} />
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="text-sm font-medium text-forest hover:underline min-h-[44px] px-3 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              হোমে ফিরুন
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleLocale}
+                aria-label={getDictText('actions', 'switchLanguageAria', locale)}
+                className="inline-flex items-center justify-center border border-line hover:border-forest text-ink text-xs font-semibold px-3 min-h-[44px] min-w-[44px] rounded-[10px] hover:bg-forest-soft/60 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {getDictText('actions', 'switchLanguage', locale)}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="text-sm font-medium text-forest hover:underline min-h-[44px] px-3 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {getDictText('nav', 'returnHome', locale)}
+              </button>
+            </div>
           </div>
         </header>
         <main id="bt-main-content" className="flex-1">
@@ -89,7 +101,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         href="#bt-main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-forest focus:text-white focus:px-4 focus:py-2 focus:rounded-[10px] focus:text-sm"
       >
-        মূল অংশে যান
+        {getDictText('nav', 'skipToContent', locale)}
       </a>
 
       {/* উপাদান ০১ • ঘোষণা */}
@@ -97,6 +109,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         site={site}
         siteError={siteError}
         retrying={siteLoading}
+        locale={locale}
         onRetry={() => void reloadShellData()}
       />
 
@@ -127,6 +140,8 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         cartLoading={cartLoading}
         cartError={cartError}
         menuBtnRef={menuBtnRef}
+        locale={locale}
+        onToggleLocale={toggleLocale}
         onClose={() => setDrawerOpen(false)}
         onNavigate={navigate}
         onAccountClick={handleAccountClick}
@@ -138,7 +153,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
       </main>
 
       {/* উপাদান ০৪ • ফুটার */}
-      <SiteFooter site={site} onNavigate={navigate} />
+      <SiteFooter site={site} locale={locale} onNavigate={navigate} />
 
       {/* টোস্ট বার্তা */}
       {toast && (
@@ -151,8 +166,8 @@ export function LayoutShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={clearToast}
-            aria-label="বার্তা বন্ধ করুন"
-            className="text-gold-light hover:text-white cursor-pointer min-w-[32px] min-h-[32px] inline-flex items-center justify-center"
+            aria-label={getDictText('notifications', 'closeToast', locale)}
+            className="text-gold-light hover:text-white cursor-pointer min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-[32px] inline-flex items-center justify-center"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>

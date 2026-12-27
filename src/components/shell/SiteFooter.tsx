@@ -1,5 +1,6 @@
 import { BRAND_DIRECTORY, toTelHref } from '../../data/brandDirectory';
 import { SiteInfo } from '../../domain/types';
+import { AppLocale, getDictText, t } from '../../services/i18n';
 import { BrandLogo } from './BrandLogo';
 import { getVisibleFooterContacts } from './shellHelpers';
 
@@ -10,20 +11,23 @@ import { getVisibleFooterContacts } from './shellHelpers';
  */
 export function SiteFooter({
   site,
+  locale = 'bn',
   onNavigate,
 }: {
   site: SiteInfo | null;
+  locale?: AppLocale;
   onNavigate: (to: string) => void;
 }) {
-  const brandName = site?.brandName ?? 'বসুন্ধরা টেইলার্স';
+  const brandName =
+    locale === 'en' ? BRAND_DIRECTORY.englishName : site?.brandName ?? 'বসুন্ধরা টেইলার্স';
   const contacts = getVisibleFooterContacts(site);
   const hasContactDetails = Boolean(
     contacts.address || contacts.phone || contacts.email || contacts.hours,
   );
 
   return (
-    <footer className="bg-obsidian text-ivory mt-16 border-t-4 border-gold no-print">
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+    <footer className="bg-obsidian text-ivory mt-16 border-t-4 border-gold no-print overflow-x-clip">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 md:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
         {/* কলাম ১: আইভরি প্যানেলে ১১২ পিক্সেল লোগো ও সংক্ষিপ্ত পরিচয় */}
         <div className="space-y-3">
           <button
@@ -49,42 +53,42 @@ export function SiteFooter({
 
         {/* কলাম ২: দোকান */}
         <div>
-          <h3 className="text-sm font-semibold text-gold-light mb-3">বসুন্ধরা টেইলার্স</h3>
-          <ul className="space-y-2 text-sm text-ivory/85">
+          <h3 className="text-sm font-semibold text-gold-light mb-3">{brandName}</h3>
+          <ul className="space-y-1 text-sm text-ivory/85">
             <li>
               <button
                 type="button"
                 onClick={() => onNavigate('/about')}
-                className="hover:underline min-h-[32px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >
-                আমাদের সম্পর্কে
+                {getDictText('nav', 'about', locale)}
               </button>
             </li>
             <li>
               <button
                 type="button"
                 onClick={() => onNavigate('/products')}
-                className="hover:underline min-h-[32px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >
-                সকল পোশাক
+                {t(locale, 'সকল পোশাক', 'All Garments')}
               </button>
             </li>
             <li>
               <button
                 type="button"
                 onClick={() => onNavigate('/fabrics')}
-                className="hover:underline min-h-[32px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >
-                কাপড়ের সংগ্রহ
+                {t(locale, 'কাপড়ের সংগ্রহ', 'Fabric Collection')}
               </button>
             </li>
             <li>
               <button
                 type="button"
                 onClick={() => onNavigate('/custom-order')}
-                className="hover:underline min-h-[32px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >
-                নিজের মাপে বানান
+                {getDictText('nav', 'customOrder', locale)}
               </button>
             </li>
           </ul>
@@ -92,42 +96,44 @@ export function SiteFooter({
 
         {/* কলাম ৩: সহায়তা */}
         <div>
-          <h3 className="text-sm font-semibold text-gold-light mb-3">সহায়তা</h3>
-          <ul className="space-y-2 text-sm text-ivory/85">
+          <h3 className="text-sm font-semibold text-gold-light mb-3">
+            {getDictText('headings', 'support', locale)}
+          </h3>
+          <ul className="space-y-1 text-sm text-ivory/85">
             <li>
               <button
                 type="button"
                 onClick={() => onNavigate('/measurement-guide')}
-                className="hover:underline min-h-[32px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >
-                মাপের নিয়ম
+                {getDictText('nav', 'measurementGuide', locale)}
               </button>
             </li>
             <li>
               <button
                 type="button"
                 onClick={() => onNavigate('/track-order')}
-                className="hover:underline min-h-[32px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >
-                অর্ডার অনুসন্ধান
+                {getDictText('nav', 'trackOrder', locale)}
               </button>
             </li>
             <li>
               <button
                 type="button"
                 onClick={() => onNavigate('/faq')}
-                className="hover:underline min-h-[32px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >
-                সহায়তা ও প্রশ্নোত্তর
+                {getDictText('nav', 'faq', locale)}
               </button>
             </li>
             <li>
               <button
                 type="button"
                 onClick={() => onNavigate('/contact')}
-                className="hover:underline min-h-[32px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >
-                যোগাযোগ
+                {getDictText('nav', 'contact', locale)}
               </button>
             </li>
           </ul>
@@ -135,33 +141,35 @@ export function SiteFooter({
 
         {/* কলাম ৪: নীতিমালা */}
         <div>
-          <h3 className="text-sm font-semibold text-gold-light mb-3">নীতিমালা (খসড়া)</h3>
-          <ul className="space-y-2 text-sm text-ivory/85">
+          <h3 className="text-sm font-semibold text-gold-light mb-3">
+            {getDictText('headings', 'policies', locale)}
+          </h3>
+          <ul className="space-y-1 text-sm text-ivory/85">
             <li>
               <button
                 type="button"
                 onClick={() => onNavigate('/privacy-policy')}
-                className="hover:underline min-h-[32px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >
-                গোপনীয়তা
+                {getDictText('nav', 'privacy', locale)}
               </button>
             </li>
             <li>
               <button
                 type="button"
                 onClick={() => onNavigate('/terms')}
-                className="hover:underline min-h-[32px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >
-                শর্ত
+                {getDictText('nav', 'terms', locale)}
               </button>
             </li>
             <li>
               <button
                 type="button"
                 onClick={() => onNavigate('/return-policy')}
-                className="hover:underline min-h-[32px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >
-                ফেরত
+                {getDictText('nav', 'returns', locale)}
               </button>
             </li>
           </ul>
@@ -170,7 +178,7 @@ export function SiteFooter({
 
       {/* অনুমোদিত শাখা ও হটলাইন পরিচিতি (J06 মাল্টি-ব্রাঞ্চ গুদাম/ক্যাশ চালু নয়) */}
       <div className="border-t border-white/10">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-8 space-y-5">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 md:px-6 py-8 space-y-5">
           <div className="space-y-1.5">
             <p className="text-sm font-semibold text-gold-light">
               {BRAND_DIRECTORY.primaryNameBn} ({BRAND_DIRECTORY.englishName})
@@ -225,7 +233,7 @@ export function SiteFooter({
       </div>
 
       <div className="border-t border-white/10 py-4 px-4 text-center text-xs text-ivory/75">
-        {brandName} • ডেমো সংস্করণ (বাস্তব লেনদেন বা চূড়ান্ত মূল্য নয়)
+        {brandName} • {getDictText('notifications', 'footerNotice', locale)}
       </div>
     </footer>
   );

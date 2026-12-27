@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bashundhara Fabrics & Tailors — Relational JSON Tables",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "garments": {
+      "type": "array",
+      "minItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["id", "sku", "name_bn", "name_en", "category", "price", "fabric_cost_bdt", "tailoring_charge_bdt", "default_fabric_id", "yards_required", "image_url", "measurement_options"],
+        "properties": {
+          "id": { "type": "string" },
+          "category": { "enum": ["shirt", "pant", "pajama", "blazer", "blazer_pant", "koti", "panjabi", "jubba", "sherwani"] },
+          "price": { "type": "integer", "minimum": 0 },
+          "_version": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "fabrics": {
+      "type": "array",
+      "minItems": 15,
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "name_bn", "stock_yards", "cost_per_yard_bdt", "supplier_id", "image_url", "colors"],
+        "properties": {
+          "category": { "enum": ["cotton", "linen", "wool", "silk", "blended"] },
+          "colors": { "type": "array", "minItems": 5 },
+          "_version": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "customers": { "type": "array", "minItems": 10 },
+    "employees": { "type": "array", "minItems": 5 },
+    "suppliers": { "type": "array", "minItems": 5 },
+    "orders": { "type": "array" },
+    "production_jobs": { "type": "array" },
+    "invoices": { "type": "array" },
+    "purchases": { "type": "array" },
+    "inventory_movements": { "type": "array" },
+    "payments": { "type": "array" },
+    "expenses": { "type": "array" },
+    "bank_accounts": { "type": "array" },
+    "bank_transactions": { "type": "array" },
+    "idempotency": { "type": "object" },
+    "revoked_sessions": { "type": "object" }
+  }
+}

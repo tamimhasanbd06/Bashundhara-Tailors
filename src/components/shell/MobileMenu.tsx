@@ -1,9 +1,19 @@
 import { RefObject, useEffect, useRef } from 'react';
-import { Home, Package, Shirt, User, X } from 'lucide-react';
+import { Globe, Home, Package, Shirt, User, X } from 'lucide-react';
 import { toBnDigits } from '../../domain/format';
 import { SessionUser } from '../../domain/types';
+import { AppLocale, getDictText, t } from '../../services/i18n';
 import { BrandLogo } from './BrandLogo';
 import { isRouteActive, PRIMARY_NAV_ITEMS } from './shellHelpers';
+
+const MOBILE_NAV_EN: Record<string, string> = {
+  '/': 'Home',
+  '/products': 'Garments',
+  '/fabrics': 'Fabrics',
+  '/custom-order': 'Custom Order',
+  '/pricing': 'Pricing',
+  '/contact': 'Contact',
+};
 
 /**
  * উপাদান ০৩ • মোবাইল-মেনু
@@ -19,6 +29,8 @@ export function MobileMenu({
   cartLoading,
   cartError,
   menuBtnRef,
+  locale = 'bn',
+  onToggleLocale,
   onClose,
   onNavigate,
   onAccountClick,
@@ -31,6 +43,8 @@ export function MobileMenu({
   cartLoading: boolean;
   cartError: string | null;
   menuBtnRef: RefObject<HTMLButtonElement | null>;
+  locale?: AppLocale;
+  onToggleLocale?: () => void;
   onClose: () => void;
   onNavigate: (to: string) => void;
   onAccountClick: () => void;
@@ -80,17 +94,20 @@ export function MobileMenu({
   }, [open, onClose, menuBtnRef]);
 
   const drawerLinks = [
-    ...PRIMARY_NAV_ITEMS,
-    { label: 'মাপের নিয়ম', path: '/measurement-guide' },
-    { label: 'অর্ডার অনুসন্ধান', path: '/track-order' },
-    { label: 'সহায়তা ও প্রশ্নোত্তর', path: '/faq' },
+    ...PRIMARY_NAV_ITEMS.map((item) => ({
+      path: item.path,
+      label: locale === 'en' ? MOBILE_NAV_EN[item.path] ?? item.label : item.label,
+    })),
+    { label: getDictText('nav', 'measurementGuide', locale), path: '/measurement-guide' },
+    { label: getDictText('nav', 'trackOrder', locale), path: '/track-order' },
+    { label: getDictText('nav', 'faq', locale), path: '/faq' },
     {
       label:
         session.role === 'guest'
-          ? 'প্রবেশ করুন'
+          ? getDictText('nav', 'login', locale)
           : session.role === 'customer'
-            ? 'আমার অর্ডার'
-            : 'ড্যাশবোর্ড',
+            ? getDictText('nav', 'myOrders', locale)
+            : getDictText('nav', 'dashboard', locale),
       path: session.role === 'guest' ? '/login' : session.role === 'customer' ? '/account' : '/desk',
     },
   ];
@@ -100,11 +117,18 @@ export function MobileMenu({
     menuBtnRef.current?.focus();
   };
 
-  const bottomBagText = cartError
-    ? 'ব্যাগ (!)'
-    : cartLoading
-      ? 'ব্যাগ (…)'
-      : `ব্যাগ (${toBnDigits(cartCount)})`;
+  const bottomBagText =
+    locale === 'en'
+      ? cartError
+        ? 'Bag (!)'
+        : cartLoading
+          ? 'Bag (…)'
+          : `Bag (${cartCount})`
+      : cartError
+        ? 'ব্যাগ (!)'
+        : cartLoading
+          ? 'ব্যাগ (…)'
+          : `ব্যাগ (${toBnDigits(cartCount)})`;
 
   return (
     <>
@@ -138,7 +162,7 @@ export function MobileMenu({
               </button>
             </div>
 
-            <nav aria-label="মোবাইল তালিকা" className="p-4 flex flex-col gap-1 flex-1 overflow-y-auto">
+            <nav aria-label={t(locale, 'মোবাইল তালিকা', 'Mobile navigation')} className="p-4 flex flex-col gap-1 flex-1 overflow-y-auto">
               {drawerLinks.map((link) => {
                 const active = isRouteActive(currentPath, link.path);
                 return (
@@ -160,6 +184,19 @@ export function MobileMenu({
                   </button>
                 );
               })}
+
+              {onToggleLocale && (
+                <div className="pt-3 mt-3 border-t border-line">
+                  <button
+                    type="button"
+                    onClick={onToggleLocale}
+                    className="w-full inline-flex items-center justify-center gap-2 border border-line hover:border-forest text-ink text-sm font-semibold px-3 min-h-[44px] rounded-[10px] hover:bg-forest-soft/60 cursor-pointer transition-colors"
+                  >
+                    <Globe className="w-4 h-4 text-forest shrink-0" aria-hidden="true" />
+                    <span>{locale === 'bn' ? 'Switch to English (EN)' : 'বাংলায় দেখুন (BN)'}</span>
+                  </button>
+                </div>
+              )}
             </nav>
           </div>
         </div>
@@ -179,7 +216,7 @@ export function MobileMenu({
           }`}
         >
           <Home className="w-4 h-4" aria-hidden="true" />
-          <span>হোম</span>
+          <span>{getDictText('nav', 'home', locale)}</span>
         </button>
 
         <button
@@ -191,7 +228,7 @@ export function MobileMenu({
           }`}
         >
           <Shirt className="w-4 h-4" aria-hidden="true" />
-          <span>পোশাক</span>
+          <span>{getDictText('nav', 'products', locale)}</span>
         </button>
 
         <button
@@ -221,7 +258,7 @@ export function MobileMenu({
           }`}
         >
           <User className="w-4 h-4" aria-hidden="true" />
-          <span>অ্যাকাউন্ট</span>
+          <span>{getDictText('nav', 'account', locale)}</span>
         </button>
       </nav>
     </>

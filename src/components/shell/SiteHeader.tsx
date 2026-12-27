@@ -70,8 +70,8 @@ export function SiteHeader({
           : t(locale, session.roleLabelBn, 'Dashboard');
 
   return (
-    <header className="sticky top-0 z-30 bg-ivory-surface border-b border-line no-print">
-      <div className="max-w-[1400px] mx-auto px-4 md:px-6 min-h-[72px] py-2 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 bg-ivory-surface border-b border-line no-print overflow-x-clip">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 md:px-6 min-h-[72px] py-2 flex items-center justify-between gap-2 sm:gap-4">
         {/* বাঁয়ে: মোবাইল মেনু বোতাম + ১৩০ পিক্সেল মূল লোগো */}
         <div className="flex items-center gap-3 shrink-0">
           <button
@@ -126,7 +126,7 @@ export function SiteHeader({
               type="button"
               onClick={onToggleLocale}
               aria-label={t(locale, 'ইংরেজি ভাষায় দেখুন', 'Switch to Bengali')}
-              className="inline-flex items-center gap-1.5 border border-line hover:border-forest text-ink text-xs font-semibold px-2.5 sm:px-3 min-h-[40px] rounded-[10px] hover:bg-forest-soft/60 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 border border-line hover:border-forest text-ink text-xs font-semibold px-2.5 sm:px-3 min-h-[44px] min-w-[44px] rounded-[10px] hover:bg-forest-soft/60 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
               <Globe className="w-3.5 h-3.5 text-forest shrink-0" aria-hidden="true" />
               <span>{locale === 'bn' ? 'EN' : 'বাংলা'}</span>

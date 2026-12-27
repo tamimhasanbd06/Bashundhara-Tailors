@@ -62,6 +62,54 @@ export async function withDbLock<T>(key: string, fn: () => Promise<T>): Promise<
   }
 }
 
+export class CorruptedDataError extends Error {
+  constructor(
+    public readonly filename: string,
+    cause?: unknown,
+  ) {
+    super(`Corrupted JSON data detected in ${filename}; refusing to overwrite with seed data.`);
+    this.name = 'CorruptedDataError';
+    if (cause) (this as { cause?: unknown }).cause = cause;
+  }
+}
+
+export class VersionConflictError extends Error {
+  constructor(
+    public readonly entity: string,
+    public readonly expectedVersion: number,
+    public readonly actualVersion: number,
+  ) {
+    super(
+      `Version conflict on ${entity}: expected v${expectedVersion}, found v${actualVersion}.`,
+    );
+    this.name = 'VersionConflictError';
+  }
+}
+
+export function assertRecordVersion(
+  entity: string,
+  currentVersion: number | undefined,
+  expectedVersion: number | undefined,
+): void {
+  if (expectedVersion === undefined) return;
+  const actual = currentVersion ?? 1;
+  if (actual !== expectedVersion) {
+    throw new VersionConflictError(entity, expectedVersion, actual);
+  }
+}
+
+export function bumpRecordVersion<T extends { _version?: number }>(record: T): T {
+  return { ...record, _version: (record._version ?? 1) + 1 };
+}
+
+function serializeValidated(data: unknown, label: string): string {
+  const json = JSON.stringify(data, null, 2) + '\n';
+  // Validate round-trip JSON integrity before writing staged temp file.
+  JSON.parse(json);
+  if (!json.length) throw new Error(`Serialized payload for ${label} is empty`);
+  return json;
+}
+
 interface WalEntry {
   tx_id: string;
   created_at: string;
@@ -80,9 +128,16 @@ async function ensureWalRecovered(): Promise<void> {
     const walPath = resolveSafeTablePath(WAL_FILENAME);
     if (existsSync(walPath)) {
       const raw = await readFile(walPath, 'utf8');
-      const entry = JSON.parse(raw) as WalEntry;
+      let entry: WalEntry;
+      try {
+        entry = JSON.parse(raw) as WalEntry;
+      } catch (err) {
+        throw new CorruptedDataError(WAL_FILENAME, err);
+      }
       if (entry && Array.isArray(entry.files)) {
         for (const f of entry.files) {
+          // Validate staged recovery content before replacing target file
+          JSON.parse(f.content);
           const target = resolveSafeTablePath(f.filename);
           const tmp = resolveSafeTablePath(`.${f.filename}.recover.${Date.now()}.tmp`);
           await writeFile(tmp, f.content, 'utf8');
@@ -92,8 +147,6 @@ async function ensureWalRecovered(): Promise<void> {
       const { unlink } = await import('node:fs/promises');
       await unlink(walPath).catch(() => undefined);
     }
-    walRecovered = true;
-  } catch {
     walRecovered = true;
   } finally {
     walRecovering = false;
@@ -111,7 +164,7 @@ export async function writeAtomicMulti(
   await ensureDir();
   const serialized = writes.map((w) => ({
     filename: path.basename(w.filename),
-    content: JSON.stringify(w.data, null, 2) + '\n',
+    content: serializeValidated(w.data, w.filename),
   }));
   const walPath = resolveSafeTablePath(WAL_FILENAME);
   const walTmp = resolveSafeTablePath(`${WAL_FILENAME}.${Date.now()}.tmp`);
@@ -120,7 +173,7 @@ export async function writeAtomicMulti(
     created_at: new Date().toISOString(),
     files: serialized,
   };
-  await writeFile(walTmp, JSON.stringify(walPayload), 'utf8');
+  await writeFile(walTmp, serializeValidated(walPayload, WAL_FILENAME), 'utf8');
   await rename(walTmp, walPath);
 
   for (const file of serialized) {
@@ -146,21 +199,33 @@ export async function readJsonTable<T>(filename: string, seedFactory: () => T): 
   await ensureWalRecovered();
   await ensureDir();
   const target = resolveSafeTablePath(filename);
+  let raw: string;
   try {
-    const raw = await readFile(target, 'utf8');
+    raw = await readFile(target, 'utf8');
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    // Only seed when the runtime file truly does not exist yet; preserve existing data on errors.
+    if (code === 'ENOENT') {
+      const initial = seedFactory();
+      await writeJsonTable(filename, initial);
+      return initial;
+    }
+    throw err;
+  }
+  try {
     return JSON.parse(raw) as T;
-  } catch {
-    const initial = seedFactory();
-    await writeJsonTable(filename, initial);
-    return initial;
+  } catch (err) {
+    // NEVER silently overwrite corrupted JSON with seed data.
+    throw new CorruptedDataError(filename, err);
   }
 }
 
 export async function writeJsonTable<T>(filename: string, data: T): Promise<void> {
   await ensureDir();
   const target = resolveSafeTablePath(filename);
+  const validated = serializeValidated(data, filename);
   const tmp = resolveSafeTablePath(`.${filename}.${Date.now()}.${Math.random().toString(16).slice(2)}.tmp`);
-  await writeFile(tmp, JSON.stringify(data, null, 2) + '\n', 'utf8');
+  await writeFile(tmp, validated, 'utf8');
   await rename(tmp, target);
 }
 
