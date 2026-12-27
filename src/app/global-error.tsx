@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { AlertTriangle, Home, LogIn, RotateCw } from 'lucide-react';
 
 export default function GlobalError({
@@ -10,9 +10,14 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const refId = useMemo(
+    () => error.digest || `BT-GLB-${Date.now().toString(36).toUpperCase()}`,
+    [error.digest],
+  );
+
   useEffect(() => {
-    console.error('Global error boundary caught:', error);
-  }, [error]);
+    console.error('Global error boundary triggered. Ref:', refId);
+  }, [refId]);
 
   return (
     <html lang="bn">
@@ -26,13 +31,11 @@ export default function GlobalError({
             অ্যাপ্লিকেশন লোড করতে সাময়িক সমস্যা হয়েছে
           </h1>
           <p className="text-sm text-[#526057] leading-relaxed max-w-[52ch] mx-auto">
-            An unexpected server or rendering error occurred. Please retry, return home, or open the sign-in page.
+            একটি অপ্রত্যাশিত সার্ভার বা রেন্ডার ত্রুটি ঘটেছে। নিরাপদ পুনরুদ্ধারের জন্য নিচের বাটনে চাপ দিন। (An unexpected error occurred; please retry or return home.)
           </p>
-          {error.digest && (
-            <p className="text-xs text-[#526057] font-mono tabular-nums">
-              Digest: {error.digest}
-            </p>
-          )}
+          <p className="text-xs text-[#526057] font-mono tabular-nums">
+            Reference ID: {refId}
+          </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <button
               type="button"
