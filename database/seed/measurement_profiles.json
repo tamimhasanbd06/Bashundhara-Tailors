@@ -1,0 +1,202 @@
+[
+  {
+    "id": "MP-01",
+    "created_at": "2026-10-27T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "verified",
+    "version": 1,
+    "customer_id": "C1",
+    "template_id": "MT-PNJ",
+    "capture_method": "in_store",
+    "unit": "inch",
+    "values": {
+      "length": 40,
+      "chest": 38,
+      "waist": 32,
+      "shoulder": 17,
+      "sleeve": 24,
+      "collar": 15
+    },
+    "verified_by_employee_id": "EMP-01"
+  },
+  {
+    "id": "MP-02",
+    "created_at": "2026-10-28T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "verified",
+    "version": 1,
+    "customer_id": "C2",
+    "template_id": "MT-SHT",
+    "capture_method": "self_online",
+    "unit": "inch",
+    "values": {
+      "length": 41,
+      "chest": 39,
+      "waist": 33,
+      "shoulder": 17.5,
+      "sleeve": 24.5,
+      "collar": 15.5
+    },
+    "verified_by_employee_id": "EMP-01"
+  },
+  {
+    "id": "MP-03",
+    "created_at": "2026-10-29T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "verified",
+    "version": 1,
+    "customer_id": "C3",
+    "template_id": "MT-PNJ",
+    "capture_method": "self_online",
+    "unit": "inch",
+    "values": {
+      "length": 42,
+      "chest": 40,
+      "waist": 34,
+      "shoulder": 18,
+      "sleeve": 25,
+      "collar": 16
+    },
+    "verified_by_employee_id": "EMP-01"
+  },
+  {
+    "id": "MP-04",
+    "created_at": "2026-10-30T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "verified",
+    "version": 1,
+    "customer_id": "C4",
+    "template_id": "MT-SHT",
+    "capture_method": "in_store",
+    "unit": "inch",
+    "values": {
+      "length": 43,
+      "chest": 41,
+      "waist": 35,
+      "shoulder": 17,
+      "sleeve": 24,
+      "collar": 15
+    },
+    "verified_by_employee_id": "EMP-01"
+  },
+  {
+    "id": "MP-05",
+    "created_at": "2026-10-31T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "verified",
+    "version": 1,
+    "customer_id": "C5",
+    "template_id": "MT-PNJ",
+    "capture_method": "self_online",
+    "unit": "inch",
+    "values": {
+      "length": 40,
+      "chest": 42,
+      "waist": 36,
+      "shoulder": 17.5,
+      "sleeve": 24.5,
+      "collar": 15.5
+    },
+    "verified_by_employee_id": "EMP-01"
+  },
+  {
+    "id": "MP-06",
+    "created_at": "2026-11-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "verified",
+    "version": 1,
+    "customer_id": "C6",
+    "template_id": "MT-SHT",
+    "capture_method": "self_online",
+    "unit": "inch",
+    "values": {
+      "length": 41,
+      "chest": 43,
+      "waist": 37,
+      "shoulder": 18,
+      "sleeve": 25,
+      "collar": 16
+    },
+    "verified_by_employee_id": "EMP-01"
+  },
+  {
+    "id": "MP-07",
+    "created_at": "2026-11-02T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "verified",
+    "version": 1,
+    "customer_id": "C7",
+    "template_id": "MT-PNJ",
+    "capture_method": "in_store",
+    "unit": "inch",
+    "values": {
+      "length": 42,
+      "chest": 38,
+      "waist": 32,
+      "shoulder": 17,
+      "sleeve": 24,
+      "collar": 15
+    },
+    "verified_by_employee_id": "EMP-01"
+  },
+  {
+    "id": "MP-08",
+    "created_at": "2026-11-03T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "verified",
+    "version": 1,
+    "customer_id": "C8",
+    "template_id": "MT-SHT",
+    "capture_method": "self_online",
+    "unit": "inch",
+    "values": {
+      "length": 43,
+      "chest": 39,
+      "waist": 33,
+      "shoulder": 17.5,
+      "sleeve": 24.5,
+      "collar": 15.5
+    },
+    "verified_by_employee_id": "EMP-01"
+  },
+  {
+    "id": "MP-09",
+    "created_at": "2026-11-04T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "verified",
+    "version": 1,
+    "customer_id": "C9",
+    "template_id": "MT-PNJ",
+    "capture_method": "self_online",
+    "unit": "inch",
+    "values": {
+      "length": 40,
+      "chest": 40,
+      "waist": 34,
+      "shoulder": 18,
+      "sleeve": 25,
+      "collar": 16
+    },
+    "verified_by_employee_id": "EMP-01"
+  },
+  {
+    "id": "MP-10",
+    "created_at": "2026-11-05T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "verified",
+    "version": 1,
+    "customer_id": "C10",
+    "template_id": "MT-SHT",
+    "capture_method": "in_store",
+    "unit": "inch",
+    "values": {
+      "length": 41,
+      "chest": 41,
+      "waist": 35,
+      "shoulder": 17,
+      "sleeve": 24,
+      "collar": 15
+    },
+    "verified_by_employee_id": "EMP-01"
+  }
+]

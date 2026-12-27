@@ -1,0 +1,38 @@
+[
+  {
+    "id": "AUD-001",
+    "created_at": "2026-11-11T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "recorded",
+    "version": 1,
+    "actor_user_id": "USR-ADMIN",
+    "action": "seed.initialized",
+    "entity_type": "system",
+    "entity_id": "SET-BRAND",
+    "summary_bn": "ডেটাবেজ সিড ইনিশিয়ালাইজেশন সম্পন্ন (কোনো প্লেইনটেক্সট পাসওয়ার্ড সংরক্ষিত নয়)।"
+  },
+  {
+    "id": "AUD-002",
+    "created_at": "2026-11-13T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "recorded",
+    "version": 1,
+    "actor_user_id": "USR-ADMIN",
+    "action": "purchase.approved",
+    "entity_type": "purchase_orders",
+    "entity_id": "PO-04",
+    "summary_bn": "চালান CH-1004 অনুমোদন ও স্টকে গৃহীত।"
+  },
+  {
+    "id": "AUD-003",
+    "created_at": "2026-11-26T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "recorded",
+    "version": 1,
+    "actor_user_id": "USR-EMP-05",
+    "action": "receipt.issued",
+    "entity_type": "customer_receipts",
+    "entity_id": "RCPT-0001",
+    "summary_bn": "গ্রাহকের সিমুলেটেড অগ্রিম রসিদ ইস্যু করা হয়েছে।"
+  }
+]

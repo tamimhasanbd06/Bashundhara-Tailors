@@ -1,0 +1,74 @@
+[
+  {
+    "id": "JE-001",
+    "created_at": "2026-11-11T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "posted",
+    "version": 1,
+    "ref_type": "expense",
+    "ref_id": "EXP-01",
+    "description_bn": "ডিসেম্বর ২০২৬ দোকান ভাড়া পরিশোধ",
+    "total_debit_bdt": 28000,
+    "total_credit_bdt": 28000,
+    "lines": [
+      {
+        "account_id": "COA-5200",
+        "debit_bdt": 28000,
+        "credit_bdt": 0
+      },
+      {
+        "account_id": "COA-1020",
+        "debit_bdt": 0,
+        "credit_bdt": 28000
+      }
+    ]
+  },
+  {
+    "id": "JE-002",
+    "created_at": "2026-11-13T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "posted",
+    "version": 1,
+    "ref_type": "purchase_order",
+    "ref_id": "PO-04",
+    "description_bn": "সিল্ক কাপড় ক্রয় ও পরিশোধ (CH-1004)",
+    "total_debit_bdt": 28200,
+    "total_credit_bdt": 28200,
+    "lines": [
+      {
+        "account_id": "COA-1400",
+        "debit_bdt": 28200,
+        "credit_bdt": 0
+      },
+      {
+        "account_id": "COA-1020",
+        "debit_bdt": 0,
+        "credit_bdt": 28200
+      }
+    ]
+  },
+  {
+    "id": "JE-003",
+    "created_at": "2026-11-19T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "posted",
+    "version": 1,
+    "ref_type": "sales_batch",
+    "ref_id": "INV-BATCH",
+    "description_bn": "অর্ডার অগ্রিম ও ডেলিভারি বিল আদায়",
+    "total_debit_bdt": 52500,
+    "total_credit_bdt": 52500,
+    "lines": [
+      {
+        "account_id": "COA-1020",
+        "debit_bdt": 52500,
+        "credit_bdt": 0
+      },
+      {
+        "account_id": "COA-4010",
+        "debit_bdt": 0,
+        "credit_bdt": 52500
+      }
+    ]
+  }
+]

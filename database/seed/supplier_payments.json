@@ -1,0 +1,67 @@
+[
+  {
+    "id": "SPAY-001",
+    "created_at": "2026-10-22T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "completed",
+    "version": 1,
+    "supplier_id": "SUP-01",
+    "purchase_order_id": "PO-01",
+    "payment_id": "PAY-0016",
+    "account_id": "BA-02",
+    "amount_bdt": 25200,
+    "method": "bank"
+  },
+  {
+    "id": "SPAY-002",
+    "created_at": "2026-10-30T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "completed",
+    "version": 1,
+    "supplier_id": "SUP-02",
+    "purchase_order_id": "PO-02",
+    "payment_id": "PAY-0017",
+    "account_id": "BA-02",
+    "amount_bdt": 14800,
+    "method": "bank"
+  },
+  {
+    "id": "SPAY-003",
+    "created_at": "2026-11-07T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "completed",
+    "version": 1,
+    "supplier_id": "SUP-03",
+    "purchase_order_id": "PO-03",
+    "payment_id": "PAY-0018",
+    "account_id": "BA-02",
+    "amount_bdt": 17800,
+    "method": "bank"
+  },
+  {
+    "id": "SPAY-004",
+    "created_at": "2026-11-13T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "completed",
+    "version": 1,
+    "supplier_id": "SUP-04",
+    "purchase_order_id": "PO-04",
+    "payment_id": "PAY-0019",
+    "account_id": "BA-02",
+    "amount_bdt": 28200,
+    "method": "bank"
+  },
+  {
+    "id": "SPAY-005",
+    "created_at": "2026-11-21T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "completed",
+    "version": 1,
+    "supplier_id": "SUP-05",
+    "purchase_order_id": "PO-05",
+    "payment_id": "PAY-0020",
+    "account_id": "BA-02",
+    "amount_bdt": 33100,
+    "method": "bank"
+  }
+]

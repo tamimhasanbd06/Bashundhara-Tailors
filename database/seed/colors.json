@@ -1,0 +1,122 @@
+[
+  {
+    "id": "CLR-01",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "EMR",
+    "name_bn": "পান্না সবুজ",
+    "name_en": "Emerald Green",
+    "hex": "#184936",
+    "swatch_image_url": "/assets/fabrics/01-emerald-egyptian-cotton.svg"
+  },
+  {
+    "id": "CLR-02",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "IVR",
+    "name_bn": "আইভরি সাদা",
+    "name_en": "Ivory White",
+    "hex": "#EFE9DC",
+    "swatch_image_url": "/assets/fabrics/02-ivory-belgian-linen.svg"
+  },
+  {
+    "id": "CLR-03",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "NVY",
+    "name_bn": "নেভি ব্লু",
+    "name_en": "Royal Navy",
+    "hex": "#1C2E4A",
+    "swatch_image_url": "/assets/fabrics/03-royal-navy-oxford.svg"
+  },
+  {
+    "id": "CLR-04",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "GLD",
+    "name_bn": "সোনালি",
+    "name_en": "Warm Gold",
+    "hex": "#B89B63",
+    "swatch_image_url": "/assets/fabrics/04-gold-mulberry-silk.svg"
+  },
+  {
+    "id": "CLR-05",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "MRN",
+    "name_bn": "মেরুন",
+    "name_en": "Deep Maroon",
+    "hex": "#5B1B29",
+    "swatch_image_url": "/assets/fabrics/05-maroon-velvet.svg"
+  },
+  {
+    "id": "CLR-06",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "CHR",
+    "name_bn": "চারকোল",
+    "name_en": "Charcoal",
+    "hex": "#2F3438",
+    "swatch_image_url": "/assets/fabrics/07-charcoal-merino-wool.svg"
+  },
+  {
+    "id": "CLR-07",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "SGE",
+    "name_bn": "সেজ সবুজ",
+    "name_en": "Sage Green",
+    "hex": "#7A8C7D",
+    "swatch_image_url": "/assets/fabrics/08-sage-jamdani-weave.svg"
+  },
+  {
+    "id": "CLR-08",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "CRM",
+    "name_bn": "ক্রিম খাদি",
+    "name_en": "Cream Khadi",
+    "hex": "#E5D8C1",
+    "swatch_image_url": "/assets/fabrics/09-cream-khadi-slub.svg"
+  },
+  {
+    "id": "CLR-09",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "OLV",
+    "name_bn": "অলিভ",
+    "name_en": "Olive Twill",
+    "hex": "#556145",
+    "swatch_image_url": "/assets/fabrics/12-olive-cotton-twill.svg"
+  },
+  {
+    "id": "CLR-10",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "SND",
+    "name_bn": "বালি বেইজ",
+    "name_en": "Sand Beige",
+    "hex": "#D6C4A5",
+    "swatch_image_url": "/assets/fabrics/14-sand-linen-herringbone.svg"
+  }
+]

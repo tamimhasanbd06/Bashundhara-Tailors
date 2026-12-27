@@ -1,0 +1,52 @@
+[
+  {
+    "id": "FC-01",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "cotton",
+    "name_bn": "সুতি (Cotton)",
+    "name_en": "Cotton"
+  },
+  {
+    "id": "FC-02",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "linen",
+    "name_bn": "লিনেন (Linen)",
+    "name_en": "Linen"
+  },
+  {
+    "id": "FC-03",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "suiting_wool",
+    "name_bn": "সুটিং / উল ব্লেন্ড",
+    "name_en": "Suiting / Wool Blend"
+  },
+  {
+    "id": "FC-04",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "silk_blend",
+    "name_bn": "সিল্ক / সিল্ক ব্লেন্ড",
+    "name_en": "Silk / Silk Blend"
+  },
+  {
+    "id": "FC-05",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "jacquard_brocade",
+    "name_bn": "জ্যাকার্ড / ব্রোকেড",
+    "name_en": "Jacquard / Brocade"
+  }
+]

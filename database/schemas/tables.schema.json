@@ -1,49 +1,73 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Bashundhara Fabrics & Tailors — Relational JSON Tables",
+  "title": "Bashundhara Fabrics & Tailors — Normalized 42-Table Relational JSON Schema (Part 3/5)",
   "type": "object",
-  "additionalProperties": false,
+  "$defs": {
+    "baseEntity": {
+      "type": "object",
+      "required": ["id", "created_at", "updated_at", "status", "version"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "created_at": { "type": "string" },
+        "updated_at": { "type": "string" },
+        "status": { "type": "string" },
+        "version": { "type": "integer", "minimum": 1 }
+      }
+    }
+  },
   "properties": {
+    "users": { "type": "array", "minItems": 16, "items": { "$ref": "#/$defs/baseEntity" } },
+    "login": { "type": "array", "minItems": 16, "items": { "$ref": "#/$defs/baseEntity" } },
+    "roles": { "type": "array", "minItems": 6, "items": { "$ref": "#/$defs/baseEntity" } },
+    "permissions": { "type": "array", "minItems": 12, "items": { "$ref": "#/$defs/baseEntity" } },
+    "role_permissions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/baseEntity" } },
+    "customers": { "type": "array", "minItems": 10, "items": { "$ref": "#/$defs/baseEntity" } },
+    "customer_addresses": { "type": "array", "minItems": 10, "items": { "$ref": "#/$defs/baseEntity" } },
+    "employees": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/baseEntity" } },
+    "employee_tasks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/baseEntity" } },
+    "garment_categories": { "type": "array", "minItems": 9, "items": { "$ref": "#/$defs/baseEntity" } },
     "garments": {
       "type": "array",
       "minItems": 50,
       "items": {
-        "type": "object",
-        "required": ["id", "sku", "name_bn", "name_en", "category", "price", "fabric_cost_bdt", "tailoring_charge_bdt", "default_fabric_id", "yards_required", "image_url", "measurement_options"],
-        "properties": {
-          "id": { "type": "string" },
-          "category": { "enum": ["shirt", "pant", "pajama", "blazer", "blazer_pant", "koti", "panjabi", "jubba", "sherwani"] },
-          "price": { "type": "integer", "minimum": 0 },
-          "_version": { "type": "integer", "minimum": 1 }
-        }
+        "allOf": [
+          { "$ref": "#/$defs/baseEntity" },
+          {
+            "required": ["sku", "category_id", "name_bn", "name_en", "description_bn", "description_en", "tailoring_charge_bdt", "yards_required", "image_url"]
+          }
+        ]
       }
     },
-    "fabrics": {
-      "type": "array",
-      "minItems": 15,
-      "items": {
-        "type": "object",
-        "required": ["id", "category", "name_bn", "stock_yards", "cost_per_yard_bdt", "supplier_id", "image_url", "colors"],
-        "properties": {
-          "category": { "enum": ["cotton", "linen", "wool", "silk", "blended"] },
-          "colors": { "type": "array", "minItems": 5 },
-          "_version": { "type": "integer", "minimum": 1 }
-        }
-      }
-    },
-    "customers": { "type": "array", "minItems": 10 },
-    "employees": { "type": "array", "minItems": 5 },
-    "suppliers": { "type": "array", "minItems": 5 },
-    "orders": { "type": "array" },
-    "production_jobs": { "type": "array" },
-    "invoices": { "type": "array" },
-    "purchases": { "type": "array" },
-    "inventory_movements": { "type": "array" },
-    "payments": { "type": "array" },
-    "expenses": { "type": "array" },
-    "bank_accounts": { "type": "array" },
-    "bank_transactions": { "type": "array" },
-    "idempotency": { "type": "object" },
-    "revoked_sessions": { "type": "object" }
+    "garment_images": { "type": "array", "minItems": 50, "items": { "$ref": "#/$defs/baseEntity" } },
+    "garment_options": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/baseEntity" } },
+    "fabric_categories": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/baseEntity" } },
+    "fabrics": { "type": "array", "minItems": 15, "items": { "$ref": "#/$defs/baseEntity" } },
+    "fabric_variants": { "type": "array", "minItems": 75, "items": { "$ref": "#/$defs/baseEntity" } },
+    "colors": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/baseEntity" } },
+    "measurement_templates": { "type": "array", "minItems": 9, "items": { "$ref": "#/$defs/baseEntity" } },
+    "measurement_profiles": { "type": "array", "minItems": 10, "items": { "$ref": "#/$defs/baseEntity" } },
+    "orders": { "type": "array", "minItems": 30, "items": { "$ref": "#/$defs/baseEntity" } },
+    "order_items": { "type": "array", "minItems": 30, "items": { "$ref": "#/$defs/baseEntity" } },
+    "order_status_history": { "type": "array", "minItems": 30, "items": { "$ref": "#/$defs/baseEntity" } },
+    "customer_fabrics": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/baseEntity" } },
+    "work_orders": { "type": "array", "minItems": 30, "items": { "$ref": "#/$defs/baseEntity" } },
+    "sales_invoices": { "type": "array", "minItems": 20, "items": { "$ref": "#/$defs/baseEntity" } },
+    "customer_receipts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/baseEntity" } },
+    "payments": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/baseEntity" } },
+    "suppliers": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/baseEntity" } },
+    "purchase_orders": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/baseEntity" } },
+    "purchase_receipts": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/baseEntity" } },
+    "supplier_payments": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/baseEntity" } },
+    "stock_movements": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/baseEntity" } },
+    "bank_accounts": { "type": "array", "minItems": 4, "items": { "$ref": "#/$defs/baseEntity" } },
+    "bank_transactions": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/baseEntity" } },
+    "expenses": { "type": "array", "minItems": 4, "items": { "$ref": "#/$defs/baseEntity" } },
+    "chart_of_accounts": { "type": "array", "minItems": 9, "items": { "$ref": "#/$defs/baseEntity" } },
+    "journal_entries": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/baseEntity" } },
+    "appointments": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/baseEntity" } },
+    "contact_messages": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/baseEntity" } },
+    "notifications": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/baseEntity" } },
+    "settings": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/baseEntity" } },
+    "audit_logs": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/baseEntity" } }
   }
 }

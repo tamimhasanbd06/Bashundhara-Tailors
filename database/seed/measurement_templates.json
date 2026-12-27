@@ -1,0 +1,208 @@
+[
+  {
+    "id": "MT-SHT",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_category_id": "GC-01",
+    "name_bn": "শার্ট মাপের ছক",
+    "name_en": "Shirt Measurement Template",
+    "unit_default": "inch",
+    "fields": [
+      "length",
+      "chest",
+      "waist",
+      "shoulder",
+      "sleeve",
+      "collar",
+      "cuff"
+    ],
+    "allowed_methods": [
+      "self_online",
+      "in_store"
+    ]
+  },
+  {
+    "id": "MT-TRS",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_category_id": "GC-02",
+    "name_bn": "প্যান্ট / ট্রাউজার্স মাপের ছক",
+    "name_en": "Trousers Measurement Template",
+    "unit_default": "inch",
+    "fields": [
+      "length",
+      "waist",
+      "hip",
+      "thigh",
+      "knee",
+      "bottom"
+    ],
+    "allowed_methods": [
+      "self_online",
+      "in_store"
+    ]
+  },
+  {
+    "id": "MT-PAJ",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_category_id": "GC-03",
+    "name_bn": "পায়জামা মাপের ছক",
+    "name_en": "Pajama Measurement Template",
+    "unit_default": "inch",
+    "fields": [
+      "length",
+      "waist",
+      "hip",
+      "thigh",
+      "bottom"
+    ],
+    "allowed_methods": [
+      "self_online",
+      "in_store"
+    ]
+  },
+  {
+    "id": "MT-BLZ",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_category_id": "GC-04",
+    "name_bn": "ব্লেজার মাপের ছক",
+    "name_en": "Blazer Measurement Template",
+    "unit_default": "inch",
+    "fields": [
+      "length",
+      "chest",
+      "waist",
+      "shoulder",
+      "sleeve",
+      "hip"
+    ],
+    "allowed_methods": [
+      "self_online",
+      "in_store"
+    ]
+  },
+  {
+    "id": "MT-BLT",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_category_id": "GC-05",
+    "name_bn": "ব্লেজারের প্যান্ট মাপের ছক",
+    "name_en": "Blazer Trousers Measurement Template",
+    "unit_default": "inch",
+    "fields": [
+      "length",
+      "waist",
+      "hip",
+      "thigh",
+      "knee",
+      "bottom"
+    ],
+    "allowed_methods": [
+      "self_online",
+      "in_store"
+    ]
+  },
+  {
+    "id": "MT-WST",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_category_id": "GC-06",
+    "name_bn": "কোটি / ওয়েস্টকোট মাপের ছক",
+    "name_en": "Waistcoat Measurement Template",
+    "unit_default": "inch",
+    "fields": [
+      "length",
+      "chest",
+      "waist",
+      "shoulder"
+    ],
+    "allowed_methods": [
+      "self_online",
+      "in_store"
+    ]
+  },
+  {
+    "id": "MT-PNJ",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_category_id": "GC-07",
+    "name_bn": "পাঞ্জাবি মাপের ছক",
+    "name_en": "Panjabi Measurement Template",
+    "unit_default": "inch",
+    "fields": [
+      "length",
+      "chest",
+      "waist",
+      "shoulder",
+      "sleeve",
+      "collar"
+    ],
+    "allowed_methods": [
+      "self_online",
+      "in_store"
+    ]
+  },
+  {
+    "id": "MT-JUB",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_category_id": "GC-08",
+    "name_bn": "জুব্বা মাপের ছক",
+    "name_en": "Jubba Measurement Template",
+    "unit_default": "inch",
+    "fields": [
+      "length",
+      "chest",
+      "waist",
+      "shoulder",
+      "sleeve",
+      "collar"
+    ],
+    "allowed_methods": [
+      "self_online",
+      "in_store"
+    ]
+  },
+  {
+    "id": "MT-SHW",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_category_id": "GC-09",
+    "name_bn": "শেরওয়ানি মাপের ছক",
+    "name_en": "Sherwani Measurement Template",
+    "unit_default": "inch",
+    "fields": [
+      "length",
+      "chest",
+      "waist",
+      "shoulder",
+      "sleeve",
+      "collar",
+      "hip"
+    ],
+    "allowed_methods": [
+      "self_online",
+      "in_store"
+    ]
+  }
+]

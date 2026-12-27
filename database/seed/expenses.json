@@ -1,0 +1,50 @@
+[
+  {
+    "id": "EXP-01",
+    "created_at": "2026-11-11T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "posted",
+    "version": 1,
+    "category": "rent",
+    "account_id": "BA-02",
+    "description_bn": "দোকান ভাড়া (ডিসেম্বর ২০২৬)",
+    "amount_bdt": 28000,
+    "recorded_by_user_id": "USR-ADMIN"
+  },
+  {
+    "id": "EXP-02",
+    "created_at": "2026-11-15T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "posted",
+    "version": 1,
+    "category": "utilities",
+    "account_id": "BA-01",
+    "description_bn": "বিদ্যুৎ ও ইন্টারনেট বিল",
+    "amount_bdt": 4800,
+    "recorded_by_user_id": "USR-ADMIN"
+  },
+  {
+    "id": "EXP-03",
+    "created_at": "2026-11-20T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "posted",
+    "version": 1,
+    "category": "trims",
+    "account_id": "BA-01",
+    "description_bn": "বোতাম, চেইন, ফিউজিং ও সুতা ক্রয়",
+    "amount_bdt": 6200,
+    "recorded_by_user_id": "USR-EMP-05"
+  },
+  {
+    "id": "EXP-04",
+    "created_at": "2026-11-24T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "posted",
+    "version": 1,
+    "category": "misc",
+    "account_id": "BA-01",
+    "description_bn": "দোকানের আপ্যায়ন ও পরিচ্ছন্নতা",
+    "amount_bdt": 1950,
+    "recorded_by_user_id": "USR-EMP-05"
+  }
+]

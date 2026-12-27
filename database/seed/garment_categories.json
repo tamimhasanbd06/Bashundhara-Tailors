@@ -1,0 +1,110 @@
+[
+  {
+    "id": "GC-01",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "shirt",
+    "name_bn": "শার্ট",
+    "name_en": "Shirt",
+    "item_count": 6,
+    "default_yards_required": 1.75
+  },
+  {
+    "id": "GC-02",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "trousers",
+    "name_bn": "প্যান্ট / ট্রাউজার্স",
+    "name_en": "Trousers",
+    "item_count": 6,
+    "default_yards_required": 1.35
+  },
+  {
+    "id": "GC-03",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "pajama",
+    "name_bn": "পায়জামা",
+    "name_en": "Pajama",
+    "item_count": 5,
+    "default_yards_required": 2
+  },
+  {
+    "id": "GC-04",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "blazer",
+    "name_bn": "ব্লেজার",
+    "name_en": "Blazer",
+    "item_count": 5,
+    "default_yards_required": 2.25
+  },
+  {
+    "id": "GC-05",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "blazer_trousers",
+    "name_bn": "ব্লেজারের প্যান্ট",
+    "name_en": "Blazer Trousers",
+    "item_count": 5,
+    "default_yards_required": 1.4
+  },
+  {
+    "id": "GC-06",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "waistcoat",
+    "name_bn": "কোটি / ওয়েস্টকোট",
+    "name_en": "Waistcoat",
+    "item_count": 5,
+    "default_yards_required": 1.5
+  },
+  {
+    "id": "GC-07",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "panjabi",
+    "name_bn": "পাঞ্জাবি",
+    "name_en": "Panjabi",
+    "item_count": 6,
+    "default_yards_required": 2.5
+  },
+  {
+    "id": "GC-08",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "jubba",
+    "name_bn": "জুব্বা",
+    "name_en": "Jubba",
+    "item_count": 6,
+    "default_yards_required": 3.5
+  },
+  {
+    "id": "GC-09",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "slug": "sherwani",
+    "name_bn": "শেরওয়ানি",
+    "name_en": "Sherwani",
+    "item_count": 6,
+    "default_yards_required": 3.25
+  }
+]

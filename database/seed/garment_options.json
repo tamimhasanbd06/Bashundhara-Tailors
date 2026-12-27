@@ -1,0 +1,1215 @@
+[
+  {
+    "id": "GO-001",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-01",
+    "option_key": "collar_style",
+    "label_bn": "কলার ধরন",
+    "values": [
+      "Spread",
+      "Button-Down",
+      "Mandarin"
+    ],
+    "default_value": "Spread"
+  },
+  {
+    "id": "GO-002",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-01",
+    "option_key": "cuff_style",
+    "label_bn": "কাফ ধরন",
+    "values": [
+      "Single",
+      "French"
+    ],
+    "default_value": "Single"
+  },
+  {
+    "id": "GO-003",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-02",
+    "option_key": "collar_style",
+    "label_bn": "কলার ধরন",
+    "values": [
+      "Spread",
+      "Button-Down",
+      "Mandarin"
+    ],
+    "default_value": "Spread"
+  },
+  {
+    "id": "GO-004",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-02",
+    "option_key": "cuff_style",
+    "label_bn": "কাফ ধরন",
+    "values": [
+      "Single",
+      "French"
+    ],
+    "default_value": "Single"
+  },
+  {
+    "id": "GO-005",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-03",
+    "option_key": "collar_style",
+    "label_bn": "কলার ধরন",
+    "values": [
+      "Spread",
+      "Button-Down",
+      "Mandarin"
+    ],
+    "default_value": "Spread"
+  },
+  {
+    "id": "GO-006",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-03",
+    "option_key": "cuff_style",
+    "label_bn": "কাফ ধরন",
+    "values": [
+      "Single",
+      "French"
+    ],
+    "default_value": "Single"
+  },
+  {
+    "id": "GO-007",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-04",
+    "option_key": "collar_style",
+    "label_bn": "কলার ধরন",
+    "values": [
+      "Spread",
+      "Button-Down",
+      "Mandarin"
+    ],
+    "default_value": "Spread"
+  },
+  {
+    "id": "GO-008",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-04",
+    "option_key": "cuff_style",
+    "label_bn": "কাফ ধরন",
+    "values": [
+      "Single",
+      "French"
+    ],
+    "default_value": "Single"
+  },
+  {
+    "id": "GO-009",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-05",
+    "option_key": "collar_style",
+    "label_bn": "কলার ধরন",
+    "values": [
+      "Spread",
+      "Button-Down",
+      "Mandarin"
+    ],
+    "default_value": "Spread"
+  },
+  {
+    "id": "GO-010",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-05",
+    "option_key": "cuff_style",
+    "label_bn": "কাফ ধরন",
+    "values": [
+      "Single",
+      "French"
+    ],
+    "default_value": "Single"
+  },
+  {
+    "id": "GO-011",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-06",
+    "option_key": "collar_style",
+    "label_bn": "কলার ধরন",
+    "values": [
+      "Spread",
+      "Button-Down",
+      "Mandarin"
+    ],
+    "default_value": "Spread"
+  },
+  {
+    "id": "GO-012",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-06",
+    "option_key": "cuff_style",
+    "label_bn": "কাফ ধরন",
+    "values": [
+      "Single",
+      "French"
+    ],
+    "default_value": "Single"
+  },
+  {
+    "id": "GO-013",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-07",
+    "option_key": "pleat",
+    "label_bn": "প্লিট",
+    "values": [
+      "Flat Front",
+      "Single Pleat",
+      "Double Pleat"
+    ],
+    "default_value": "Flat Front"
+  },
+  {
+    "id": "GO-014",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-07",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Regular",
+      "Slim"
+    ],
+    "default_value": "Regular"
+  },
+  {
+    "id": "GO-015",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-08",
+    "option_key": "pleat",
+    "label_bn": "প্লিট",
+    "values": [
+      "Flat Front",
+      "Single Pleat",
+      "Double Pleat"
+    ],
+    "default_value": "Flat Front"
+  },
+  {
+    "id": "GO-016",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-08",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Regular",
+      "Slim"
+    ],
+    "default_value": "Regular"
+  },
+  {
+    "id": "GO-017",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-09",
+    "option_key": "pleat",
+    "label_bn": "প্লিট",
+    "values": [
+      "Flat Front",
+      "Single Pleat",
+      "Double Pleat"
+    ],
+    "default_value": "Flat Front"
+  },
+  {
+    "id": "GO-018",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-09",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Regular",
+      "Slim"
+    ],
+    "default_value": "Regular"
+  },
+  {
+    "id": "GO-019",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-10",
+    "option_key": "pleat",
+    "label_bn": "প্লিট",
+    "values": [
+      "Flat Front",
+      "Single Pleat",
+      "Double Pleat"
+    ],
+    "default_value": "Flat Front"
+  },
+  {
+    "id": "GO-020",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-10",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Regular",
+      "Slim"
+    ],
+    "default_value": "Regular"
+  },
+  {
+    "id": "GO-021",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-11",
+    "option_key": "pleat",
+    "label_bn": "প্লিট",
+    "values": [
+      "Flat Front",
+      "Single Pleat",
+      "Double Pleat"
+    ],
+    "default_value": "Flat Front"
+  },
+  {
+    "id": "GO-022",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-11",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Regular",
+      "Slim"
+    ],
+    "default_value": "Regular"
+  },
+  {
+    "id": "GO-023",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-12",
+    "option_key": "pleat",
+    "label_bn": "প্লিট",
+    "values": [
+      "Flat Front",
+      "Single Pleat",
+      "Double Pleat"
+    ],
+    "default_value": "Flat Front"
+  },
+  {
+    "id": "GO-024",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-12",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Regular",
+      "Slim"
+    ],
+    "default_value": "Regular"
+  },
+  {
+    "id": "GO-025",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-13",
+    "option_key": "cut",
+    "label_bn": "কাট",
+    "values": [
+      "Straight",
+      "Aligarh",
+      "Churidar"
+    ],
+    "default_value": "Straight"
+  },
+  {
+    "id": "GO-026",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-14",
+    "option_key": "cut",
+    "label_bn": "কাট",
+    "values": [
+      "Straight",
+      "Aligarh",
+      "Churidar"
+    ],
+    "default_value": "Straight"
+  },
+  {
+    "id": "GO-027",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-15",
+    "option_key": "cut",
+    "label_bn": "কাট",
+    "values": [
+      "Straight",
+      "Aligarh",
+      "Churidar"
+    ],
+    "default_value": "Straight"
+  },
+  {
+    "id": "GO-028",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-16",
+    "option_key": "cut",
+    "label_bn": "কাট",
+    "values": [
+      "Straight",
+      "Aligarh",
+      "Churidar"
+    ],
+    "default_value": "Straight"
+  },
+  {
+    "id": "GO-029",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-17",
+    "option_key": "cut",
+    "label_bn": "কাট",
+    "values": [
+      "Straight",
+      "Aligarh",
+      "Churidar"
+    ],
+    "default_value": "Straight"
+  },
+  {
+    "id": "GO-030",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-18",
+    "option_key": "lapel",
+    "label_bn": "ল্যাপেল",
+    "values": [
+      "Notch",
+      "Peak",
+      "Shawl"
+    ],
+    "default_value": "Notch"
+  },
+  {
+    "id": "GO-031",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-18",
+    "option_key": "button",
+    "label_bn": "বোতাম",
+    "values": [
+      "2-Button",
+      "Double-Breasted"
+    ],
+    "default_value": "2-Button"
+  },
+  {
+    "id": "GO-032",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-19",
+    "option_key": "lapel",
+    "label_bn": "ল্যাপেল",
+    "values": [
+      "Notch",
+      "Peak",
+      "Shawl"
+    ],
+    "default_value": "Notch"
+  },
+  {
+    "id": "GO-033",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-19",
+    "option_key": "button",
+    "label_bn": "বোতাম",
+    "values": [
+      "2-Button",
+      "Double-Breasted"
+    ],
+    "default_value": "2-Button"
+  },
+  {
+    "id": "GO-034",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-20",
+    "option_key": "lapel",
+    "label_bn": "ল্যাপেল",
+    "values": [
+      "Notch",
+      "Peak",
+      "Shawl"
+    ],
+    "default_value": "Notch"
+  },
+  {
+    "id": "GO-035",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-20",
+    "option_key": "button",
+    "label_bn": "বোতাম",
+    "values": [
+      "2-Button",
+      "Double-Breasted"
+    ],
+    "default_value": "2-Button"
+  },
+  {
+    "id": "GO-036",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-21",
+    "option_key": "lapel",
+    "label_bn": "ল্যাপেল",
+    "values": [
+      "Notch",
+      "Peak",
+      "Shawl"
+    ],
+    "default_value": "Notch"
+  },
+  {
+    "id": "GO-037",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-21",
+    "option_key": "button",
+    "label_bn": "বোতাম",
+    "values": [
+      "2-Button",
+      "Double-Breasted"
+    ],
+    "default_value": "2-Button"
+  },
+  {
+    "id": "GO-038",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-22",
+    "option_key": "lapel",
+    "label_bn": "ল্যাপেল",
+    "values": [
+      "Notch",
+      "Peak",
+      "Shawl"
+    ],
+    "default_value": "Notch"
+  },
+  {
+    "id": "GO-039",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-22",
+    "option_key": "button",
+    "label_bn": "বোতাম",
+    "values": [
+      "2-Button",
+      "Double-Breasted"
+    ],
+    "default_value": "2-Button"
+  },
+  {
+    "id": "GO-040",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-23",
+    "option_key": "rise",
+    "label_bn": "ওয়েস্ট রাইজ",
+    "values": [
+      "Mid Rise",
+      "High Rise"
+    ],
+    "default_value": "Mid Rise"
+  },
+  {
+    "id": "GO-041",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-24",
+    "option_key": "rise",
+    "label_bn": "ওয়েস্ট রাইজ",
+    "values": [
+      "Mid Rise",
+      "High Rise"
+    ],
+    "default_value": "Mid Rise"
+  },
+  {
+    "id": "GO-042",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-25",
+    "option_key": "rise",
+    "label_bn": "ওয়েস্ট রাইজ",
+    "values": [
+      "Mid Rise",
+      "High Rise"
+    ],
+    "default_value": "Mid Rise"
+  },
+  {
+    "id": "GO-043",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-26",
+    "option_key": "rise",
+    "label_bn": "ওয়েস্ট রাইজ",
+    "values": [
+      "Mid Rise",
+      "High Rise"
+    ],
+    "default_value": "Mid Rise"
+  },
+  {
+    "id": "GO-044",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-27",
+    "option_key": "rise",
+    "label_bn": "ওয়েস্ট রাইজ",
+    "values": [
+      "Mid Rise",
+      "High Rise"
+    ],
+    "default_value": "Mid Rise"
+  },
+  {
+    "id": "GO-045",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-28",
+    "option_key": "neck",
+    "label_bn": "গলা/কলার",
+    "values": [
+      "Band Collar",
+      "V-Neck"
+    ],
+    "default_value": "Band Collar"
+  },
+  {
+    "id": "GO-046",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-29",
+    "option_key": "neck",
+    "label_bn": "গলা/কলার",
+    "values": [
+      "Band Collar",
+      "V-Neck"
+    ],
+    "default_value": "Band Collar"
+  },
+  {
+    "id": "GO-047",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-30",
+    "option_key": "neck",
+    "label_bn": "গলা/কলার",
+    "values": [
+      "Band Collar",
+      "V-Neck"
+    ],
+    "default_value": "Band Collar"
+  },
+  {
+    "id": "GO-048",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-31",
+    "option_key": "neck",
+    "label_bn": "গলা/কলার",
+    "values": [
+      "Band Collar",
+      "V-Neck"
+    ],
+    "default_value": "Band Collar"
+  },
+  {
+    "id": "GO-049",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-32",
+    "option_key": "neck",
+    "label_bn": "গলা/কলার",
+    "values": [
+      "Band Collar",
+      "V-Neck"
+    ],
+    "default_value": "Band Collar"
+  },
+  {
+    "id": "GO-050",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-33",
+    "option_key": "placket",
+    "label_bn": "প্লাকেট",
+    "values": [
+      "Open",
+      "Hidden"
+    ],
+    "default_value": "Open"
+  },
+  {
+    "id": "GO-051",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-33",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Classic",
+      "Slim"
+    ],
+    "default_value": "Classic"
+  },
+  {
+    "id": "GO-052",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-34",
+    "option_key": "placket",
+    "label_bn": "প্লাকেট",
+    "values": [
+      "Open",
+      "Hidden"
+    ],
+    "default_value": "Open"
+  },
+  {
+    "id": "GO-053",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-34",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Classic",
+      "Slim"
+    ],
+    "default_value": "Classic"
+  },
+  {
+    "id": "GO-054",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-35",
+    "option_key": "placket",
+    "label_bn": "প্লাকেট",
+    "values": [
+      "Open",
+      "Hidden"
+    ],
+    "default_value": "Open"
+  },
+  {
+    "id": "GO-055",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-35",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Classic",
+      "Slim"
+    ],
+    "default_value": "Classic"
+  },
+  {
+    "id": "GO-056",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-36",
+    "option_key": "placket",
+    "label_bn": "প্লাকেট",
+    "values": [
+      "Open",
+      "Hidden"
+    ],
+    "default_value": "Open"
+  },
+  {
+    "id": "GO-057",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-36",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Classic",
+      "Slim"
+    ],
+    "default_value": "Classic"
+  },
+  {
+    "id": "GO-058",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-37",
+    "option_key": "placket",
+    "label_bn": "প্লাকেট",
+    "values": [
+      "Open",
+      "Hidden"
+    ],
+    "default_value": "Open"
+  },
+  {
+    "id": "GO-059",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-37",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Classic",
+      "Slim"
+    ],
+    "default_value": "Classic"
+  },
+  {
+    "id": "GO-060",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-38",
+    "option_key": "placket",
+    "label_bn": "প্লাকেট",
+    "values": [
+      "Open",
+      "Hidden"
+    ],
+    "default_value": "Open"
+  },
+  {
+    "id": "GO-061",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-38",
+    "option_key": "fit",
+    "label_bn": "ফিট",
+    "values": [
+      "Classic",
+      "Slim"
+    ],
+    "default_value": "Classic"
+  },
+  {
+    "id": "GO-062",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-39",
+    "option_key": "pocket",
+    "label_bn": "পকেট",
+    "values": [
+      "Side Pockets",
+      "Chest + Side"
+    ],
+    "default_value": "Side Pockets"
+  },
+  {
+    "id": "GO-063",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-40",
+    "option_key": "pocket",
+    "label_bn": "পকেট",
+    "values": [
+      "Side Pockets",
+      "Chest + Side"
+    ],
+    "default_value": "Side Pockets"
+  },
+  {
+    "id": "GO-064",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-41",
+    "option_key": "pocket",
+    "label_bn": "পকেট",
+    "values": [
+      "Side Pockets",
+      "Chest + Side"
+    ],
+    "default_value": "Side Pockets"
+  },
+  {
+    "id": "GO-065",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-42",
+    "option_key": "pocket",
+    "label_bn": "পকেট",
+    "values": [
+      "Side Pockets",
+      "Chest + Side"
+    ],
+    "default_value": "Side Pockets"
+  },
+  {
+    "id": "GO-066",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-43",
+    "option_key": "pocket",
+    "label_bn": "পকেট",
+    "values": [
+      "Side Pockets",
+      "Chest + Side"
+    ],
+    "default_value": "Side Pockets"
+  },
+  {
+    "id": "GO-067",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-44",
+    "option_key": "pocket",
+    "label_bn": "পকেট",
+    "values": [
+      "Side Pockets",
+      "Chest + Side"
+    ],
+    "default_value": "Side Pockets"
+  },
+  {
+    "id": "GO-068",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-45",
+    "option_key": "embroidery",
+    "label_bn": "কাজ",
+    "values": [
+      "Minimal",
+      "Zari Motif",
+      "Heavy Bridal"
+    ],
+    "default_value": "Minimal"
+  },
+  {
+    "id": "GO-069",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-45",
+    "option_key": "lining",
+    "label_bn": "লাইনিং",
+    "values": [
+      "Silk Satin",
+      "Cotton Breathable"
+    ],
+    "default_value": "Silk Satin"
+  },
+  {
+    "id": "GO-070",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-46",
+    "option_key": "embroidery",
+    "label_bn": "কাজ",
+    "values": [
+      "Minimal",
+      "Zari Motif",
+      "Heavy Bridal"
+    ],
+    "default_value": "Minimal"
+  },
+  {
+    "id": "GO-071",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-46",
+    "option_key": "lining",
+    "label_bn": "লাইনিং",
+    "values": [
+      "Silk Satin",
+      "Cotton Breathable"
+    ],
+    "default_value": "Silk Satin"
+  },
+  {
+    "id": "GO-072",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-47",
+    "option_key": "embroidery",
+    "label_bn": "কাজ",
+    "values": [
+      "Minimal",
+      "Zari Motif",
+      "Heavy Bridal"
+    ],
+    "default_value": "Minimal"
+  },
+  {
+    "id": "GO-073",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-47",
+    "option_key": "lining",
+    "label_bn": "লাইনিং",
+    "values": [
+      "Silk Satin",
+      "Cotton Breathable"
+    ],
+    "default_value": "Silk Satin"
+  },
+  {
+    "id": "GO-074",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-48",
+    "option_key": "embroidery",
+    "label_bn": "কাজ",
+    "values": [
+      "Minimal",
+      "Zari Motif",
+      "Heavy Bridal"
+    ],
+    "default_value": "Minimal"
+  },
+  {
+    "id": "GO-075",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-48",
+    "option_key": "lining",
+    "label_bn": "লাইনিং",
+    "values": [
+      "Silk Satin",
+      "Cotton Breathable"
+    ],
+    "default_value": "Silk Satin"
+  },
+  {
+    "id": "GO-076",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-49",
+    "option_key": "embroidery",
+    "label_bn": "কাজ",
+    "values": [
+      "Minimal",
+      "Zari Motif",
+      "Heavy Bridal"
+    ],
+    "default_value": "Minimal"
+  },
+  {
+    "id": "GO-077",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-49",
+    "option_key": "lining",
+    "label_bn": "লাইনিং",
+    "values": [
+      "Silk Satin",
+      "Cotton Breathable"
+    ],
+    "default_value": "Silk Satin"
+  },
+  {
+    "id": "GO-078",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-50",
+    "option_key": "embroidery",
+    "label_bn": "কাজ",
+    "values": [
+      "Minimal",
+      "Zari Motif",
+      "Heavy Bridal"
+    ],
+    "default_value": "Minimal"
+  },
+  {
+    "id": "GO-079",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "garment_id": "GRM-50",
+    "option_key": "lining",
+    "label_bn": "লাইনিং",
+    "values": [
+      "Silk Satin",
+      "Cotton Breathable"
+    ],
+    "default_value": "Silk Satin"
+  }
+]

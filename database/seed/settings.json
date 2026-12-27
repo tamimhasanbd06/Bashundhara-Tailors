@@ -1,0 +1,36 @@
+[
+  {
+    "id": "SET-BRAND",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "key": "brand_identity",
+    "value": {
+      "name_bn": "বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স",
+      "name_en": "Bashundhara Fabrics & Tailors",
+      "verified_area_bn": "মাদানী নগর, নারায়ণগঞ্জ সিটি কর্পোরেশনের ৩ নম্বর ওয়ার্ড, সিদ্ধিরগঞ্জ, নারায়ণগঞ্জ",
+      "owner_note_bn": "উল্লিখিত/তৎকালীন মালিক: মো. জসিম উদ্দিন (২০২১ সালের সূত্র অনুযায়ী; বর্তমান মালিকানা ও শাখা সংখ্যা যাচাইসাপেক্ষ)",
+      "facebook_page_id": "61571978537828",
+      "facebook_verification_status": "pending_verification",
+      "currency": "BDT",
+      "timezone": "Asia/Dhaka",
+      "default_locale": "bn",
+      "home_measurement_enabled": false
+    }
+  },
+  {
+    "id": "SET-BILLING",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "key": "billing_defaults",
+    "value": {
+      "currency": "BDT",
+      "tax_rate_percent": 0,
+      "payment_gateway_mode": "simulation",
+      "demo_notice_bn": "ডেমো সংস্করণ • বাস্তব পেমেন্ট গেটওয়ে সংযুক্ত নয়"
+    }
+  }
+]

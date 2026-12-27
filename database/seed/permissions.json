@@ -1,0 +1,122 @@
+[
+  {
+    "id": "PERM-01",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "orders.read",
+    "name_bn": "অর্ডার দেখা",
+    "name_en": "View Orders"
+  },
+  {
+    "id": "PERM-02",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "orders.write",
+    "name_bn": "অর্ডার তৈরি ও হালনাগাদ",
+    "name_en": "Create & Update Orders"
+  },
+  {
+    "id": "PERM-03",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "measurements.manage",
+    "name_bn": "মাপ সংরক্ষণ ও যাচাই",
+    "name_en": "Manage Measurements"
+  },
+  {
+    "id": "PERM-04",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "production.update",
+    "name_bn": "প্রোডাকশন ধাপ পরিবর্তন",
+    "name_en": "Update Production Stage"
+  },
+  {
+    "id": "PERM-05",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "inventory.read",
+    "name_bn": "কাপড় ও মজুত দেখা",
+    "name_en": "View Inventory"
+  },
+  {
+    "id": "PERM-06",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "inventory.write",
+    "name_bn": "ক্রয় ও স্টক সমন্বয়",
+    "name_en": "Manage Stock & Purchases"
+  },
+  {
+    "id": "PERM-07",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "billing.collect",
+    "name_bn": "বিল ও টাকা গ্রহণ",
+    "name_en": "Collect Payments & Invoices"
+  },
+  {
+    "id": "PERM-08",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "accounting.manage",
+    "name_bn": "হিসাব, ব্যাংক ও খরচ",
+    "name_en": "Manage Accounting & Bank"
+  },
+  {
+    "id": "PERM-09",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "employees.manage",
+    "name_bn": "কর্মী ও ভূমিকা ব্যবস্থাপনা",
+    "name_en": "Manage Employees & Roles"
+  },
+  {
+    "id": "PERM-10",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "reports.view",
+    "name_bn": "রিপোর্ট ও P&L দেখা",
+    "name_en": "View Financial Reports"
+  },
+  {
+    "id": "PERM-11",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "audit.view",
+    "name_bn": "অডিট লগ দেখা",
+    "name_en": "View Audit Logs"
+  },
+  {
+    "id": "PERM-12",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "portal.self",
+    "name_bn": "নিজের অর্ডার ও মাপ দেখা",
+    "name_en": "Access Own Portal"
+  }
+]

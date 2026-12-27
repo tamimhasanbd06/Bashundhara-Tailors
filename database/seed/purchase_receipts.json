@@ -1,0 +1,67 @@
+[
+  {
+    "id": "GRN-001",
+    "created_at": "2026-10-22T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "received",
+    "version": 1,
+    "purchase_order_id": "PO-01",
+    "supplier_id": "SUP-01",
+    "fabric_id": "FAB-01",
+    "received_yards": 60,
+    "challan_no": "CH-1001",
+    "received_by_employee_id": "EMP-02"
+  },
+  {
+    "id": "GRN-002",
+    "created_at": "2026-10-30T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "received",
+    "version": 1,
+    "purchase_order_id": "PO-02",
+    "supplier_id": "SUP-02",
+    "fabric_id": "FAB-04",
+    "received_yards": 40,
+    "challan_no": "CH-1002",
+    "received_by_employee_id": "EMP-02"
+  },
+  {
+    "id": "GRN-003",
+    "created_at": "2026-11-07T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "received",
+    "version": 1,
+    "purchase_order_id": "PO-03",
+    "supplier_id": "SUP-03",
+    "fabric_id": "FAB-07",
+    "received_yards": 35,
+    "challan_no": "CH-1003",
+    "received_by_employee_id": "EMP-02"
+  },
+  {
+    "id": "GRN-004",
+    "created_at": "2026-11-13T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "received",
+    "version": 1,
+    "purchase_order_id": "PO-04",
+    "supplier_id": "SUP-04",
+    "fabric_id": "FAB-10",
+    "received_yards": 30,
+    "challan_no": "CH-1004",
+    "received_by_employee_id": "EMP-02"
+  },
+  {
+    "id": "GRN-005",
+    "created_at": "2026-11-21T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "received",
+    "version": 1,
+    "purchase_order_id": "PO-05",
+    "supplier_id": "SUP-05",
+    "fabric_id": "FAB-13",
+    "received_yards": 45,
+    "challan_no": "CH-1005",
+    "received_by_employee_id": "EMP-02"
+  }
+]

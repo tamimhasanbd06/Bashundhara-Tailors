@@ -1,0 +1,68 @@
+[
+  {
+    "id": "ROLE-ADMIN",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "admin",
+    "name_bn": "অ্যাডমিন / স্বত্বাধিকারী",
+    "name_en": "Administrator / Owner",
+    "scope": "full_access"
+  },
+  {
+    "id": "ROLE-MASTER",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "master_tailor",
+    "name_bn": "প্রধান মাস্টার টেইলার",
+    "name_en": "Head Master Tailor",
+    "scope": "production_measure"
+  },
+  {
+    "id": "ROLE-CUTTER",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "cutting_master",
+    "name_bn": "কাটিং মাস্টার",
+    "name_en": "Cutting Master",
+    "scope": "cutting_stock"
+  },
+  {
+    "id": "ROLE-TAILOR",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "tailor",
+    "name_bn": "দর্জি / কারিগর",
+    "name_en": "Tailor",
+    "scope": "assigned_jobs"
+  },
+  {
+    "id": "ROLE-CASHIER",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "cashier",
+    "name_bn": "ক্যাশিয়ার ও কাউন্টার",
+    "name_en": "Cashier & Counter",
+    "scope": "orders_billing"
+  },
+  {
+    "id": "ROLE-CUSTOMER",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "code": "customer",
+    "name_bn": "গ্রাহক",
+    "name_en": "Customer",
+    "scope": "self_portal"
+  }
+]

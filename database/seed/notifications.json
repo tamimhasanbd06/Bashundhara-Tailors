@@ -1,0 +1,35 @@
+[
+  {
+    "id": "NTF-01",
+    "created_at": "2026-11-29T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "unread",
+    "version": 1,
+    "user_id": "USR-ADMIN",
+    "channel": "in_app",
+    "title_bn": "বকেয়া ইনভয়েস সতর্কতা",
+    "body_bn": "কয়েকটি ইনভয়েসের নির্ধারিত তারিখ অতিক্রম করেছে।"
+  },
+  {
+    "id": "NTF-02",
+    "created_at": "2026-11-30T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "unread",
+    "version": 1,
+    "user_id": "USR-EMP-01",
+    "channel": "in_app",
+    "title_bn": "ট্রায়াল ফিটিং নির্ধারিত",
+    "body_bn": "আগামীকাল ব্লেজার ট্রায়াল ফিটিং রয়েছে (APT-02)।"
+  },
+  {
+    "id": "NTF-03",
+    "created_at": "2026-11-26T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "read",
+    "version": 1,
+    "user_id": "USR-C1",
+    "channel": "in_app",
+    "title_bn": "অর্ডার সেলাই চলছে",
+    "body_bn": "আপনার অর্ডার BT-3001 বর্তমানে সেলাই পর্যায়ে আছে।"
+  }
+]

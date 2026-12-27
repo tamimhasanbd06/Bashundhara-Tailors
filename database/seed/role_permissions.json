@@ -1,0 +1,254 @@
+[
+  {
+    "id": "RP-001",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-01"
+  },
+  {
+    "id": "RP-002",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-02"
+  },
+  {
+    "id": "RP-003",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-03"
+  },
+  {
+    "id": "RP-004",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-04"
+  },
+  {
+    "id": "RP-005",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-05"
+  },
+  {
+    "id": "RP-006",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-06"
+  },
+  {
+    "id": "RP-007",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-07"
+  },
+  {
+    "id": "RP-008",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-08"
+  },
+  {
+    "id": "RP-009",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-09"
+  },
+  {
+    "id": "RP-010",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-10"
+  },
+  {
+    "id": "RP-011",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-11"
+  },
+  {
+    "id": "RP-012",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-ADMIN",
+    "permission_id": "PERM-12"
+  },
+  {
+    "id": "RP-013",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-MASTER",
+    "permission_id": "PERM-01"
+  },
+  {
+    "id": "RP-014",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-MASTER",
+    "permission_id": "PERM-02"
+  },
+  {
+    "id": "RP-015",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-MASTER",
+    "permission_id": "PERM-03"
+  },
+  {
+    "id": "RP-016",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-MASTER",
+    "permission_id": "PERM-04"
+  },
+  {
+    "id": "RP-017",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-MASTER",
+    "permission_id": "PERM-05"
+  },
+  {
+    "id": "RP-018",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-CUTTER",
+    "permission_id": "PERM-01"
+  },
+  {
+    "id": "RP-019",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-CUTTER",
+    "permission_id": "PERM-03"
+  },
+  {
+    "id": "RP-020",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-CUTTER",
+    "permission_id": "PERM-04"
+  },
+  {
+    "id": "RP-021",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-CUTTER",
+    "permission_id": "PERM-05"
+  },
+  {
+    "id": "RP-022",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-TAILOR",
+    "permission_id": "PERM-01"
+  },
+  {
+    "id": "RP-023",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-TAILOR",
+    "permission_id": "PERM-04"
+  },
+  {
+    "id": "RP-024",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-CASHIER",
+    "permission_id": "PERM-01"
+  },
+  {
+    "id": "RP-025",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-CASHIER",
+    "permission_id": "PERM-02"
+  },
+  {
+    "id": "RP-026",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-CASHIER",
+    "permission_id": "PERM-05"
+  },
+  {
+    "id": "RP-027",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-CASHIER",
+    "permission_id": "PERM-07"
+  },
+  {
+    "id": "RP-028",
+    "created_at": "2026-12-01T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "active",
+    "version": 1,
+    "role_id": "ROLE-CUSTOMER",
+    "permission_id": "PERM-12"
+  }
+]

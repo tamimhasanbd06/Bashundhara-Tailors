@@ -1,0 +1,44 @@
+[
+  {
+    "id": "CF-01",
+    "created_at": "2026-11-19T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "in_custody",
+    "version": 1,
+    "customer_id": "C1",
+    "title_bn": "নিজের আনা সাদা লিনেন (২.৫ গজ)",
+    "title_en": "Customer-supplied white linen (2.5 yds)",
+    "yards": 2.5,
+    "color_note_bn": "আইভরি সাদা",
+    "received_date": "2026-11-19",
+    "linked_order_id": "ORD-3001"
+  },
+  {
+    "id": "CF-02",
+    "created_at": "2026-11-22T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "in_custody",
+    "version": 1,
+    "customer_id": "C3",
+    "title_bn": "বিদেশি উল সুটিং কাপড় (৩ গজ)",
+    "title_en": "Customer-supplied wool suiting (3 yds)",
+    "yards": 3,
+    "color_note_bn": "চারকোল গ্রে",
+    "received_date": "2026-11-22",
+    "linked_order_id": "ORD-3005"
+  },
+  {
+    "id": "CF-03",
+    "created_at": "2026-11-11T04:00:00.000Z",
+    "updated_at": "2026-12-20T06:00:00.000Z",
+    "status": "used",
+    "version": 1,
+    "customer_id": "C8",
+    "title_bn": "ঈদের সুতি কাপড় (২.৫ গজ)",
+    "title_en": "Eid cotton length (2.5 yds)",
+    "yards": 2.5,
+    "color_note_bn": "পান্না সবুজ",
+    "received_date": "2026-11-11",
+    "linked_order_id": "ORD-3011"
+  }
+]
