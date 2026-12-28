@@ -1,5 +1,6 @@
 import {
   CtConsumptionRule,
+  CtDesignCompatRule,
   CtDesignOption,
   CtDesignValue,
   CtFabric,
@@ -8,6 +9,7 @@ import {
   CtFabricVariant,
   CtGarmentType,
   CtMeasurementTemplate,
+  CtSettings,
   CtTailoringCharge,
   RmCategory,
   RmColor,
@@ -928,11 +930,11 @@ const PRODUCT_COLOR_MEDIA: Record<string, Array<{ color_id: string; url: string;
     { color_id: 'CLR-MAROON', url: '/assets/commerce/rm_koti_brocade.webp', price_delta: 350 },
   ],
   'RMP-20': [
-    { color_id: 'CLR-MAROON', url: '/assets/commerce/rm_koti_brocade.webp' },
+    { color_id: 'CLR-MAROON', url: '/assets/commerce/rm_koti_maroon.webp' },
     { color_id: 'CLR-GOLD', url: '/assets/commerce/fab_in_brocade.webp', price_delta: 200 },
   ],
   'RMP-21': [
-    { color_id: 'CLR-SKY', url: '/assets/commerce/rm_shirt_oxford.webp' },
+    { color_id: 'CLR-SKY', url: '/assets/commerce/rm_shirt_slate.webp' },
     { color_id: 'CLR-IVORY', url: '/assets/commerce/rm_shirt_ivory.webp' },
   ],
   'RMP-22': [
@@ -940,11 +942,11 @@ const PRODUCT_COLOR_MEDIA: Record<string, Array<{ color_id: string; url: string;
     { color_id: 'CLR-WHITE', url: '/assets/commerce/fab_eg_giza.webp' },
   ],
   'RMP-23': [
-    { color_id: 'CLR-CHARCOAL', url: '/assets/commerce/rm_pant_charcoal.webp' },
+    { color_id: 'CLR-CHARCOAL', url: '/assets/commerce/rm_pant_side_adj.webp' },
     { color_id: 'CLR-NAVY', url: '/assets/commerce/fab_it_wool120.webp' },
   ],
   'RMP-24': [
-    { color_id: 'CLR-SAND', url: '/assets/commerce/rm_pant_sand.webp' },
+    { color_id: 'CLR-SAND', url: '/assets/commerce/rm_pant_pleated_stone.webp' },
     { color_id: 'CLR-CHARCOAL', url: '/assets/commerce/rm_pant_charcoal.webp' },
   ],
   'RMP-25': [
@@ -952,11 +954,11 @@ const PRODUCT_COLOR_MEDIA: Record<string, Array<{ color_id: string; url: string;
     { color_id: 'CLR-CHARCOAL', url: '/assets/commerce/rm_suit_charcoal.webp', price_delta: 300 },
   ],
   'RMP-26': [
-    { color_id: 'CLR-CHARCOAL', url: '/assets/commerce/rm_suit_charcoal.webp' },
+    { color_id: 'CLR-CHARCOAL', url: '/assets/commerce/rm_suit_db_charcoal.webp' },
     { color_id: 'CLR-NAVY', url: '/assets/tailoring/suit-navy-blazer.jpg' },
   ],
   'RMP-27': [
-    { color_id: 'CLR-IVORY', url: '/assets/commerce/rm_sherwani_ivory.webp' },
+    { color_id: 'CLR-IVORY', url: '/assets/commerce/rm_sherwani_ivory_gold.webp' },
     { color_id: 'CLR-FOREST', url: '/assets/commerce/rm_sherwani_emerald.webp', price_delta: 600 },
   ],
   'RMP-28': [
@@ -1513,6 +1515,7 @@ export function buildCtDesignOptionsAndValuesSeed(): {
         description_en: it.desc_en,
         extra_price_bdt: it.extra,
         preview_swatch_hex: it.hex,
+        illustration_key: `${group_key}:${it.code}`,
         is_default: Boolean(it.isDefault ?? idx === 0),
         is_active: true,
         sort_order: idx + 1,
@@ -1547,6 +1550,11 @@ export function buildCtDesignOptionsAndValuesSeed(): {
     { code: 'regular', bn: 'রেগুলার ফিট', en: 'Regular Fit', desc_bn: 'নিত্যব্যবহারে আরামদায়ক', desc_en: 'Classic easy drape', extra: 0, isDefault: true },
     { code: 'slim', bn: 'স্লিম টেইলার্ড ফিট', en: 'Slim Tailored Fit', desc_bn: 'আধুনিক শার্প সিলুয়েট', desc_en: 'Sculpted close silhouette', extra: 0 },
   ]);
+  addOption('CTG-PANJABI', 'length', 'ঝুল / দৈর্ঘ্য স্টাইল', 'Length Style', [
+    { code: 'short_kurta', bn: 'শর্ট কুর্তা (হাঁটুর ওপরে)', en: 'Short Kurta (Above Knee)', desc_bn: 'স্মার্ট ক্যাজুয়াল দৈর্ঘ্য', desc_en: 'Smart modern length', extra: 0 },
+    { code: 'classic_mid', bn: 'ক্লাসিক মিড-নি', en: 'Classic Mid-Knee', desc_bn: 'ঈদ ও দাওয়াতের প্রচলিত দৈর্ঘ্য', desc_en: 'Timeless traditional length', extra: 0, isDefault: true },
+    { code: 'long_regal', bn: 'লং রয়্যাল (হাঁটুর নিচে)', en: 'Long Regal (Below Knee)', desc_bn: 'আভিজাত্যপূর্ণ লম্বা ঝুল', desc_en: 'Elongated festive silhouette', extra: 150 },
+  ]);
 
   // JUBBA
   addOption('CTG-JUBBA', 'collar', 'কলার স্টাইল', 'Collar Style', [
@@ -1564,6 +1572,10 @@ export function buildCtDesignOptionsAndValuesSeed(): {
   addOption('CTG-JUBBA', 'pocket', 'পকেট বিন্যাস', 'Pockets', [
     { code: 'dual_side', bn: 'দুই পাশে গভীর পকেট', en: 'Dual Side Pockets', desc_bn: 'ফোন ও প্রয়োজনীয় জিনিসের জন্য', desc_en: 'Two concealed deep side pockets', extra: 0, isDefault: true },
     { code: 'chest_plus_side', bn: 'বুক ও দুই সাইড পকেট', en: 'Chest + Dual Side', desc_bn: 'বুক পকেটসহ অতিরিক্ত সুবিধা', desc_en: 'Welt chest pocket plus side pockets', extra: 120 },
+  ]);
+  addOption('CTG-JUBBA', 'length', 'জুব্বার দৈর্ঘ্য', 'Jubba Length', [
+    { code: 'above_ankle', bn: 'গোড়ালির ওপরে (সুন্নাহ)', en: 'Above Ankle (Standard)', desc_bn: 'চলাফেরায় সহজ ও পরিপাটি', desc_en: 'Clean above-ankle clearance', extra: 0, isDefault: true },
+    { code: 'full_classic', bn: 'পূর্ণ ক্লাসিক দৈর্ঘ্য', en: 'Full Classic Drape', desc_bn: 'ঐতিহ্যবাহী পূর্ণ দৈর্ঘ্য', desc_en: 'Full dignified drape', extra: 120 },
   ]);
 
   // SHIRT
@@ -1631,6 +1643,11 @@ export function buildCtDesignOptionsAndValuesSeed(): {
   addOption('CTG-SUIT', 'fit', 'স্যুট ফিট', 'Suit Fit', [
     { code: 'modern', bn: 'মডার্ন টেইলার্ড', en: 'Modern Tailored', desc_bn: 'স্মার্ট ও ন্যাচারাল ড্রেপ', desc_en: 'Balanced contemporary drape', extra: 0, isDefault: true },
     { code: 'slim', bn: 'স্লিম এক্সিকিউটিভ', en: 'Slim Executive', desc_bn: 'শার্প ও ট্যাপার্ড লুক', desc_en: 'Sculpted close silhouette', extra: 0 },
+  ]);
+  addOption('CTG-SUIT', 'length', 'জ্যাকেট দৈর্ঘ্য', 'Jacket Length', [
+    { code: 'short', bn: 'শর্ট মডার্ন', en: 'Short Modern', desc_bn: 'কম উচ্চতার জন্য ভারসাম্যপূর্ণ', desc_en: 'Cropped balanced stance', extra: 0 },
+    { code: 'regular', bn: 'রেগুলার ক্লাসিক', en: 'Regular Classic', desc_bn: 'সিট লাইন ঢাকা আদর্শ দৈর্ঘ্য', desc_en: 'Classic seat coverage', extra: 0, isDefault: true },
+    { code: 'long', bn: 'লং টল', en: 'Long Tall', desc_bn: 'লম্বা গড়নের জন্য অতিরিক্ত ঝুল', desc_en: 'Extended proportion for taller builds', extra: 250 },
   ]);
 
   // SHERWANI
@@ -1915,4 +1932,77 @@ export function buildCtTailoringChargesSeed(): CtTailoringCharge[] {
     { id: 'CTCHG-SUIT', garment_type_id: 'CTG-SUIT', base_charge_bdt: 6500, express_surcharge_bdt: 1800, tax_rate: 0, is_active: true, _version: 1 },
     { id: 'CTCHG-SHERWANI', garment_type_id: 'CTG-SHERWANI', base_charge_bdt: 8500, express_surcharge_bdt: 2200, tax_rate: 0, is_active: true, _version: 1 },
   ];
+}
+
+export function buildCtDesignCompatRulesSeed(): CtDesignCompatRule[] {
+  const { options, values } = buildCtDesignOptionsAndValuesSeed();
+  const findValId = (garmentId: string, groupKey: string, code: string) => {
+    const opt = options.find((o) => o.garment_type_id === garmentId && o.group_key === groupKey);
+    if (!opt) return '';
+    return values.find((v) => v.option_id === opt.id && v.code === code)?.id ?? '';
+  };
+
+  const rules: Array<{
+    id: string;
+    garment_type_id: string;
+    src: [string, string];
+    dst: [string, string];
+    reason_bn: string;
+    reason_en: string;
+  }> = [
+    {
+      id: 'CTDCR-001',
+      garment_type_id: 'CTG-SUIT',
+      src: ['lapel', 'shawl'],
+      dst: ['button', 'double_6'],
+      reason_bn: 'শাল ল্যাপেল সাধারণত সিঙ্গেল-ব্রেস্টেড ইভনিং স্যুটের সাথে মানানসই।',
+      reason_en: 'Shawl lapels are paired exclusively with single-breasted jackets.',
+    },
+    {
+      id: 'CTDCR-002',
+      garment_type_id: 'CTG-PANJABI',
+      src: ['placket', 'concealed'],
+      dst: ['button', 'antique_brass'],
+      reason_bn: 'গোপন প্ল্যাকেটে বোতাম ঢাকা থাকে, তাই অ্যান্টিক ব্রাস দৃশ্যমান হয় না।',
+      reason_en: 'Concealed plackets hide buttons, so antique brass accents are hidden.',
+    },
+    {
+      id: 'CTDCR-003',
+      garment_type_id: 'CTG-SHIRT',
+      src: ['collar', 'button_down'],
+      dst: ['cuff', 'french_cuff'],
+      reason_bn: 'বাটন-ডাউন ক্যাজুয়াল কলারের সাথে ফরমাল ফ্রেঞ্চ ডাবল কাফ বেমানান।',
+      reason_en: 'Formal French double cuffs are not paired with button-down collars.',
+    },
+    {
+      id: 'CTDCR-004',
+      garment_type_id: 'CTG-KOTI',
+      src: ['collar', 'u_cut'],
+      dst: ['lining', 'gold_jacquard'],
+      reason_bn: 'ডেমো নিয়ম: ইউ-কাট ওপেন কোটির জন্য হালকা ভিসকোস লাইনিং সুপারিশকৃত।',
+      reason_en: 'U-Cut open waistcoats are paired with breathable viscose lining.',
+    },
+  ];
+
+  return rules
+    .map((r) => ({
+      id: r.id,
+      garment_type_id: r.garment_type_id,
+      source_value_id: findValId(r.garment_type_id, r.src[0], r.src[1]),
+      incompatible_value_id: findValId(r.garment_type_id, r.dst[0], r.dst[1]),
+      reason_bn: r.reason_bn,
+      reason_en: r.reason_en,
+      is_active: true,
+    }))
+    .filter((r) => r.source_value_id && r.incompatible_value_id);
+}
+
+export function buildCtSettingsSeed(): CtSettings {
+  return {
+    id: 'CT-SETTINGS',
+    showroom_measurement_enabled: true,
+    showroom_note_bn: 'মাদানী নগর, সিদ্ধিরগঞ্জ, নারায়ণগঞ্জ ওয়ার্কশপে সরাসরি এসে অভিজ্ঞ মাস্টার কাটারের মাধ্যমে মাপ দিন। মাপ অনুমোদনের আগে অর্ডারটি মাপ অপেক্ষমাণ অবস্থায় থাকবে।',
+    showroom_note_en: 'Visit our workshop in Madani Nagar, Siddhirganj, Narayanganj for in-store measuring by our master cutter. Orders stay in measurement pending until staff record and approve your fit.',
+    _version: 1,
+  };
 }

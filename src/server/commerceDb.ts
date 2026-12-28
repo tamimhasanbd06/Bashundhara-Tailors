@@ -4,6 +4,7 @@ import {
   CommerceOrderStatusEntry,
   CommerceStockMovement,
   CtConsumptionRule,
+  CtDesignCompatRule,
   CtDesignOption,
   CtDesignValue,
   CtFabric,
@@ -13,6 +14,7 @@ import {
   CtGarmentType,
   CtMeasurementProfile,
   CtMeasurementTemplate,
+  CtSettings,
   CtTailoringCharge,
   RmCategory,
   RmColor,
@@ -26,12 +28,14 @@ import {
 import {
   buildCtConsumptionRulesSeed,
   buildCtCountriesSeed,
+  buildCtDesignCompatRulesSeed,
   buildCtDesignOptionsAndValuesSeed,
   buildCtFabricGarmentCompatSeed,
   buildCtFabricsSeed,
   buildCtFabricVariantsSeed,
   buildCtGarmentTypesSeed,
   buildCtMeasurementTemplatesSeed,
+  buildCtSettingsSeed,
   buildCtTailoringChargesSeed,
   buildRmCategoriesSeed,
   buildRmColorsSeed,
@@ -119,6 +123,16 @@ export const readCtTailoringCharges = () =>
   readJsonTable<CtTailoringCharge[]>('ct_tailoring_charges.json', buildCtTailoringChargesSeed);
 export const writeCtTailoringCharges = (d: CtTailoringCharge[]) =>
   writeJsonTable('ct_tailoring_charges.json', d);
+
+export const readCtDesignCompatRules = () =>
+  readJsonTable<CtDesignCompatRule[]>('ct_design_compat_rules.json', buildCtDesignCompatRulesSeed);
+export const writeCtDesignCompatRules = (d: CtDesignCompatRule[]) =>
+  writeJsonTable('ct_design_compat_rules.json', d);
+
+export const readCtSettings = () =>
+  readJsonTable<CtSettings>('ct_settings.json', buildCtSettingsSeed);
+export const writeCtSettings = (d: CtSettings) =>
+  writeJsonTable('ct_settings.json', d);
 
 /* ==================== UNIFIED COMMERCE ORDERS ===================== */
 export const readCommerceOrders = () =>
@@ -266,6 +280,8 @@ export async function loadCustomTailoringContext() {
     templates,
     rules,
     charges,
+    compatRules,
+    settings,
   ] = await Promise.all([
     readCtCountries(),
     readCtFabrics(),
@@ -277,6 +293,8 @@ export async function loadCustomTailoringContext() {
     readCtMeasurementTemplates(),
     readCtConsumptionRules(),
     readCtTailoringCharges(),
+    readCtDesignCompatRules(),
+    readCtSettings(),
   ]);
 
   return {
@@ -290,5 +308,7 @@ export async function loadCustomTailoringContext() {
     templates,
     rules,
     charges,
+    compatRules,
+    settings,
   };
 }

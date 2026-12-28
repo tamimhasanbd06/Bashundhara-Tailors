@@ -373,6 +373,11 @@ export async function POST(req: NextRequest) {
         discountCode: body.discount_code,
       });
 
+      const hasPendingShowroomMeasurement = newOrderItems.some(
+        (it) => it.item_type === 'CUSTOM' && it.custom_snapshot?.measurement_status === 'pending_showroom',
+      );
+      const initialStage = hasPendingShowroomMeasurement ? 'measurement_pending' : 'confirmed';
+
       const order: CommerceOrder = {
         id: orderId,
         order_no: orderNo,
@@ -386,7 +391,9 @@ export async function POST(req: NextRequest) {
         payment_status: paymentMethod === 'cash_on_delivery' ? 'unpaid' : 'paid',
         is_payment_simulation: true,
         ...totals,
-        stage: 'confirmed',
+        stage: initialStage,
+        measurement_pending: hasPendingShowroomMeasurement,
+        price_confirmed: !hasPendingShowroomMeasurement,
         notes: String(body.notes ?? '').trim().slice(0, 400),
         idempotency_key: idempotencyKey ?? undefined,
         created_at: now,
@@ -397,9 +404,13 @@ export async function POST(req: NextRequest) {
       const initialHistory: CommerceOrderStatusEntry = {
         id: `CMH-${randomUUID().slice(0, 8).toUpperCase()}`,
         order_id: orderId,
-        stage: 'confirmed',
-        note_bn: 'অর্ডার গ্রহণ করা হয়েছে ও স্টক সংরক্ষিত হয়েছে (পেমেন্ট সিমুলেশন)।',
-        note_en: 'Order confirmed and inventory reserved (simulated payment).',
+        stage: initialStage,
+        note_bn: hasPendingShowroomMeasurement
+          ? 'অর্ডার গ্রহণ হয়েছে। শোরুমে মাপ নেওয়া ও অনুমোদন না হওয়া পর্যন্ত এটি মাপ অপেক্ষমাণ অবস্থায় থাকবে (মূল্য আনুমানিক)।'
+          : 'অর্ডার গ্রহণ করা হয়েছে ও স্টক সংরক্ষিত হয়েছে (পেমেন্ট সিমুলেশন)।',
+        note_en: hasPendingShowroomMeasurement
+          ? 'Order placed with showroom measurement requested. Production and final price confirmation await staff measurement approval.'
+          : 'Order confirmed and inventory reserved (simulated payment).',
         updated_by: user?.name_en ?? 'Customer Checkout',
         created_at: now,
       };

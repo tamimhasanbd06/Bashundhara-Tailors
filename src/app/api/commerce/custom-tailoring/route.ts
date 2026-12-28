@@ -49,6 +49,8 @@ export async function GET(req: NextRequest) {
       compat: ctx.compat,
       options: ctx.options.filter((o) => o.is_active).sort((a, b) => a.sort_order - b.sort_order),
       values: ctx.values.filter((v) => v.is_active).sort((a, b) => a.sort_order - b.sort_order),
+      compat_rules: ctx.compatRules.filter((r) => r.is_active),
+      settings: ctx.settings,
       templates: ctx.templates,
       rules: ctx.rules,
       charges: ctx.charges.filter((c) => c.is_active),

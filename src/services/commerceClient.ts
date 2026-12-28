@@ -4,9 +4,12 @@ import type {
   ReadymadeCartItem,
 } from '../domain/commerce';
 import {
+  readSessionJson,
   readStorageJson,
+  removeSessionKey,
   removeStorageKey,
   STORAGE_KEYS,
+  writeSessionJson,
   writeStorageJson,
 } from './localStorageStore';
 
@@ -79,13 +82,27 @@ export function clearDirectCheckout(): void {
 }
 
 export function getCustomTailoringDraft(): CustomTailoringDraft | null {
-  return readStorageJson<CustomTailoringDraft | null>(STORAGE_KEYS.tailoringDraft, null);
+  const base = readStorageJson<CustomTailoringDraft | null>(STORAGE_KEYS.tailoringDraft, null);
+  if (!base) return null;
+  const meas = readSessionJson<Record<string, number>>(STORAGE_KEYS.tailoringMeasurementsSession, {});
+  return {
+    ...base,
+    measurements_in: meas && typeof meas === 'object' ? meas : {},
+  };
 }
 
 export function saveCustomTailoringDraft(draft: CustomTailoringDraft): void {
-  writeStorageJson(STORAGE_KEYS.tailoringDraft, draft);
+  // Never store customer body measurements in persistent localStorage
+  const { measurements_in, ...nonSensitiveDraft } = draft;
+  writeStorageJson(STORAGE_KEYS.tailoringDraft, { ...nonSensitiveDraft, measurements_in: {} });
+  if (measurements_in && Object.keys(measurements_in).length > 0) {
+    writeSessionJson(STORAGE_KEYS.tailoringMeasurementsSession, measurements_in);
+  } else {
+    removeSessionKey(STORAGE_KEYS.tailoringMeasurementsSession);
+  }
 }
 
 export function clearCustomTailoringDraft(): void {
   removeStorageKey(STORAGE_KEYS.tailoringDraft);
+  removeSessionKey(STORAGE_KEYS.tailoringMeasurementsSession);
 }

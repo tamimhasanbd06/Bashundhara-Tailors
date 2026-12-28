@@ -5,13 +5,12 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Bookmark,
   Check,
   CheckCircle2,
   Edit3,
   Globe2,
   Maximize2,
-  Ruler,
+  RotateCcw,
   Scissors,
   Sparkles,
   X,
@@ -19,6 +18,7 @@ import {
 import type {
   CommerceQuoteResponse,
   CtConsumptionRule,
+  CtDesignCompatRule,
   CtDesignOption,
   CtDesignValue,
   CtFabric,
@@ -28,20 +28,23 @@ import type {
   CtGarmentType,
   CtMeasurementProfile,
   CtMeasurementTemplate,
+  CtSettings,
   CtTailoringCharge,
+  MeasurementMethod,
   MeasurementUnit,
 } from '../../domain/commerce';
 import {
+  clearCustomTailoringDraft,
   getCustomTailoringDraft,
   saveCustomTailoringDraft,
   setDirectCheckout,
 } from '../../services/commerceClient';
+import { formatInchesForUnit } from '../../services/measurementUnits';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
-
-const INCH_TO_CM = 2.54;
-const fmtNum = (val: number, unit: MeasurementUnit) =>
-  unit === 'cm' ? Number((val * INCH_TO_CM).toFixed(1)) : Number(val.toFixed(1));
+import { CustomMeasurementsStep } from './CustomMeasurementsStep';
+import { DesignOptionIllustration } from './DesignOptionIllustration';
+import { GarmentVisualPreview } from './GarmentVisualPreview';
 
 interface CatalogPayload {
   countries: Array<CtFabricCountry & { fabric_count: number }>;
@@ -50,19 +53,21 @@ interface CatalogPayload {
   compat: CtFabricGarmentCompat[];
   options: CtDesignOption[];
   values: CtDesignValue[];
+  compat_rules?: CtDesignCompatRule[];
+  settings?: CtSettings;
   templates: CtMeasurementTemplate[];
   rules: CtConsumptionRule[];
   charges: CtTailoringCharge[];
 }
 
 const STEPS = [
-  { num: 1, bn: 'দেশ নির্বাচন', en: 'Origin Country' },
-  { num: 2, bn: 'কাপড় বাছাই', en: 'Fabric' },
-  { num: 3, bn: 'পোশাকের ধরন', en: 'Garment' },
-  { num: 4, bn: 'ডিজাইন কাস্টমাইজ', en: 'Design Options' },
-  { num: 5, bn: 'মাপ ও প্রোফাইল', en: 'Measurements' },
-  { num: 6, bn: 'রিভিউ ও হিসাব', en: 'Review' },
-  { num: 7, bn: 'সরাসরি চেকআউট', en: 'Checkout' },
+  { num: 1, bn: 'দেশ', en: 'Origin' },
+  { num: 2, bn: 'কাপড়', en: 'Fabric' },
+  { num: 3, bn: 'পোশাক', en: 'Garment' },
+  { num: 4, bn: 'ডিজাইন', en: 'Design' },
+  { num: 5, bn: 'মাপ', en: 'Fit' },
+  { num: 6, bn: 'রিভিউ', en: 'Review' },
+  { num: 7, bn: 'চেকআউট', en: 'Checkout' },
 ] as const;
 
 export function CustomTailoringConfigurator() {
@@ -77,22 +82,22 @@ export function CustomTailoringConfigurator() {
   const [fabricVariantId, setFabricVariantId] = useState('');
   const [garmentId, setGarmentId] = useState('');
   const [optionSelections, setOptionSelections] = useState<Record<string, string>>({});
+  const [measurementMethod, setMeasurementMethod] = useState<MeasurementMethod>('new');
   const [unit, setUnit] = useState<MeasurementUnit>('in');
   const [measurementsIn, setMeasurementsIn] = useState<Record<string, number>>({});
   const [measurementProfileId, setMeasurementProfileId] = useState<string | undefined>(undefined);
+  const [measurementConfirmed, setMeasurementConfirmed] = useState(false);
   const [qty, setQty] = useState(1);
   const [invalidationNotice, setInvalidationNotice] = useState<string | null>(null);
+  const [draftRestoredBanner, setDraftRestoredBanner] = useState(false);
 
   const [savedProfiles, setSavedProfiles] = useState<CtMeasurementProfile[]>([]);
-  const [profileLabel, setProfileLabel] = useState('');
-  const [savingProfile, setSavingProfile] = useState(false);
-
   const [zoomFabric, setZoomFabric] = useState<{ url: string; title: string; note: string } | null>(null);
   const [quote, setQuote] = useState<CommerceQuoteResponse | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [quoting, setQuoting] = useState(false);
 
-  // Load configurator catalog + restore draft
+  // Load catalog + restore draft safely
   useEffect(() => {
     let active = true;
     const load = async () => {
@@ -105,7 +110,7 @@ export function CustomTailoringConfigurator() {
         setCatalog(data);
 
         const draft = getCustomTailoringDraft();
-        if (draft) {
+        if (draft && draft.country_id) {
           const validCountry = data.countries.find((c) => c.id === draft.country_id);
           if (validCountry) {
             setCountryId(validCountry.id);
@@ -124,10 +129,27 @@ export function CustomTailoringConfigurator() {
               if (isCompat) {
                 setGarmentId(draft.garment_type_id);
                 setOptionSelections(draft.option_selections ?? {});
-                setMeasurementsIn(draft.measurements_in ?? {});
+                const tpl = data.templates.find((tp) => tp.garment_type_id === draft.garment_type_id);
+                if (draft.measurements_in && Object.keys(draft.measurements_in).length > 0) {
+                  setMeasurementsIn(draft.measurements_in);
+                } else if (tpl) {
+                  const defaults: Record<string, number> = {};
+                  for (const f of tpl.fields) defaults[f.key] = f.default_in;
+                  setMeasurementsIn(defaults);
+                }
                 setMeasurementProfileId(draft.measurement_profile_id);
+                const showroomOk = data.settings?.showroom_measurement_enabled ?? true;
+                if (draft.measurement_method === 'showroom' && showroomOk) {
+                  setMeasurementMethod('showroom');
+                } else if (draft.measurement_method === 'profile') {
+                  setMeasurementMethod('profile');
+                } else {
+                  setMeasurementMethod('new');
+                }
+                setMeasurementConfirmed(Boolean(draft.measurement_confirmed));
               }
             }
+            setDraftRestoredBanner(true);
           }
           setUnit(draft.measurement_unit === 'cm' ? 'cm' : 'in');
           setQty(Math.max(1, Math.min(10, draft.qty || 1)));
@@ -146,13 +168,13 @@ export function CustomTailoringConfigurator() {
         if (active) setLoading(false);
       }
     };
-    load();
+    void load();
     return () => {
       active = false;
     };
   }, [locale]);
 
-  // Persist draft via centralized localStorageStore wrapper
+  // Persist non-sensitive selections in localStorage; measurements stay in sessionStorage only
   useEffect(() => {
     if (!catalog) return;
     saveCustomTailoringDraft({
@@ -162,9 +184,11 @@ export function CustomTailoringConfigurator() {
       fabric_variant_id: fabricVariantId,
       garment_type_id: garmentId,
       option_selections: optionSelections,
+      measurement_method: measurementMethod,
       measurement_unit: unit,
       measurements_in: measurementsIn,
       measurement_profile_id: measurementProfileId,
+      measurement_confirmed: measurementConfirmed,
       qty,
       updated_at: new Date().toISOString(),
     });
@@ -176,13 +200,14 @@ export function CustomTailoringConfigurator() {
     fabricVariantId,
     garmentId,
     optionSelections,
+    measurementMethod,
     unit,
     measurementsIn,
     measurementProfileId,
+    measurementConfirmed,
     qty,
   ]);
 
-  // Load saved customer profiles when authenticated
   const refreshProfiles = useCallback(async () => {
     if (session.role === 'guest') {
       setSavedProfiles([]);
@@ -199,7 +224,7 @@ export function CustomTailoringConfigurator() {
   }, [session.role]);
 
   useEffect(() => {
-    refreshProfiles();
+    void refreshProfiles();
   }, [refreshProfiles]);
 
   useEffect(() => {
@@ -245,6 +270,10 @@ export function CustomTailoringConfigurator() {
     () => (catalog?.options ?? []).filter((o) => o.garment_type_id === garmentId),
     [catalog, garmentId],
   );
+  const garmentCompatRules = useMemo(
+    () => (catalog?.compat_rules ?? []).filter((r) => r.is_active && r.garment_type_id === garmentId),
+    [catalog, garmentId],
+  );
   const currentTemplate = useMemo(
     () => catalog?.templates.find((tpl) => tpl.garment_type_id === garmentId),
     [catalog, garmentId],
@@ -258,7 +287,99 @@ export function CustomTailoringConfigurator() {
     [catalog, garmentId],
   );
 
-  // Initialize defaults whenever garment changes
+  // Compute set of incompatible option value IDs based on current selections
+  const getIncompatibleValueReasons = useCallback(
+    (selections: Record<string, string>) => {
+      const blocked = new Map<string, CtDesignCompatRule>();
+      const chosenIds = new Set(Object.values(selections).filter(Boolean));
+      for (const rule of garmentCompatRules) {
+        if (chosenIds.has(rule.source_value_id)) {
+          blocked.set(rule.incompatible_value_id, rule);
+        }
+        if (chosenIds.has(rule.incompatible_value_id)) {
+          blocked.set(rule.source_value_id, rule);
+        }
+      }
+      return blocked;
+    },
+    [garmentCompatRules],
+  );
+
+  const handleSelectOptionValue = (optId: string, valId: string) => {
+    if (!catalog) return;
+    const next: Record<string, string> = { ...optionSelections, [optId]: valId };
+    let clearedLabel: string | null = null;
+
+    // Auto-clear any incompatible downstream option & fall back to a compatible default
+    for (const rule of garmentCompatRules) {
+      let conflictValId: string | null = null;
+      if (rule.source_value_id === valId) conflictValId = rule.incompatible_value_id;
+      else if (rule.incompatible_value_id === valId) conflictValId = rule.source_value_id;
+      if (!conflictValId) continue;
+
+      const conflictOptEntry = Object.entries(next).find(
+        ([k, v]) => k !== optId && v === conflictValId,
+      );
+      if (conflictOptEntry) {
+        const [conflictOptId] = conflictOptEntry;
+        const candidates = catalog.values.filter(
+          (v) => v.option_id === conflictOptId && v.id !== conflictValId,
+        );
+        const fallback = candidates.find((c) => c.is_default) ?? candidates[0];
+        if (fallback) {
+          next[conflictOptId] = fallback.id;
+        } else {
+          delete next[conflictOptId];
+        }
+        clearedLabel = locale === 'en' ? rule.reason_en : rule.reason_bn;
+      }
+    }
+
+    setOptionSelections(next);
+    setInvalidationNotice(clearedLabel);
+    setQuote(null);
+  };
+
+  const blockedValueMap = useMemo(
+    () => getIncompatibleValueReasons(optionSelections),
+    [getIncompatibleValueReasons, optionSelections],
+  );
+
+  // Selected option objects for live preview & summary
+  const selectedOptionDetails = useMemo(() => {
+    if (!catalog) return [];
+    const list: Array<{
+      option_id: string;
+      group_key: string;
+      label_bn: string;
+      label_en: string;
+      value_id: string;
+      code: string;
+      value_bn: string;
+      value_en: string;
+      extra_price_bdt: number;
+      swatchHex?: string;
+    }> = [];
+    for (const opt of garmentOptions) {
+      const vid = optionSelections[opt.id];
+      const val = catalog.values.find((v) => v.id === vid);
+      if (!val) continue;
+      list.push({
+        option_id: opt.id,
+        group_key: opt.group_key,
+        label_bn: opt.label_bn,
+        label_en: opt.label_en,
+        value_id: val.id,
+        code: val.code,
+        value_bn: val.label_bn,
+        value_en: val.label_en,
+        extra_price_bdt: val.extra_price_bdt,
+        swatchHex: val.preview_swatch_hex,
+      });
+    }
+    return list;
+  }, [catalog, garmentOptions, optionSelections]);
+
   const ensureGarmentDefaults = useCallback(
     (gId: string) => {
       if (!catalog) return;
@@ -271,7 +392,7 @@ export function CustomTailoringConfigurator() {
       }
       setOptionSelections(nextSelections);
 
-      const tpl = catalog.templates.find((t) => t.garment_type_id === gId);
+      const tpl = catalog.templates.find((tp) => tp.garment_type_id === gId);
       const nextMeas: Record<string, number> = {};
       if (tpl) {
         for (const f of tpl.fields) {
@@ -280,11 +401,11 @@ export function CustomTailoringConfigurator() {
       }
       setMeasurementsIn(nextMeas);
       setMeasurementProfileId(undefined);
+      setMeasurementConfirmed(measurementMethod === 'showroom');
     },
-    [catalog],
+    [catalog, measurementMethod],
   );
 
-  // Downstream invalidation on earlier step change
   const handleSelectCountry = (nextCountryId: string) => {
     if (nextCountryId === countryId) return;
     if (fabricId) {
@@ -304,6 +425,7 @@ export function CustomTailoringConfigurator() {
     setGarmentId('');
     setOptionSelections({});
     setMeasurementsIn({});
+    setMeasurementConfirmed(false);
     setQuote(null);
   };
 
@@ -323,6 +445,7 @@ export function CustomTailoringConfigurator() {
         setGarmentId('');
         setOptionSelections({});
         setMeasurementsIn({});
+        setMeasurementConfirmed(false);
         setInvalidationNotice(
           t(
             locale,
@@ -344,15 +467,42 @@ export function CustomTailoringConfigurator() {
     setQuote(null);
   };
 
-  // Client preview estimate before server quote
+  const handleResetDraft = () => {
+    clearCustomTailoringDraft();
+    setStep(1);
+    setCountryId('');
+    setFabricId('');
+    setFabricVariantId('');
+    setGarmentId('');
+    setOptionSelections({});
+    setMeasurementsIn({});
+    setMeasurementMethod('new');
+    setMeasurementProfileId(undefined);
+    setMeasurementConfirmed(false);
+    setQty(1);
+    setQuote(null);
+    setInvalidationNotice(null);
+    setDraftRestoredBanner(false);
+    showToast(t(locale, 'ড্রাফট পরিষ্কার করা হয়েছে।', 'Configuration draft cleared.'));
+  };
+
+  // Client preview estimate (labeled clearly as Estimate until server verifies)
   const estimatePreview = useMemo(() => {
     if (!selectedFabric || !selectedGarment || !currentRule || !currentCharge) return null;
     const widthFactor = Math.max(
       0.75,
       Math.min(1.35, currentRule.reference_width_in / Math.max(28, selectedFabric.width_in)),
     );
-    const lenVal = Number(measurementsIn[currentRule.length_key] ?? currentRule.reference_length_in);
-    const chestVal = Number(measurementsIn[currentRule.chest_key] ?? currentRule.reference_chest_in);
+    const lenVal = Number(
+      measurementMethod === 'showroom'
+        ? currentRule.reference_length_in
+        : (measurementsIn[currentRule.length_key] ?? currentRule.reference_length_in),
+    );
+    const chestVal = Number(
+      measurementMethod === 'showroom'
+        ? currentRule.reference_chest_in
+        : (measurementsIn[currentRule.chest_key] ?? currentRule.reference_chest_in),
+    );
     const raw =
       (currentRule.base_yards +
         Math.max(0, lenVal - currentRule.reference_length_in) * currentRule.per_extra_length_in_yards +
@@ -364,37 +514,32 @@ export function CustomTailoringConfigurator() {
       Math.min(currentRule.max_yards, Math.ceil(raw / stepSize) * stepSize),
     );
     const fabricCost = Math.round(yards * selectedFabric.price_per_unit_bdt);
-    let extras = 0;
-    if (catalog) {
-      for (const opt of garmentOptions) {
-        const vid = optionSelections[opt.id];
-        const vObj = catalog.values.find((v) => v.id === vid);
-        if (vObj) extras += vObj.extra_price_bdt;
-      }
-    }
+    const extras = selectedOptionDetails.reduce((sum, o) => sum + o.extra_price_bdt, 0);
     const baseTailoring = Math.round(currentCharge.base_charge_bdt);
     const unitTotal = fabricCost + baseTailoring + extras;
+    const subtotal = unitTotal * qty;
+    const deliveryEst = subtotal >= 12000 ? 0 : 80;
     return {
       yards: Number(yards.toFixed(2)),
       fabricCost,
       baseTailoring,
       extras,
-      unitTotal,
-      lineTotal: unitTotal * qty,
+      subtotal,
+      deliveryEst,
+      estimatedTotal: subtotal + deliveryEst,
     };
   }, [
     selectedFabric,
     selectedGarment,
     currentRule,
     currentCharge,
+    measurementMethod,
     measurementsIn,
-    catalog,
-    garmentOptions,
-    optionSelections,
+    selectedOptionDetails,
     qty,
   ]);
 
-  // Fetch authoritative server quote when entering Step 6 (Review)
+  // Authoritative server quote when entering Step 6 (Review)
   const fetchServerQuote = useCallback(async () => {
     if (!countryId || !fabricId || !fabricVariantId || !garmentId) return;
     setQuoting(true);
@@ -413,9 +558,10 @@ export function CustomTailoringConfigurator() {
             fabric_variant_id: fabricVariantId,
             garment_type_id: garmentId,
             option_selections: optionSelections,
+            measurement_method: measurementMethod,
             measurement_unit: unit,
-            measurements_in: measurementsIn,
-            measurement_profile_id: measurementProfileId,
+            measurements_in: measurementMethod === 'showroom' ? {} : measurementsIn,
+            measurement_profile_id: measurementMethod === 'showroom' ? undefined : measurementProfileId,
             qty,
           },
           delivery_method: 'courier_narayanganj',
@@ -439,6 +585,7 @@ export function CustomTailoringConfigurator() {
     fabricVariantId,
     garmentId,
     optionSelections,
+    measurementMethod,
     unit,
     measurementsIn,
     measurementProfileId,
@@ -448,11 +595,12 @@ export function CustomTailoringConfigurator() {
 
   useEffect(() => {
     if (step === 6) {
-      fetchServerQuote();
+      void fetchServerQuote();
     }
   }, [step, fetchServerQuote]);
 
   const measurementValidationErrors = useMemo(() => {
+    if (measurementMethod === 'showroom') return [];
     if (!currentTemplate) return [];
     const errs: string[] = [];
     for (const f of currentTemplate.fields) {
@@ -468,42 +616,7 @@ export function CustomTailoringConfigurator() {
       }
     }
     return errs;
-  }, [currentTemplate, measurementsIn, locale]);
-
-  const handleSaveMeasurementProfile = async () => {
-    if (session.role === 'guest') {
-      navigate('/login/customer');
-      return;
-    }
-    const clean = profileLabel.trim();
-    if (!clean || !garmentId || measurementValidationErrors.length > 0) return;
-    setSavingProfile(true);
-    try {
-      const res = await fetch('/api/commerce/measurements', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'bt-web',
-        },
-        body: JSON.stringify({
-          label: clean,
-          garment_type_id: garmentId,
-          unit,
-          values_in: measurementsIn,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'save failed');
-      setMeasurementProfileId(data.profile.id);
-      setProfileLabel('');
-      await refreshProfiles();
-      showToast(t(locale, 'মাপের প্রোফাইল সংরক্ষিত হয়েছে।', 'Measurement profile saved.'));
-    } catch {
-      showToast(t(locale, 'মাপ সংরক্ষণ করা যায়নি।', 'Failed to save measurement profile.'));
-    } finally {
-      setSavingProfile(false);
-    }
-  };
+  }, [currentTemplate, measurementsIn, measurementMethod, locale]);
 
   const canAdvance = useMemo(() => {
     if (step === 1) return Boolean(countryId);
@@ -512,7 +625,12 @@ export function CustomTailoringConfigurator() {
     if (step === 4) {
       return garmentOptions.every((o) => !o.required || Boolean(optionSelections[o.id]));
     }
-    if (step === 5) return measurementValidationErrors.length === 0;
+    if (step === 5) {
+      if (measurementMethod === 'showroom') {
+        return Boolean(catalog?.settings?.showroom_measurement_enabled ?? true);
+      }
+      return measurementValidationErrors.length === 0 && measurementConfirmed;
+    }
     if (step === 6) return Boolean(quote && !quoteError);
     return false;
   }, [
@@ -523,7 +641,10 @@ export function CustomTailoringConfigurator() {
     garmentId,
     garmentOptions,
     optionSelections,
+    measurementMethod,
     measurementValidationErrors,
+    measurementConfirmed,
+    catalog,
     quote,
     quoteError,
   ]);
@@ -539,9 +660,10 @@ export function CustomTailoringConfigurator() {
         fabric_variant_id: fabricVariantId,
         garment_type_id: garmentId,
         option_selections: optionSelections,
+        measurement_method: measurementMethod,
         measurement_unit: unit,
-        measurements_in: measurementsIn,
-        measurement_profile_id: measurementProfileId,
+        measurements_in: measurementMethod === 'showroom' ? {} : measurementsIn,
+        measurement_profile_id: measurementMethod === 'showroom' ? undefined : measurementProfileId,
         qty,
       },
     });
@@ -566,15 +688,24 @@ export function CustomTailoringConfigurator() {
 
   const garmentProfiles = savedProfiles.filter((p) => p.garment_type_id === garmentId);
   const customSnap = quote?.items[0]?.custom_snapshot;
+  const priceIsEstimate =
+    measurementMethod === 'showroom' || Boolean(customSnap?.price_is_estimate) || !quote;
+
+  const measurementMethodLabel =
+    measurementMethod === 'showroom'
+      ? t(locale, 'শোরুম (মাপ অপেক্ষমাণ)', 'Showroom (Pending)')
+      : measurementMethod === 'profile'
+        ? t(locale, 'সংরক্ষিত প্রোফাইল', 'Saved Profile')
+        : t(locale, 'নতুন মাপ', 'New Measurements');
 
   return (
-    <div className="bg-ivory min-h-[80vh] pb-20">
+    <div className="bg-ivory min-h-[80vh] pb-24 lg:pb-20">
       {/* Header Band */}
       <section className="bg-midnight text-ivory border-b border-gold-border/35">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-14">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12">
           <p className="text-xs font-semibold tracking-[0.18em] uppercase text-gold-light inline-flex items-center gap-2 mb-3">
             <Scissors className="w-3.5 h-3.5" aria-hidden="true" />
-            {t(locale, '৭ ধাপে কাস্টম টেইলারিং', '7-STEP BESPOKE CONFIGURATOR')}
+            {t(locale, '৭ ধাপে ভিজ্যুয়াল কাস্টম টেইলারিং', '7-STEP VISUAL BESPOKE ATELIER')}
           </p>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div className="max-w-2xl">
@@ -588,25 +719,37 @@ export function CustomTailoringConfigurator() {
               <p className="mt-3 text-sm sm:text-base text-ivory/80 leading-relaxed">
                 {t(
                   locale,
-                  'কাপড়ের দেশ থেকে শুরু করে ডিজাইন অপশন ও ব্যক্তিগত মাপ পর্যন্ত প্রতিটি ধাপ আপনার পছন্দমতো সাজিয়ে নিন। আপনার ড্রাফট স্বয়ংক্রিয়ভাবে সংরক্ষিত থাকে।',
-                  'Select origin country, fabric, compatible garment, bespoke design details, and exact measurements with live draft persistence.',
+                  'কাপড়ের দেশ, রঙ, ডিজাইন অপশন ও ব্যক্তিগত মাপ বা শোরুম মাপ — প্রতিটি পরিবর্তন সাথে সাথেই লাইভ স্কেচ ও সারাংশে আপডেট হয়।',
+                  'Choose origin fabric, shade, illustrated tailoring options, and fit method with live configuration sketch and authoritative server pricing.',
                 )}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/readymade')}
-              className="min-h-[44px] px-5 rounded-[10px] border border-gold-light/60 text-gold-light hover:bg-gold-light hover:text-midnight text-sm font-semibold transition-colors cursor-pointer shrink-0"
-            >
-              {t(locale, 'রেডিমেড পোশাক দেখুন', 'Browse Readymade')}
-            </button>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              {countryId && (
+                <button
+                  type="button"
+                  onClick={handleResetDraft}
+                  className="min-h-[44px] px-4 rounded-[10px] border border-ivory/30 text-ivory/90 hover:border-ivory text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  {t(locale, 'নতুন শুরু', 'Reset Draft')}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => navigate('/readymade')}
+                className="min-h-[44px] px-5 rounded-[10px] border border-gold-light/60 text-gold-light hover:bg-gold-light hover:text-midnight text-sm font-semibold transition-colors cursor-pointer"
+              >
+                {t(locale, 'রেডিমেড পোশাক দেখুন', 'Browse Readymade')}
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Progress Stepper */}
       <div className="bg-ivory-surface border-b border-line sticky top-[60px] lg:top-[var(--header-height)] z-30">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-3 overflow-x-auto">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 overflow-x-auto">
           <ol className="flex items-center gap-2 min-w-max">
             {STEPS.map((s) => {
               const isCurrent = step === s.num;
@@ -617,7 +760,12 @@ export function CustomTailoringConfigurator() {
                 (s.num === 3 && Boolean(fabricId && fabricVariantId)) ||
                 (s.num === 4 && Boolean(garmentId)) ||
                 (s.num === 5 && Boolean(garmentId)) ||
-                (s.num === 6 && Boolean(garmentId && measurementValidationErrors.length === 0));
+                (s.num === 6 &&
+                  Boolean(
+                    garmentId &&
+                      (measurementMethod === 'showroom' ||
+                        (measurementValidationErrors.length === 0 && measurementConfirmed)),
+                  ));
 
               return (
                 <li key={s.num}>
@@ -631,7 +779,7 @@ export function CustomTailoringConfigurator() {
                       }
                       if (clickable) setStep(s.num);
                     }}
-                    className={`inline-flex items-center gap-2 min-h-[40px] px-3 rounded-[999px] text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-[999px] text-xs font-semibold transition-colors whitespace-nowrap ${
                       isCurrent
                         ? 'bg-forest text-ivory cursor-pointer'
                         : isDone
@@ -658,9 +806,29 @@ export function CustomTailoringConfigurator() {
       </div>
 
       {/* Main Split Grid */}
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-8">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-7">
+        {draftRestoredBanner && (
+          <div className="mb-5 rounded-[12px] border border-gold-border/70 bg-ivory-surface px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-ink-muted">
+            <span>
+              {t(
+                locale,
+                'আপনার পূর্ববর্তী ড্রাফট পুনরুদ্ধার করা হয়েছে। ব্যক্তিগত মাপ কেবল এই ট্যাব সেশনে সংরক্ষিত থাকে।',
+                'Previous configuration draft restored. Entered measurements stay strictly in this tab session.',
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => setDraftRestoredBanner(false)}
+              className="text-ink hover:text-forest cursor-pointer"
+              aria-label={t(locale, 'বন্ধ করুন', 'Dismiss')}
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {invalidationNotice && (
-          <div className="mb-6 rounded-[12px] border border-amber-300 bg-amber-50 px-4 py-3 flex items-start gap-2.5 text-sm text-amber-950">
+          <div className="mb-5 rounded-[12px] border border-amber-300 bg-amber-50 px-4 py-3 flex items-start gap-2.5 text-sm text-amber-950">
             <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{invalidationNotice}</span>
           </div>
@@ -669,7 +837,7 @@ export function CustomTailoringConfigurator() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Active Step Panel */}
           <div key={step} className="lg:col-span-8 space-y-6 bt-fade-in">
-            {/* STEP 1: FABRIC COUNTRY */}
+            {/* STEP 1: COUNTRY */}
             {step === 1 && (
               <section className="space-y-4">
                 <div>
@@ -748,7 +916,7 @@ export function CustomTailoringConfigurator() {
               </section>
             )}
 
-            {/* STEP 2: FABRIC SELECTION */}
+            {/* STEP 2: FABRIC */}
             {step === 2 && (
               <section className="space-y-4">
                 <div>
@@ -881,7 +1049,7 @@ export function CustomTailoringConfigurator() {
               </section>
             )}
 
-            {/* STEP 3: COMPATIBLE GARMENT SELECTION */}
+            {/* STEP 3: GARMENT */}
             {step === 3 && (
               <section className="space-y-4">
                 <div>
@@ -965,74 +1133,112 @@ export function CustomTailoringConfigurator() {
               </section>
             )}
 
-            {/* STEP 4: DESIGN CUSTOMIZATION */}
+            {/* STEP 4: VISUAL DESIGN CUSTOMIZATION */}
             {step === 4 && (
               <section className="space-y-6">
                 <div>
                   <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
-                    {t(locale, 'ধাপ ৪ • ডিজাইন কাস্টমাইজ করুন', 'Step 4 • Customize Design Details')}
+                    {t(locale, 'ধাপ ৪ • ভিজ্যুয়াল ডিজাইন কাস্টমাইজ করুন', 'Step 4 • Visual Design Customization')}
                   </h2>
                   <p className="mt-1 text-sm text-ink-muted">
                     {t(
                       locale,
-                      `${selectedGarment?.name_bn ?? ''}-এর জন্য কলার, স্লিভ, পকেট, বোতাম ও ফিনিশিং বেছে নিন।`,
-                      `Tailor every detail of your ${selectedGarment?.name_en ?? 'garment'}.`,
+                      `${selectedGarment?.name_bn ?? ''}-এর জন্য প্রতিটি নকশা চিত্রসহ বেছে নিন। অসামঞ্জস্যপূর্ণ অপশনগুলো স্বয়ংক্রিয়ভাবে লুকানো হয়।`,
+                      `Customize your ${selectedGarment?.name_en ?? 'garment'} using illustrated option cards. Incompatible options are dynamically hidden.`,
                     )}
                   </p>
                 </div>
 
+                {/* Mobile Inline Preview */}
+                <div className="lg:hidden">
+                  <GarmentVisualPreview
+                    garmentSlug={selectedGarment?.slug}
+                    garmentName={locale === 'en' ? selectedGarment?.name_en : selectedGarment?.name_bn}
+                    fabricHex={selectedFabricVariant?.hex}
+                    fabricName={locale === 'en' ? selectedFabricVariant?.color_name_en : selectedFabricVariant?.color_name_bn}
+                    fabricCode={selectedFabric?.code}
+                    selectedOptions={selectedOptionDetails}
+                    locale={locale}
+                  />
+                </div>
+
                 {garmentOptions.map((opt) => {
-                  const vals = catalog.values.filter((v) => v.option_id === opt.id);
+                  const allVals = catalog.values.filter((v) => v.option_id === opt.id);
                   const chosen = optionSelections[opt.id];
+                  const compatibleVals = allVals.filter(
+                    (val) => val.id === chosen || !blockedValueMap.has(val.id),
+                  );
+                  const hiddenCount = allVals.length - compatibleVals.length;
+
                   return (
                     <div
                       key={opt.id}
-                      className="rounded-[14px] border border-line bg-ivory-surface p-5 space-y-3"
+                      className="rounded-[14px] border border-line bg-ivory-surface p-4 sm:p-5 space-y-3"
                     >
-                      <h3 className="text-base font-semibold text-ink flex items-center justify-between">
-                        <span>{locale === 'en' ? opt.label_en : opt.label_bn}</span>
-                        {opt.required && (
-                          <span className="text-[11px] font-medium text-forest">
-                            {t(locale, 'আবশ্যক', 'Required')}
-                          </span>
-                        )}
-                      </h3>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-base font-semibold text-ink">
+                          {locale === 'en' ? opt.label_en : opt.label_bn}
+                        </h3>
+                        <p className="text-[11px] text-ink-muted">
+                          {opt.required ? t(locale, 'আবশ্যক', 'Required') : t(locale, 'ঐচ্ছিক', 'Optional')}
+                          {hiddenCount > 0 && (
+                            <>
+                              {' · '}
+                              <span className="text-amber-800">
+                                {t(
+                                  locale,
+                                  `${hiddenCount}টি অসামঞ্জস্যপূর্ণ অপশন লুকানো`,
+                                  `${hiddenCount} incompatible hidden`,
+                                )}
+                              </span>
+                            </>
+                          )}
+                        </p>
+                      </div>
+
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {vals.map((val) => {
+                        {compatibleVals.map((val) => {
                           const active = chosen === val.id;
                           return (
                             <button
                               key={val.id}
                               type="button"
-                              onClick={() =>
-                                setOptionSelections((prev) => ({ ...prev, [opt.id]: val.id }))
-                              }
-                              className={`text-left p-3.5 rounded-[12px] border transition-all cursor-pointer flex flex-col gap-1 ${
+                              onClick={() => handleSelectOptionValue(opt.id, val.id)}
+                              className={`text-left p-3 rounded-[12px] border transition-all cursor-pointer flex flex-col gap-2 ${
                                 active
-                                  ? 'border-forest bg-forest-soft/60 ring-1 ring-forest'
+                                  ? 'border-forest bg-forest-soft/55 ring-2 ring-forest/30 shadow-[var(--shadow-card)]'
                                   : 'border-line bg-ivory hover:border-gold-border'
                               }`}
                             >
+                              <DesignOptionIllustration
+                                groupKey={opt.group_key}
+                                code={val.code}
+                                swatchHex={val.preview_swatch_hex}
+                                active={active}
+                              />
                               <div className="flex items-start justify-between gap-2">
-                                <span className="text-sm font-semibold text-ink flex items-center gap-2">
-                                  {val.preview_swatch_hex && (
-                                    <span
-                                      className="w-3.5 h-3.5 rounded-full border border-ink/20 shrink-0"
-                                      style={{ backgroundColor: val.preview_swatch_hex }}
-                                    />
-                                  )}
+                                <span className="text-xs sm:text-sm font-semibold text-ink leading-snug">
                                   {locale === 'en' ? val.label_en : val.label_bn}
                                 </span>
-                                {active && <Check className="w-4 h-4 text-forest shrink-0" aria-hidden="true" />}
+                                {active && (
+                                  <span className="w-5 h-5 rounded-full bg-forest text-ivory inline-flex items-center justify-center shrink-0">
+                                    <Check className="w-3 h-3" aria-hidden="true" />
+                                  </span>
+                                )}
                               </div>
-                              <p className="text-xs text-ink-muted leading-snug">
+                              <p className="text-[11px] text-ink-muted leading-snug">
                                 {locale === 'en' ? val.description_en : val.description_bn}
                               </p>
-                              <p className="mt-auto pt-1 text-xs font-semibold text-forest tabular-nums">
-                                {val.extra_price_bdt > 0
-                                  ? `+${formatMoneyLocale(val.extra_price_bdt, locale)}`
-                                  : t(locale, 'অন্তর্ভুক্ত', 'Included')}
-                              </p>
+                              <div className="mt-auto pt-1 flex items-center justify-between text-[11px] tabular-nums">
+                                <span className="font-semibold text-forest">
+                                  {val.extra_price_bdt > 0
+                                    ? `+${formatMoneyLocale(val.extra_price_bdt, locale)}`
+                                    : t(locale, 'অন্তর্ভুক্ত', 'Included')}
+                                </span>
+                                <span className="text-ink-muted">
+                                  {t(locale, 'সামঞ্জস্যপূর্ণ', 'Compatible')}
+                                </span>
+                              </div>
                             </button>
                           );
                         })}
@@ -1043,217 +1249,41 @@ export function CustomTailoringConfigurator() {
               </section>
             )}
 
-            {/* STEP 5: MEASUREMENTS & SAVED PROFILES */}
+            {/* STEP 5: ADVANCED MEASUREMENTS */}
             {step === 5 && currentTemplate && (
-              <section className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
-                      {t(locale, 'ধাপ ৫ • আপনার মাপ দিন', 'Step 5 • Enter Measurements')}
-                    </h2>
-                    <p className="mt-1 text-sm text-ink-muted">
-                      {locale === 'en' ? currentTemplate.title_en : currentTemplate.title_bn}
-                    </p>
-                  </div>
-
-                  {/* Inch / CM Toggle */}
-                  <div className="inline-flex rounded-[10px] border border-line bg-ivory-surface p-1">
-                    {(['in', 'cm'] as MeasurementUnit[]).map((u) => (
-                      <button
-                        key={u}
-                        type="button"
-                        onClick={() => setUnit(u)}
-                        className={`min-h-[38px] px-4 rounded-[8px] text-xs font-semibold cursor-pointer transition-colors ${
-                          unit === u ? 'bg-forest text-ivory' : 'text-ink-muted hover:text-ink'
-                        }`}
-                      >
-                        {u === 'in' ? t(locale, 'ইঞ্চি (in)', 'Inches (in)') : t(locale, 'সেমি (cm)', 'Centimeters (cm)')}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Saved Profiles */}
-                <div className="rounded-[14px] border border-gold-border/60 bg-ivory-surface p-4 sm:p-5 space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm font-semibold text-ink inline-flex items-center gap-2">
-                      <Bookmark className="w-4 h-4 text-forest" aria-hidden="true" />
-                      {t(locale, 'সংরক্ষিত মাপের প্রোফাইল', 'Saved Measurement Profiles')}
-                    </p>
-                    {session.role === 'guest' && (
-                      <button
-                        type="button"
-                        onClick={() => navigate('/login/customer')}
-                        className="text-xs font-semibold text-forest hover:underline cursor-pointer"
-                      >
-                        {t(locale, 'লগইন করে সংরক্ষণ করুন', 'Sign in to save')}
-                      </button>
-                    )}
-                  </div>
-
-                  {garmentProfiles.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {garmentProfiles.map((prof) => (
-                        <button
-                          key={prof.id}
-                          type="button"
-                          onClick={() => {
-                            setMeasurementsIn(prof.values_in);
-                            setMeasurementProfileId(prof.id);
-                            showToast(t(locale, `${prof.label} লোড হয়েছে।`, `Loaded ${prof.label}.`));
-                          }}
-                          className={`min-h-[40px] px-3.5 rounded-[10px] border text-xs font-semibold cursor-pointer ${
-                            measurementProfileId === prof.id
-                              ? 'bg-forest text-ivory border-forest'
-                              : 'bg-ivory border-line text-ink hover:border-forest'
-                          }`}
-                        >
-                          {prof.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {session.role !== 'guest' && (
-                    <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                      <input
-                        type="text"
-                        value={profileLabel}
-                        onChange={(e) => setProfileLabel(e.target.value)}
-                        placeholder={t(locale, 'যেমন: আমার ঈদের মাপ', 'e.g., My Eid Fit')}
-                        className="flex-1 min-h-[44px] px-3.5 rounded-[10px] border border-line bg-ivory text-sm text-ink"
-                      />
-                      <button
-                        type="button"
-                        disabled={!profileLabel.trim() || savingProfile || measurementValidationErrors.length > 0}
-                        onClick={handleSaveMeasurementProfile}
-                        className="min-h-[44px] px-4 rounded-[10px] bg-forest text-ivory text-xs font-semibold disabled:opacity-45 cursor-pointer shrink-0"
-                      >
-                        {savingProfile
-                          ? t(locale, 'সংরক্ষণ হচ্ছে...', 'Saving...')
-                          : t(locale, 'প্রোফাইল সংরক্ষণ', 'Save Profile')}
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {/* Visual Measurement Guide Illustration */}
-                <div className="rounded-[14px] border border-gold-border/55 bg-ivory-surface p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-                  <div className="md:col-span-5 bg-ivory rounded-[12px] border border-line/80 p-3 flex items-center justify-center">
-                    <img
-                      src="/assets/tailoring/craft-measurement-guide.svg"
-                      alt={t(locale, 'পোশাকের মাপ নেওয়ার নির্দেশিকা চিত্র', 'Garment measurement guide illustration')}
-                      className="w-full max-w-[260px] h-auto"
-                    />
-                  </div>
-                  <div className="md:col-span-7 space-y-2.5">
-                    <p className="text-xs font-semibold text-forest uppercase tracking-wider">
-                      {t(locale, 'মাপ নেওয়ার সহজ নির্দেশিকা', 'Quick Measuring Guide')}
-                    </p>
-                    <h3 className="font-serif text-lg font-semibold text-ink">
-                      {t(locale, 'নিখুঁত ফিটিংয়ের জন্য ফিতা সোজা রেখে মাপ নিন', 'Keep the measuring tape level and relaxed')}
-                    </h3>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-ink-muted leading-relaxed">
-                      <li>• <strong className="text-ink">{t(locale, 'বুক:', 'Chest:')}</strong> {t(locale, 'সবচেয়ে চওড়া অংশে সোজা মাপ।', 'Fullest part across chest.')}</li>
-                      <li>• <strong className="text-ink">{t(locale, 'কাঁধ:', 'Shoulder:')}</strong> {t(locale, 'পিছনে এক হাড় থেকে অন্য হাড়।', 'Bone edge to edge on back.')}</li>
-                      <li>• <strong className="text-ink">{t(locale, 'হাতা:', 'Sleeve:')}</strong> {t(locale, 'কাঁধের সেলাই থেকে কবজি।', 'Shoulder seam to wrist bone.')}</li>
-                      <li>• <strong className="text-ink">{t(locale, 'লম্বা:', 'Length:')}</strong> {t(locale, 'কাঁধের শীর্ষ থেকে নিচ পর্যন্ত।', 'Highest shoulder point to hem.')}</li>
-                    </ul>
-                    <button
-                      type="button"
-                      onClick={() => navigate('/measurement-guide')}
-                      className="text-xs font-semibold text-forest hover:underline inline-flex items-center gap-1 cursor-pointer pt-1"
-                    >
-                      {t(locale, 'বিস্তারিত মাপ গাইড খুলুন', 'Open Full Measurement Guide')}
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Template Fields */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {currentTemplate.fields.map((field) => {
-                    const valIn = measurementsIn[field.key] ?? field.default_in;
-                    const displayVal = fmtNum(valIn, unit);
-                    const minDisp = fmtNum(field.min_in, unit);
-                    const maxDisp = fmtNum(field.max_in, unit);
-                    const invalid = valIn < field.min_in || valIn > field.max_in || !Number.isFinite(valIn);
-
-                    return (
-                      <div
-                        key={field.key}
-                        className={`rounded-[14px] border p-4 bg-ivory-surface ${
-                          invalid ? 'border-red-400' : 'border-line'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <label
-                            htmlFor={`meas-${field.key}`}
-                            className="text-sm font-semibold text-ink inline-flex items-center gap-1.5"
-                          >
-                            <Ruler className="w-3.5 h-3.5 text-gold-dark" aria-hidden="true" />
-                            {locale === 'en' ? field.label_en : field.label_bn}
-                          </label>
-                          <span className="text-[11px] text-ink-muted tabular-nums">
-                            {minDisp}–{maxDisp} {unit}
-                          </span>
-                        </div>
-                        <input
-                          id={`meas-${field.key}`}
-                          type="number"
-                          step="0.5"
-                          value={Number.isFinite(displayVal) ? displayVal : ''}
-                          onChange={(e) => {
-                            const raw = parseFloat(e.target.value);
-                            const nextIn = Number.isFinite(raw)
-                              ? unit === 'cm'
-                                ? Number((raw / INCH_TO_CM).toFixed(2))
-                                : Number(raw.toFixed(2))
-                              : NaN;
-                            setMeasurementsIn((prev) => ({ ...prev, [field.key]: nextIn }));
-                            setMeasurementProfileId(undefined);
-                          }}
-                          className="w-full min-h-[44px] px-3.5 rounded-[10px] border border-line bg-ivory text-sm font-semibold text-ink tabular-nums focus:outline-none focus:border-forest"
-                        />
-                        <p className="mt-2 text-xs text-ink-muted leading-snug">
-                          {locale === 'en' ? field.guide_en : field.guide_bn}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {measurementValidationErrors.length > 0 && (
-                  <div className="rounded-[12px] border border-red-200 bg-red-50 p-4 text-xs text-red-900 space-y-1">
-                    {measurementValidationErrors.map((e, i) => (
-                      <p key={i}>• {e}</p>
-                    ))}
-                  </div>
-                )}
-
-                <div className="flex items-center gap-4">
-                  <span className="text-sm font-semibold text-ink">
-                    {t(locale, 'পোশাকের সংখ্যা:', 'Quantity:')}
-                  </span>
-                  <div className="inline-flex items-center border border-line rounded-[10px] bg-ivory-surface">
-                    <button
-                      type="button"
-                      onClick={() => setQty((p) => Math.max(1, p - 1))}
-                      className="w-11 h-11 text-lg cursor-pointer"
-                    >
-                      −
-                    </button>
-                    <span className="w-10 text-center text-sm font-semibold tabular-nums">{qty}</span>
-                    <button
-                      type="button"
-                      onClick={() => setQty((p) => Math.min(10, p + 1))}
-                      className="w-11 h-11 text-lg cursor-pointer"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              </section>
+              <CustomMeasurementsStep
+                locale={locale}
+                template={currentTemplate}
+                settings={catalog.settings}
+                method={measurementMethod}
+                onMethodChange={(m) => {
+                  setMeasurementMethod(m);
+                  setQuote(null);
+                }}
+                unit={unit}
+                onUnitChange={setUnit}
+                measurementsIn={measurementsIn}
+                onMeasurementsChange={(next) => {
+                  setMeasurementsIn(next);
+                  setQuote(null);
+                }}
+                measurementProfileId={measurementProfileId}
+                onSelectProfileId={setMeasurementProfileId}
+                savedProfiles={garmentProfiles}
+                onRefreshProfiles={refreshProfiles}
+                isGuest={session.role === 'guest'}
+                onSignIn={() => navigate('/login/customer')}
+                onOpenGuide={() => navigate('/measurement-guide')}
+                qty={qty}
+                onQtyChange={(q) => {
+                  setQty(q);
+                  setQuote(null);
+                }}
+                confirmed={measurementConfirmed}
+                onConfirmedChange={setMeasurementConfirmed}
+                validationErrors={measurementValidationErrors}
+                showToast={showToast}
+              />
             )}
 
             {/* STEP 6: REVIEW */}
@@ -1261,20 +1291,20 @@ export function CustomTailoringConfigurator() {
               <section className="space-y-5">
                 <div>
                   <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
-                    {t(locale, 'ধাপ ৬ • চূড়ান্ত রিভিউ ও সার্ভার মূল্য যাচাই', 'Step 6 • Review & Verified Quote')}
+                    {t(locale, 'ধাপ ৬ • চূড়ান্ত রিভিউ ও সার্ভার মূল্য যাচাই', 'Step 6 • Review & Server Quote')}
                   </h2>
                   <p className="mt-1 text-sm text-ink-muted">
                     {t(
                       locale,
                       'যেকোনো অংশ পরিবর্তন করতে “সম্পাদনা” চাপুন। নিচের মূল্য সরাসরি সার্ভার থেকে হিসাবকৃত।',
-                      'Edit any section before checkout. Pricing and fabric yardage are verified by the server.',
+                      'Edit any section before checkout. Pricing and yardage are calculated server-side.',
                     )}
                   </p>
                 </div>
 
                 {quoting ? (
                   <div className="rounded-[14px] border border-line bg-ivory-surface p-10 text-center text-sm text-ink-muted">
-                    {t(locale, 'সার্ভারে মূল্য ও কাপড়ের পরিমাণ হিসাব হচ্ছে…', 'Calculating verified quote…')}
+                    {t(locale, 'সার্ভারে মূল্য ও কাপড়ের পরিমাণ হিসাব হচ্ছে…', 'Calculating server quote…')}
                   </div>
                 ) : quoteError ? (
                   <div className="rounded-[14px] border border-red-200 bg-red-50 p-6 text-sm text-red-900">
@@ -1340,18 +1370,29 @@ export function CustomTailoringConfigurator() {
                       <div className="p-4 flex items-start justify-between gap-4">
                         <div>
                           <p className="text-xs text-ink-muted">
-                            {t(locale, `মাপ (${unit})`, `Measurements (${unit})`)}
+                            {t(locale, 'মাপ পদ্ধতি ও তথ্য', 'Measurement Method & Details')} ·{' '}
+                            <strong className="text-ink">{measurementMethodLabel}</strong>
                           </p>
-                          <div className="mt-1.5 flex flex-wrap gap-2">
-                            {Object.entries(customSnap.measurements_in).map(([k, v]) => (
-                              <span
-                                key={k}
-                                className="px-2.5 py-1 rounded-[6px] bg-ivory border border-line text-xs font-medium tabular-nums"
-                              >
-                                {k}: {fmtNum(v, unit)} {unit}
-                              </span>
-                            ))}
-                          </div>
+                          {customSnap.measurement_status === 'pending_showroom' ? (
+                            <p className="mt-1.5 text-xs text-amber-900 leading-snug">
+                              {t(
+                                locale,
+                                'মাদানী নগর ওয়ার্কশপে সরাসরি মাপ নেওয়ার পর কর্মী অনুমোদন করবেন।',
+                                'Measurements will be recorded and approved by staff at our Madani Nagar workshop.',
+                              )}
+                            </p>
+                          ) : (
+                            <div className="mt-1.5 flex flex-wrap gap-2">
+                              {Object.entries(customSnap.measurements_in).map(([k, v]) => (
+                                <span
+                                  key={k}
+                                  className="px-2.5 py-1 rounded-[6px] bg-ivory border border-line text-xs font-medium tabular-nums"
+                                >
+                                  {k}: {formatInchesForUnit(v, unit)} {unit}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </div>
                         <button
                           type="button"
@@ -1364,14 +1405,30 @@ export function CustomTailoringConfigurator() {
                       </div>
                     </div>
 
-                    <div className="rounded-[14px] border border-gold-border bg-forest-soft/35 p-4 text-xs text-ink-muted flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-forest shrink-0 mt-0.5" aria-hidden="true" />
+                    <div
+                      className={`rounded-[14px] border p-4 text-xs flex items-start gap-2 ${
+                        customSnap.price_is_estimate
+                          ? 'border-amber-300 bg-amber-50 text-amber-950'
+                          : 'border-gold-border bg-forest-soft/35 text-ink-muted'
+                      }`}
+                    >
+                      {customSnap.price_is_estimate ? (
+                        <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                      ) : (
+                        <CheckCircle2 className="w-4 h-4 text-forest shrink-0 mt-0.5" aria-hidden="true" />
+                      )}
                       <span>
-                        {t(
-                          locale,
-                          `প্রয়োজনীয় আনুমানিক কাপড়: ${customSnap.required_yards} গজ (এডিটেবল ব্যবসায়িক নিয়ম — কাটিংয়ের আগে মাস্টার নিশ্চিত করবেন)।`,
-                          `Estimated fabric required: ${customSnap.required_yards} yards (configurable demo rule — verified by master cutter prior to cutting).`,
-                        )}
+                        {customSnap.price_is_estimate
+                          ? t(
+                              locale,
+                              `আনুমানিক কাপড়: ${customSnap.required_yards} গজ। শোরুমের মাপ অনুমোদনের আগ পর্যন্ত এটি আনুমানিক মূল্য এবং অর্ডারটি “মাপ অপেক্ষমাণ” অবস্থায় থাকবে।`,
+                              `Estimated fabric: ${customSnap.required_yards} yd. This quote is an estimate until staff record and approve showroom measurements.`,
+                            )
+                          : t(
+                              locale,
+                              `আনুমানিক কাপড়: ${customSnap.required_yards} গজ (এডিটেবল ব্যবসায়িক নিয়ম — কাটিংয়ের আগে মাস্টার নিশ্চিত করবেন)।`,
+                              `Estimated fabric required: ${customSnap.required_yards} yards (configurable demo rule — verified by master cutter prior to cutting).`,
+                            )}
                       </span>
                     </div>
                   </div>
@@ -1379,8 +1436,8 @@ export function CustomTailoringConfigurator() {
               </section>
             )}
 
-            {/* Step Navigation Footer */}
-            <div className="pt-4 border-t border-line flex items-center justify-between gap-4">
+            {/* Desktop Step Navigation Footer */}
+            <div className="pt-4 border-t border-line hidden sm:flex items-center justify-between gap-4">
               <button
                 type="button"
                 disabled={step === 1}
@@ -1415,23 +1472,42 @@ export function CustomTailoringConfigurator() {
             </div>
           </div>
 
-          {/* Sticky Price & Selection Summary */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-[150px] space-y-4">
+          {/* Sticky Visual Preview + Live Order Summary */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-[136px] space-y-4">
+            <div className="hidden lg:block">
+              <GarmentVisualPreview
+                garmentSlug={selectedGarment?.slug}
+                garmentName={locale === 'en' ? selectedGarment?.name_en : selectedGarment?.name_bn}
+                fabricHex={selectedFabricVariant?.hex}
+                fabricName={locale === 'en' ? selectedFabricVariant?.color_name_en : selectedFabricVariant?.color_name_bn}
+                fabricCode={selectedFabric?.code}
+                selectedOptions={selectedOptionDetails}
+                locale={locale}
+              />
+            </div>
+
             <div className="rounded-[16px] border border-gold-border/60 bg-ivory-surface shadow-[var(--shadow-card)] overflow-hidden">
-              <div className="bg-midnight text-ivory px-5 py-4">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-gold-light font-semibold">
-                  {t(locale, 'লাইভ অর্ডার সারাংশ', 'LIVE SUMMARY')}
-                </p>
-                <h3 className="font-serif text-lg font-semibold mt-0.5">
-                  {selectedGarment
-                    ? locale === 'en'
-                      ? selectedGarment.name_en
-                      : selectedGarment.name_bn
-                    : t(locale, 'আপনার কাস্টম পোশাক', 'Your Bespoke Garment')}
-                </h3>
+              <div className="bg-midnight text-ivory px-5 py-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-gold-light font-semibold">
+                    {t(locale, 'লাইভ অর্ডার সারাংশ', 'LIVE SUMMARY')}
+                  </p>
+                  <h3 className="font-serif text-base font-semibold mt-0.5">
+                    {selectedGarment
+                      ? locale === 'en'
+                        ? selectedGarment.name_en
+                        : selectedGarment.name_bn
+                      : t(locale, 'আপনার কাস্টম পোশাক', 'Your Bespoke Garment')}
+                  </h3>
+                </div>
+                <span className="text-[10px] font-semibold text-gold-light whitespace-nowrap">
+                  {priceIsEstimate
+                    ? t(locale, 'আনুমানিক', 'Estimate')
+                    : t(locale, 'যাচাইকৃত', 'Verified')}
+                </span>
               </div>
 
-              <div className="p-5 space-y-3 text-sm">
+              <div className="p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm">
                 <div className="flex justify-between gap-2">
                   <span className="text-ink-muted">{t(locale, 'দেশ', 'Country')}</span>
                   <span className="font-medium text-ink text-right">
@@ -1466,11 +1542,30 @@ export function CustomTailoringConfigurator() {
                     </span>
                   </div>
                 )}
+                {selectedGarment && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-ink-muted">{t(locale, 'মাপ পদ্ধতি', 'Fit Method')}</span>
+                    <span className="font-medium text-ink text-right">{measurementMethodLabel}</span>
+                  </div>
+                )}
 
-                <div className="border-t border-line pt-3 space-y-2 tabular-nums">
+                {selectedOptionDetails.length > 0 && (
+                  <div className="border-t border-line/70 pt-2 space-y-1 text-[11px] text-ink-muted">
+                    {selectedOptionDetails.map((o) => (
+                      <div key={o.option_id} className="flex justify-between gap-2">
+                        <span className="truncate">{locale === 'en' ? o.label_en : o.label_bn}</span>
+                        <span className="text-ink font-medium text-right shrink-0">
+                          {locale === 'en' ? o.value_en : o.value_bn}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="border-t border-line pt-3 space-y-1.5 tabular-nums text-xs">
                   {quote && customSnap ? (
                     <>
-                      <div className="flex justify-between text-xs">
+                      <div className="flex justify-between">
                         <span className="text-ink-muted">
                           {t(locale, `কাপড় (${customSnap.required_yards} গজ)`, `Fabric (${customSnap.required_yards} yd)`)}
                         </span>
@@ -1478,34 +1573,44 @@ export function CustomTailoringConfigurator() {
                           {formatMoneyLocale(customSnap.fabric_cost_bdt * qty, locale)}
                         </span>
                       </div>
-                      <div className="flex justify-between text-xs">
+                      <div className="flex justify-between">
                         <span className="text-ink-muted">{t(locale, 'টেইলারিং মজুরি', 'Tailoring Charge')}</span>
                         <span className="font-medium text-ink">
                           {formatMoneyLocale(customSnap.tailoring_charge_bdt * qty, locale)}
                         </span>
                       </div>
-                      <div className="flex justify-between text-xs">
-                        <span className="text-ink-muted">{t(locale, 'ডিজাইন অতিরিক্ত', 'Customization')}</span>
+                      <div className="flex justify-between">
+                        <span className="text-ink-muted">{t(locale, 'ডিজাইন অতিরিক্ত', 'Extras')}</span>
                         <span className="font-medium text-ink">
                           {formatMoneyLocale(customSnap.customization_cost_bdt * qty, locale)}
                         </span>
                       </div>
-                      <div className="flex justify-between text-xs">
-                        <span className="text-ink-muted">{t(locale, 'ডেলিভারি (আনুমানিক)', 'Delivery')}</span>
+                      {quote.discount_bdt > 0 && (
+                        <div className="flex justify-between text-forest font-medium">
+                          <span>{t(locale, 'ছাড়', 'Discount')}</span>
+                          <span>−{formatMoneyLocale(quote.discount_bdt, locale)}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between">
+                        <span className="text-ink-muted">{t(locale, 'ডেলিভারি', 'Delivery')}</span>
                         <span className="font-medium text-ink">
                           {formatMoneyLocale(quote.delivery_fee_bdt, locale)}
                         </span>
                       </div>
-                      <div className="border-t border-line pt-3 flex justify-between items-baseline">
-                        <span className="font-semibold text-ink">{t(locale, 'মোট (যাচাইকৃত)', 'Verified Total')}</span>
-                        <span className="text-xl font-bold text-forest">
+                      <div className="border-t border-line pt-2.5 flex justify-between items-baseline text-sm">
+                        <span className="font-semibold text-ink">
+                          {customSnap.price_is_estimate
+                            ? t(locale, 'আনুমানিক মোট', 'Estimated Total')
+                            : t(locale, 'মোট (যাচাইকৃত)', 'Verified Total')}
+                        </span>
+                        <span className="text-lg font-bold text-forest">
                           {formatMoneyLocale(quote.total_bdt, locale)}
                         </span>
                       </div>
                     </>
                   ) : estimatePreview ? (
                     <>
-                      <div className="flex justify-between text-xs">
+                      <div className="flex justify-between">
                         <span className="text-ink-muted">
                           {t(locale, `কাপড় (~${estimatePreview.yards} গজ)`, `Fabric (~${estimatePreview.yards} yd)`)}
                         </span>
@@ -1513,22 +1618,30 @@ export function CustomTailoringConfigurator() {
                           {formatMoneyLocale(estimatePreview.fabricCost * qty, locale)}
                         </span>
                       </div>
-                      <div className="flex justify-between text-xs">
+                      <div className="flex justify-between">
                         <span className="text-ink-muted">{t(locale, 'টেইলারিং মজুরি', 'Tailoring Charge')}</span>
                         <span className="font-medium text-ink">
                           {formatMoneyLocale(estimatePreview.baseTailoring * qty, locale)}
                         </span>
                       </div>
-                      <div className="flex justify-between text-xs">
-                        <span className="text-ink-muted">{t(locale, 'ডিজাইন অতিরিক্ত', 'Customization')}</span>
+                      <div className="flex justify-between">
+                        <span className="text-ink-muted">{t(locale, 'ডিজাইন অতিরিক্ত', 'Extras')}</span>
                         <span className="font-medium text-ink">
                           {formatMoneyLocale(estimatePreview.extras * qty, locale)}
                         </span>
                       </div>
-                      <div className="border-t border-line pt-3 flex justify-between items-baseline">
-                        <span className="font-semibold text-ink">{t(locale, 'আনুমানিক মোট', 'Estimated Total')}</span>
-                        <span className="text-xl font-bold text-forest">
-                          {formatMoneyLocale(estimatePreview.lineTotal, locale)}
+                      <div className="flex justify-between">
+                        <span className="text-ink-muted">{t(locale, 'ডেলিভারি (আনুমানিক)', 'Delivery (est.)')}</span>
+                        <span className="font-medium text-ink">
+                          {formatMoneyLocale(estimatePreview.deliveryEst, locale)}
+                        </span>
+                      </div>
+                      <div className="border-t border-line pt-2.5 flex justify-between items-baseline text-sm">
+                        <span className="font-semibold text-ink">
+                          {t(locale, 'আনুমানিক মোট', 'Estimated Total')}
+                        </span>
+                        <span className="text-lg font-bold text-forest">
+                          {formatMoneyLocale(estimatePreview.estimatedTotal, locale)}
                         </span>
                       </div>
                     </>
@@ -1546,14 +1659,62 @@ export function CustomTailoringConfigurator() {
                 <p className="text-[11px] text-ink-muted leading-snug pt-1">
                   {t(
                     locale,
-                    'পেমেন্ট সিমুলেশন • বাস্তব লেনদেন নয়। চূড়ান্ত মূল্য অর্ডার নিশ্চিতের সময় সার্ভার যাচাই করে।',
-                    'Demo pricing • Final totals are calculated server-side at checkout.',
+                    'পেমেন্ট সিমুলেশন • ডেমো মূল্য। চূড়ান্ত মূল্য অর্ডার নিশ্চিতের সময় সার্ভার যাচাই করে।',
+                    'Demo pricing • Simulated payment mode. Final totals are verified server-side.',
                   )}
                 </p>
               </div>
             </div>
           </aside>
         </div>
+      </div>
+
+      {/* Compact Mobile Bottom Action Bar */}
+      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-ivory-surface/95 backdrop-blur border-t border-gold-border/60 px-3 py-2 flex items-center justify-between gap-2 shadow-lg">
+        <button
+          type="button"
+          disabled={step === 1}
+          onClick={() => setStep((s) => Math.max(1, s - 1))}
+          className="min-h-[44px] px-3.5 rounded-[10px] border border-line bg-ivory text-ink text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer shrink-0"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          {t(locale, 'পেছনে', 'Back')}
+        </button>
+
+        <div className="text-center min-w-0 leading-tight">
+          <p className="text-[10px] text-ink-muted truncate">
+            {priceIsEstimate ? t(locale, 'আনুমানিক', 'Est.') : t(locale, 'যাচাইকৃত', 'Verified')}
+          </p>
+          <p className="text-xs font-bold text-forest tabular-nums">
+            {quote
+              ? formatMoneyLocale(quote.total_bdt, locale)
+              : estimatePreview
+                ? formatMoneyLocale(estimatePreview.estimatedTotal, locale)
+                : `Step ${step}/6`}
+          </p>
+        </div>
+
+        {step < 6 ? (
+          <button
+            type="button"
+            disabled={!canAdvance}
+            onClick={() => setStep((s) => Math.min(6, s + 1))}
+            className="min-h-[44px] px-4 rounded-[10px] bg-forest text-ivory text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer shrink-0"
+          >
+            {t(locale, 'পরবর্তী', 'Next')}
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={!canAdvance || quoting}
+            onClick={handleProceedToCheckout}
+            className="min-h-[44px] px-4 rounded-[10px] bg-midnight text-ivory text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-45 cursor-pointer shrink-0"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-gold-light" aria-hidden="true" />
+            {t(locale, 'চেকআউট', 'Checkout')}
+          </button>
+        )}
       </div>
 
       {/* Texture Zoom Modal */}

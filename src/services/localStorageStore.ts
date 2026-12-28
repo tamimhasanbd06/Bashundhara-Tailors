@@ -15,6 +15,7 @@ export const STORAGE_KEYS = {
   erpState: 'bt.erp.v1',
   readymadeCart: 'bt.rm.cart.v1',
   tailoringDraft: 'bt.ct.draft.v1',
+  tailoringMeasurementsSession: 'bt.ct.meas.session.v1',
   directCheckout: 'bt.direct.checkout.v1',
 } as const;
 
@@ -95,4 +96,53 @@ export function removeStorageKey(key: StorageKey): void {
 export function resetMemoryStorageForTests(): void {
   memoryStore.clear();
   storageUnavailable = false;
+}
+
+const sessionMemoryStore = new Map<string, string>();
+
+export function readSessionJson<T>(key: StorageKey, fallback: T): T {
+  let raw: string | null = null;
+  if (typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined') {
+    try {
+      raw = window.sessionStorage.getItem(key);
+    } catch {
+      raw = sessionMemoryStore.get(key) ?? null;
+    }
+  } else {
+    raw = sessionMemoryStore.get(key) ?? null;
+  }
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw) as T;
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeSessionJson<T>(key: StorageKey, value: T): boolean {
+  let serialized: string;
+  try {
+    serialized = JSON.stringify(value);
+  } catch {
+    return false;
+  }
+  sessionMemoryStore.set(key, serialized);
+  if (typeof window === 'undefined' || typeof window.sessionStorage === 'undefined') return false;
+  try {
+    window.sessionStorage.setItem(key, serialized);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function removeSessionKey(key: StorageKey): void {
+  sessionMemoryStore.delete(key);
+  if (typeof window === 'undefined' || typeof window.sessionStorage === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
 }

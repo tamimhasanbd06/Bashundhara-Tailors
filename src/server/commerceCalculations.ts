@@ -1,6 +1,7 @@
 import {
   CtConfigurationSnapshot,
   CtConsumptionRule,
+  CtDesignCompatRule,
   CtDesignOption,
   CtDesignValue,
   CtFabric,
@@ -9,20 +10,26 @@ import {
   CtFabricVariant,
   CtGarmentType,
   CtMeasurementTemplate,
+  CtSettings,
   CtTailoringCharge,
+  MeasurementMethod,
   MeasurementUnit,
 } from '../domain/commerce';
+import {
+  displayInchesNumeric,
+  INCH_TO_CM,
+  parseMeasurementToCanonicalInches,
+} from '../services/measurementUnits';
 
-export const INCH_TO_CM = 2.54;
+export { INCH_TO_CM };
 
 export function toInches(value: number, unit: MeasurementUnit): number {
-  if (!Number.isFinite(value)) return 0;
-  return unit === 'cm' ? Number((value / INCH_TO_CM).toFixed(2)) : Number(value.toFixed(2));
+  const res = parseMeasurementToCanonicalInches(value, unit);
+  return Number.isFinite(res) ? res : 0;
 }
 
 export function fromInches(valueIn: number, unit: MeasurementUnit): number {
-  if (!Number.isFinite(valueIn)) return 0;
-  return unit === 'cm' ? Number((valueIn * INCH_TO_CM).toFixed(1)) : Number(valueIn.toFixed(1));
+  return displayInchesNumeric(valueIn, unit);
 }
 
 /**
@@ -75,7 +82,7 @@ export function validateMeasurementsAgainstTemplate(
         `${field.label_en} must be between ${field.min_in}" and ${field.max_in}".`,
       );
     } else {
-      normalized_in[field.key] = Number(val.toFixed(2));
+      normalized_in[field.key] = Number(val.toFixed(4));
     }
   }
 
@@ -88,6 +95,7 @@ export interface CustomConfigValidationInput {
   fabric_variant_id: string;
   garment_type_id: string;
   option_selections: Record<string, string>;
+  measurement_method?: MeasurementMethod;
   measurement_unit: MeasurementUnit;
   measurements_in: Record<string, number>;
   measurement_profile_id?: string;
@@ -104,6 +112,8 @@ export interface CustomConfigContext {
   templates: CtMeasurementTemplate[];
   rules: CtConsumptionRule[];
   charges: CtTailoringCharge[];
+  compatRules?: CtDesignCompatRule[];
+  settings?: CtSettings;
 }
 
 export function resolveAndPriceCustomConfig(
@@ -162,6 +172,7 @@ export function resolveAndPriceCustomConfig(
         label_bn: opt.label_bn,
         label_en: opt.label_en,
         value_id: chosenVal.id,
+        value_code: chosenVal.code,
         value_label_bn: chosenVal.label_bn,
         value_label_en: chosenVal.label_en,
         extra_price_bdt: extra,
@@ -169,12 +180,48 @@ export function resolveAndPriceCustomConfig(
     }
   }
 
+  // Enforce design option compatibility rules server-side
+  const activeCompatRules = (ctx.compatRules ?? []).filter(
+    (r) => r.is_active && r.garment_type_id === garment.id,
+  );
+  const selectedValueIds = new Set(selected_options.map((s) => s.value_id));
+  for (const rule of activeCompatRules) {
+    if (selectedValueIds.has(rule.source_value_id) && selectedValueIds.has(rule.incompatible_value_id)) {
+      return { ok: false, error: rule.reason_en || 'Selected design options are incompatible.' };
+    }
+  }
+
   const template = ctx.templates.find((t) => t.garment_type_id === garment.id);
   if (!template) return { ok: false, error: 'Measurement template missing for this garment.' };
 
-  const validation = validateMeasurementsAgainstTemplate(template, input.measurements_in ?? {});
-  if (!validation.valid) {
-    return { ok: false, error: validation.errors.join(' ') };
+  const measurementMethod: MeasurementMethod =
+    input.measurement_method === 'showroom'
+      ? 'showroom'
+      : input.measurement_method === 'profile'
+        ? 'profile'
+        : 'new';
+
+  let normalizedMeasurementsIn: Record<string, number> = {};
+  let measurementStatus: CtConfigurationSnapshot['measurement_status'] = 'provided';
+  let priceIsEstimate = false;
+
+  if (measurementMethod === 'showroom') {
+    const showroomAllowed = ctx.settings?.showroom_measurement_enabled ?? true;
+    if (!showroomAllowed) {
+      return { ok: false, error: 'Showroom measurement booking is currently disabled.' };
+    }
+    measurementStatus = 'pending_showroom';
+    priceIsEstimate = true;
+    // Use reference defaults solely to calculate an initial estimated yardage & price
+    for (const f of template.fields) {
+      normalizedMeasurementsIn[f.key] = f.default_in;
+    }
+  } else {
+    const validation = validateMeasurementsAgainstTemplate(template, input.measurements_in ?? {});
+    if (!validation.valid) {
+      return { ok: false, error: validation.errors.join(' ') };
+    }
+    normalizedMeasurementsIn = validation.normalized_in;
   }
 
   const rule = ctx.rules.find((r) => r.garment_type_id === garment.id);
@@ -183,7 +230,7 @@ export function resolveAndPriceCustomConfig(
   const charge = ctx.charges.find((c) => c.garment_type_id === garment.id && c.is_active);
   if (!charge) return { ok: false, error: 'Tailoring charge not configured for this garment.' };
 
-  const required_yards = calculateRequiredFabricYards(rule, fabric.width_in, validation.normalized_in);
+  const required_yards = calculateRequiredFabricYards(rule, fabric.width_in, normalizedMeasurementsIn);
   const fabric_cost_bdt = Math.round(required_yards * fabric.price_per_unit_bdt);
   const tailoring_charge_bdt = Math.round(charge.base_charge_bdt);
   const unit_price_bdt = fabric_cost_bdt + tailoring_charge_bdt + customization_cost_bdt;
@@ -209,14 +256,17 @@ export function resolveAndPriceCustomConfig(
       garment_name_bn: garment.name_bn,
       garment_name_en: garment.name_en,
       selected_options,
+      measurement_method: measurementMethod,
+      measurement_status: measurementStatus,
       measurement_unit: input.measurement_unit === 'cm' ? 'cm' : 'in',
-      measurements_in: validation.normalized_in,
-      measurement_profile_id: input.measurement_profile_id,
+      measurements_in: measurementMethod === 'showroom' ? {} : normalizedMeasurementsIn,
+      measurement_profile_id: measurementMethod === 'showroom' ? undefined : input.measurement_profile_id,
       required_yards,
       consumption_rule_id: rule.id,
       fabric_cost_bdt,
       tailoring_charge_bdt,
       customization_cost_bdt,
+      price_is_estimate: priceIsEstimate,
       is_demo_formula: rule.is_demo_rule,
     },
   };

@@ -460,72 +460,109 @@ export function CommerceCheckoutSection() {
                 </p>
               ) : quote ? (
                 <>
-                  <ul className="divide-y divide-line">
-                    {quote.items.map((it, idx) => (
-                      <li key={idx} className="py-3 flex justify-between gap-3 text-sm">
-                        <div className="min-w-0">
-                          <span className="inline-block text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-forest-soft text-forest mb-1">
-                            {it.item_type === 'READYMADE'
-                              ? t(locale, 'রেডিমেড', 'Readymade')
-                              : t(locale, 'কাস্টম', 'Custom')}
-                          </span>
-                          <p className="font-medium text-ink leading-snug">
-                            {locale === 'en' ? it.summary_en : it.summary_bn}
-                          </p>
-                          <p className="text-xs text-ink-muted tabular-nums">
-                            {formatMoneyLocale(it.unit_price_bdt, locale)} × {it.qty}
-                          </p>
+                  {(() => {
+                    const hasEstimate = quote.items.some(
+                      (it) => it.custom_snapshot?.price_is_estimate === true,
+                    );
+                    return (
+                      <>
+                        {hasEstimate && (
+                          <div className="rounded-[10px] border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 leading-snug">
+                            <p className="font-semibold">
+                              {t(
+                                locale,
+                                'আনুমানিক মোট (শোরুম মাপ অপেক্ষমাণ)',
+                                'Estimated Total (Showroom Measurement Pending)',
+                              )}
+                            </p>
+                            <p className="mt-0.5 text-amber-900">
+                              {t(
+                                locale,
+                                'অর্ডারটি "মাপ অপেক্ষমাণ" অবস্থায় থাকবে। কর্মীরা মাপ নিয়ে অনুমোদন না করা পর্যন্ত কাটিং শুরু বা চূড়ান্ত মূল্য নিশ্চিত করা হবে না।',
+                                'Your order will stay in Measurement Pending status until staff measure and approve your fit and final price.',
+                              )}
+                            </p>
+                          </div>
+                        )}
+
+                        <ul className="divide-y divide-line">
+                          {quote.items.map((it, idx) => (
+                            <li key={idx} className="py-3 flex justify-between gap-3 text-sm">
+                              <div className="min-w-0">
+                                <span className="inline-block text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-forest-soft text-forest mb-1">
+                                  {it.item_type === 'READYMADE'
+                                    ? t(locale, 'রেডিমেড', 'Readymade')
+                                    : t(locale, 'কাস্টম', 'Custom')}
+                                </span>
+                                <p className="font-medium text-ink leading-snug">
+                                  {locale === 'en' ? it.summary_en : it.summary_bn}
+                                </p>
+                                <p className="text-xs text-ink-muted tabular-nums">
+                                  {formatMoneyLocale(it.unit_price_bdt, locale)} × {it.qty}
+                                  {it.custom_snapshot?.price_is_estimate
+                                    ? ` · ${t(locale, 'আনুমানিক', 'Est.')}`
+                                    : ''}
+                                </p>
+                              </div>
+                              <span className="font-semibold text-ink tabular-nums shrink-0">
+                                {formatMoneyLocale(it.line_total_bdt, locale)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        {/* Coupon */}
+                        <div className="flex gap-2 pt-2 border-t border-line">
+                          <div className="relative flex-1">
+                            <Tag className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                            <input
+                              type="text"
+                              value={discountCode}
+                              onChange={(e) => setDiscountCode(e.target.value)}
+                              placeholder={t(locale, 'কুপন (যেমন HERITAGE5)', 'Promo (e.g. HERITAGE5)')}
+                              className="w-full min-h-[42px] pl-9 pr-3 rounded-[10px] border border-line bg-ivory text-xs uppercase"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setAppliedCoupon(discountCode.trim().toUpperCase())}
+                            className="min-h-[42px] px-4 rounded-[10px] border border-forest text-forest text-xs font-semibold cursor-pointer"
+                          >
+                            {t(locale, 'প্রয়োগ', 'Apply')}
+                          </button>
                         </div>
-                        <span className="font-semibold text-ink tabular-nums shrink-0">
-                          {formatMoneyLocale(it.line_total_bdt, locale)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
 
-                  {/* Coupon */}
-                  <div className="flex gap-2 pt-2 border-t border-line">
-                    <div className="relative flex-1">
-                      <Tag className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
-                      <input
-                        type="text"
-                        value={discountCode}
-                        onChange={(e) => setDiscountCode(e.target.value)}
-                        placeholder={t(locale, 'কুপন (যেমন HERITAGE5)', 'Promo (e.g. HERITAGE5)')}
-                        className="w-full min-h-[42px] pl-9 pr-3 rounded-[10px] border border-line bg-ivory text-xs uppercase"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setAppliedCoupon(discountCode.trim().toUpperCase())}
-                      className="min-h-[42px] px-4 rounded-[10px] border border-forest text-forest text-xs font-semibold cursor-pointer"
-                    >
-                      {t(locale, 'প্রয়োগ', 'Apply')}
-                    </button>
-                  </div>
-
-                  <div className="space-y-1.5 text-sm border-t border-line pt-3 tabular-nums">
-                    <div className="flex justify-between text-ink-muted">
-                      <span>{t(locale, 'উপমোট', 'Subtotal')}</span>
-                      <span>{formatMoneyLocale(quote.subtotal_bdt, locale)}</span>
-                    </div>
-                    {quote.discount_bdt > 0 && (
-                      <div className="flex justify-between text-forest font-medium">
-                        <span>
-                          {t(locale, 'ছাড়', 'Discount')} ({quote.discount_code})
-                        </span>
-                        <span>−{formatMoneyLocale(quote.discount_bdt, locale)}</span>
-                      </div>
-                    )}
-                    <div className="flex justify-between text-ink-muted">
-                      <span>{t(locale, 'ডেলিভারি চার্জ', 'Delivery Fee')}</span>
-                      <span>{formatMoneyLocale(quote.delivery_fee_bdt, locale)}</span>
-                    </div>
-                    <div className="flex justify-between items-baseline pt-2 border-t border-line font-bold text-lg text-ink">
-                      <span>{t(locale, 'সর্বমোট', 'Total')}</span>
-                      <span className="text-forest">{formatMoneyLocale(quote.total_bdt, locale)}</span>
-                    </div>
-                  </div>
+                        <div className="space-y-1.5 text-sm border-t border-line pt-3 tabular-nums">
+                          <div className="flex justify-between text-ink-muted">
+                            <span>{t(locale, 'উপমোট', 'Subtotal')}</span>
+                            <span>{formatMoneyLocale(quote.subtotal_bdt, locale)}</span>
+                          </div>
+                          {quote.discount_bdt > 0 && (
+                            <div className="flex justify-between text-forest font-medium">
+                              <span>
+                                {t(locale, 'ছাড়', 'Discount')} ({quote.discount_code})
+                              </span>
+                              <span>−{formatMoneyLocale(quote.discount_bdt, locale)}</span>
+                            </div>
+                          )}
+                          <div className="flex justify-between text-ink-muted">
+                            <span>{t(locale, 'ডেলিভারি চার্জ', 'Delivery Fee')}</span>
+                            <span>{formatMoneyLocale(quote.delivery_fee_bdt, locale)}</span>
+                          </div>
+                          <div className="flex justify-between items-baseline pt-2 border-t border-line font-bold text-lg text-ink">
+                            <span>
+                              {hasEstimate
+                                ? t(locale, 'আনুমানিক সর্বমোট', 'Estimated Total')
+                                : t(locale, 'সর্বমোট (যাচাইকৃত)', 'Verified Total')}
+                            </span>
+                            <span className={hasEstimate ? 'text-amber-800' : 'text-forest'}>
+                              {formatMoneyLocale(quote.total_bdt, locale)}
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()}
 
                   <button
                     type="submit"

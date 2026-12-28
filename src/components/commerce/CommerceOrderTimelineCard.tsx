@@ -45,17 +45,19 @@ export function CommerceOrderTimelineCard({
         </div>
       </div>
 
-      {/* 7-Stage Progress Bar */}
-      <ol className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2" aria-label={t(locale, 'অর্ডার পর্যায়', 'Production stages')}>
+      {/* 8-Stage Progress Bar */}
+      <ol className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2" aria-label={t(locale, 'অর্ডার পর্যায়', 'Production stages')}>
         {ORDER_STAGE_ORDER.map((stage, idx) => {
           const done = idx <= currentIdx;
           const active = idx === currentIdx;
           return (
             <li
               key={stage}
-              className={`rounded-[10px] border px-2.5 py-2 text-center text-[11px] font-semibold flex flex-col items-center gap-1 ${
+              className={`rounded-[10px] border px-2 py-2 text-center text-[11px] font-semibold flex flex-col items-center gap-1 ${
                 active
-                  ? 'bg-forest text-ivory border-forest'
+                  ? stage === 'measurement_pending'
+                    ? 'bg-amber-700 text-ivory border-amber-700'
+                    : 'bg-forest text-ivory border-forest'
                   : done
                     ? 'bg-forest-soft text-forest border-forest/30'
                     : 'bg-ivory text-ink-muted border-line'
@@ -75,6 +77,16 @@ export function CommerceOrderTimelineCard({
           );
         })}
       </ol>
+
+      {order.measurement_pending && (
+        <div className="rounded-[10px] border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950">
+          {t(
+            locale,
+            'এই অর্ডারটি শোরুম মাপের অপেক্ষায় আছে। কারিগর মাপ যাচাই ও অনুমোদন না করা পর্যন্ত কাটিং বা চূড়ান্ত মূল্য নিশ্চিত করা হবে না।',
+            'This order is awaiting showroom measurements. Production cutting and final price confirmation remain paused until staff record and approve measurements.',
+          )}
+        </div>
+      )}
 
       {/* Immutable Order Items Snapshot */}
       <div className="space-y-2 border-t border-line pt-4">
@@ -96,19 +108,38 @@ export function CommerceOrderTimelineCard({
                     ({item.readymade_snapshot.color_name_en} / {item.readymade_snapshot.size_code})
                   </span>
                 ) : item.custom_snapshot ? (
-                  <span className="font-medium text-ink">
-                    {locale === 'en'
-                      ? item.custom_snapshot.garment_name_en
-                      : item.custom_snapshot.garment_name_bn}{' '}
-                    — {locale === 'en' ? item.custom_snapshot.fabric_name_en : item.custom_snapshot.fabric_name_bn}{' '}
-                    ({item.custom_snapshot.required_yards} yd)
-                  </span>
+                  <>
+                    <span className="font-medium text-ink">
+                      {locale === 'en'
+                        ? item.custom_snapshot.garment_name_en
+                        : item.custom_snapshot.garment_name_bn}{' '}
+                      — {locale === 'en' ? item.custom_snapshot.fabric_name_en : item.custom_snapshot.fabric_name_bn}{' '}
+                      ({item.custom_snapshot.required_yards} yd)
+                    </span>
+                    {item.custom_snapshot.measurement_status === 'pending_showroom' && (
+                      <p className="text-[11px] font-medium text-amber-800 mt-0.5">
+                        {t(locale, 'শোরুম মাপ অপেক্ষমাণ · আনুমানিক মূল্য', 'Pending showroom measurement · Estimated price')}
+                      </p>
+                    )}
+                    {item.custom_snapshot.measurement_status === 'staff_approved' && (
+                      <p className="text-[11px] font-medium text-forest mt-0.5">
+                        {t(locale, 'মাপ অনুমোদিত · চূড়ান্ত মূল্য নিশ্চিত', 'Measurements staff-approved · Final price confirmed')}
+                      </p>
+                    )}
+                  </>
                 ) : null}
                 <span className="text-xs text-ink-muted ml-2">× {item.qty}</span>
               </div>
-              <span className="font-semibold text-ink tabular-nums shrink-0">
-                {formatMoneyLocale(item.line_total_bdt, locale)}
-              </span>
+              <div className="text-right shrink-0">
+                <span className="font-semibold text-ink tabular-nums">
+                  {formatMoneyLocale(item.line_total_bdt, locale)}
+                </span>
+                {item.custom_snapshot?.price_is_estimate && (
+                  <p className="text-[10px] font-medium text-amber-800">
+                    {t(locale, 'আনুমানিক', 'Estimate')}
+                  </p>
+                )}
+              </div>
             </li>
           ))}
         </ul>

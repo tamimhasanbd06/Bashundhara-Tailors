@@ -70,12 +70,12 @@ function runPhase6Tests() {
     assert.ok(fs.existsSync(diskPath), `Image asset missing on disk: ${diskPath}`);
   }
 
-  // Verify Phase 07 SOURCES.json manifest & WebP assets
+  // Verify Phase 07/08 SOURCES.json manifest & WebP assets
   const manifestPath = path.join(process.cwd(), 'public', 'assets', 'commerce', 'SOURCES.json');
   assert.ok(fs.existsSync(manifestPath), 'SOURCES.json manifest must exist');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.equal(manifest.total_optimized_assets, 19, 'Must record all 19 optimized WebP assets');
-  assert.equal(manifest.assets.length, 19);
+  assert.equal(manifest.total_optimized_assets, 25, 'Must record all 25 optimized WebP assets');
+  assert.equal(manifest.assets.length, 25);
   for (const asset of manifest.assets) {
     assert.equal(asset.format, 'webp');
     assert.ok(fs.existsSync(path.join(process.cwd(), 'public', asset.public_path.replace(/^\/+/, ''))));

@@ -6,6 +6,7 @@
 export type CommerceItemType = 'READYMADE' | 'CUSTOM';
 
 export type OrderProductionStage =
+  | 'measurement_pending'
   | 'confirmed'
   | 'cutting'
   | 'stitching'
@@ -15,6 +16,7 @@ export type OrderProductionStage =
   | 'delivered';
 
 export const ORDER_STAGE_ORDER: readonly OrderProductionStage[] = [
+  'measurement_pending',
   'confirmed',
   'cutting',
   'stitching',
@@ -27,6 +29,7 @@ export const ORDER_STAGE_ORDER: readonly OrderProductionStage[] = [
 export const ORDER_STAGE_LABELS: Readonly<
   Record<OrderProductionStage, { bn: string; en: string }>
 > = {
+  measurement_pending: { bn: 'মাপ অপেক্ষমাণ', en: 'Measurement Pending' },
   confirmed: { bn: 'অর্ডার নিশ্চিত', en: 'Confirmed' },
   cutting: { bn: 'কাটিং চলছে', en: 'Cutting' },
   stitching: { bn: 'সেলাই চলছে', en: 'Stitching' },
@@ -37,6 +40,8 @@ export const ORDER_STAGE_LABELS: Readonly<
 };
 
 export type MeasurementUnit = 'in' | 'cm';
+export type MeasurementMethod = 'new' | 'profile' | 'showroom';
+export type MeasurementRecordStatus = 'provided' | 'pending_showroom' | 'staff_approved';
 
 export interface BilingualText {
   bn: string;
@@ -265,6 +270,8 @@ export type DesignOptionGroupKey =
   | 'pocket'
   | 'button'
   | 'fit'
+  | 'length'
+  | 'hem'
   | 'embroidery'
   | 'lapel'
   | 'placket'
@@ -291,9 +298,28 @@ export interface CtDesignValue {
   description_en: string;
   extra_price_bdt: number;
   preview_swatch_hex?: string;
+  illustration_key?: string;
   is_default: boolean;
   is_active: boolean;
   sort_order: number;
+}
+
+export interface CtDesignCompatRule {
+  id: string;
+  garment_type_id: string;
+  source_value_id: string;
+  incompatible_value_id: string;
+  reason_bn: string;
+  reason_en: string;
+  is_active: boolean;
+}
+
+export interface CtSettings {
+  id: 'CT-SETTINGS';
+  showroom_measurement_enabled: boolean;
+  showroom_note_bn: string;
+  showroom_note_en: string;
+  _version?: number;
 }
 
 export interface CtMeasurementField {
@@ -385,18 +411,24 @@ export interface CtConfigurationSnapshot {
     label_bn: string;
     label_en: string;
     value_id: string;
+    value_code?: string;
     value_label_bn: string;
     value_label_en: string;
     extra_price_bdt: number;
   }>;
+  measurement_method: MeasurementMethod;
+  measurement_status: MeasurementRecordStatus;
   measurement_unit: MeasurementUnit;
   measurements_in: Record<string, number>;
   measurement_profile_id?: string;
+  measurement_approved_by?: string;
+  measurement_approved_at?: string;
   required_yards: number;
   consumption_rule_id: string;
   fabric_cost_bdt: number;
   tailoring_charge_bdt: number;
   customization_cost_bdt: number;
+  price_is_estimate: boolean;
   is_demo_formula: boolean;
 }
 
@@ -459,6 +491,8 @@ export interface CommerceOrder {
   delivery_fee_bdt: number;
   total_bdt: number;
   stage: OrderProductionStage;
+  measurement_pending?: boolean;
+  price_confirmed?: boolean;
   notes: string;
   idempotency_key?: string;
   created_at: string;
@@ -508,6 +542,7 @@ export interface DirectCheckoutPayload {
     fabric_variant_id: string;
     garment_type_id: string;
     option_selections: Record<string, string>;
+    measurement_method?: MeasurementMethod;
     measurement_unit: MeasurementUnit;
     measurements_in: Record<string, number>;
     measurement_profile_id?: string;
@@ -522,9 +557,11 @@ export interface CustomTailoringDraft {
   fabric_variant_id: string;
   garment_type_id: string;
   option_selections: Record<string, string>;
+  measurement_method?: MeasurementMethod;
   measurement_unit: MeasurementUnit;
   measurements_in: Record<string, number>;
   measurement_profile_id?: string;
+  measurement_confirmed?: boolean;
   qty: number;
   updated_at: string;
 }
