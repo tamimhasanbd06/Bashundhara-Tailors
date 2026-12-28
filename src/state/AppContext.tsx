@@ -147,6 +147,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const savedPrefs = readStorageJson<{ locale?: string } | null>(STORAGE_KEYS.uiPrefs, null);
     if (savedPrefs?.locale === 'en' || savedPrefs?.locale === 'bn') {
       setLocaleState(savedPrefs.locale);
+      if (typeof document !== 'undefined') {
+        document.documentElement.lang = savedPrefs.locale;
+      }
     }
     const saved = readStorageJson<Partial<CustomDraft> | null>(STORAGE_KEYS.customDraft, null);
     if (!saved || typeof saved !== 'object') return;
