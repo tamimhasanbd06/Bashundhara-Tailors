@@ -339,6 +339,83 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Dual Shopping Workflows: Readymade Dress & Custom Tailoring */}
+      <section className="bg-ivory-surface border-b border-gold-border/35">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <article className="group rounded-[16px] border border-gold-border/60 bg-ivory overflow-hidden shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] transition-all grid grid-cols-1 sm:grid-cols-12">
+              <div className="sm:col-span-5 aspect-[4/3] sm:aspect-auto overflow-hidden bg-forest-soft/30">
+                <img
+                  src="/assets/tailoring/panjabi-forest-cotton.jpg"
+                  alt={t(locale, 'রেডিমেড পোশাক সংগ্রহ', 'Readymade Dress Collection')}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-forest">
+                    {t(locale, 'তাৎক্ষণিক ক্রয়', 'READY TO WEAR')}
+                  </p>
+                  <h2 className="mt-1 font-serif text-2xl font-semibold text-ink">
+                    {t(locale, 'রেডিমেড পোশাক', 'Readymade Dress')}
+                  </h2>
+                  <p className="mt-2 text-xs sm:text-sm text-ink-muted leading-relaxed">
+                    {t(
+                      locale,
+                      'পাঞ্জাবি, জুব্বা, কোটি, শার্ট, প্যান্ট, স্যুট ও শেরওয়ানি — রঙ ও সাইজ (M–XXXL) বেছে সরাসরি কিনুন।',
+                      'Unique designs across Panjabi, Jubba, Koti, Shirt, Pant, Suit & Sherwani with color swatches and M–XXXL sizes.',
+                    )}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/readymade')}
+                  className="self-start inline-flex items-center gap-2 min-h-[44px] px-5 rounded-[10px] bg-forest hover:bg-forest-hover text-ivory text-sm font-semibold cursor-pointer transition-colors"
+                >
+                  <span>{t(locale, 'সংগ্রহ দেখুন', 'Shop Readymade')}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </article>
+
+            <article className="group rounded-[16px] border border-gold-border/60 bg-midnight text-ivory overflow-hidden shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] transition-all grid grid-cols-1 sm:grid-cols-12">
+              <div className="sm:col-span-5 aspect-[4/3] sm:aspect-auto overflow-hidden bg-forest/40">
+                <img
+                  src="/assets/tailoring/workshop-cutting-table.jpg"
+                  alt={t(locale, 'কাস্টম টেইলারিং', 'Custom Tailoring')}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-gold-light">
+                    {t(locale, '৭ ধাপে নিজ মাপে', '7-STEP BESPOKE')}
+                  </p>
+                  <h2 className="mt-1 font-serif text-2xl font-semibold text-ivory">
+                    {t(locale, 'কাস্টম টেইলারিং', 'Custom Tailoring')}
+                  </h2>
+                  <p className="mt-2 text-xs sm:text-sm text-ivory/80 leading-relaxed">
+                    {t(
+                      locale,
+                      'কাপড়ের দেশ, বুনন, মানানসই পোশাক, ডিজাইন অপশন ও ব্যক্তিগত মাপ দিয়ে আপনার পোশাক সাজিয়ে নিন।',
+                      'Configure fabric origin, cloth weave, compatible garment, design details, and saved measurements step by step.',
+                    )}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/custom-tailoring')}
+                  className="self-start inline-flex items-center gap-2 min-h-[44px] px-5 rounded-[10px] bg-gold hover:bg-gold-light text-midnight text-sm font-semibold cursor-pointer transition-colors"
+                >
+                  <span>{t(locale, 'শুরু করুন', 'Start Tailoring')}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       {/* অ্যাটেলিয়ার আস্থার সংক্ষিপ্ত স্ট্রিপ (হেয়ারলাইন ডিভাইডার, কোনো পিল নয়) */}
       <div className="bg-sand/40 border-b border-line/80">
         <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-0 lg:divide-x lg:divide-gold-border/60">

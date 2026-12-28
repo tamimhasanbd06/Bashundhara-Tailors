@@ -87,6 +87,24 @@ export function SiteFooter({
             <li>
               <button
                 type="button"
+                onClick={() => onNavigate('/readymade')}
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
+              >
+                {t(locale, 'রেডিমেড পোশাক', 'Readymade Dress')}
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/custom-tailoring')}
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
+              >
+                {t(locale, 'কাস্টম টেইলারিং (৭ ধাপ)', 'Custom Tailoring')}
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
                 onClick={() => onNavigate('/custom-order')}
                 className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
               >

@@ -101,6 +101,8 @@ export function SiteHeader({
           : t(locale, session.roleLabelBn, 'Dashboard');
 
   const secondaryLinks = [
+    { path: '/readymade', label: t(locale, 'রেডিমেড পোশাক', 'Readymade Dress') },
+    { path: '/custom-tailoring', label: t(locale, 'কাস্টম টেইলারিং (৭ ধাপ)', 'Custom Tailoring (7 Steps)') },
     { path: '/measurement-guide', label: getDictText('nav', 'measurementGuide', locale) },
     { path: '/track-order', label: getDictText('nav', 'trackOrder', locale) },
     { path: '/faq', label: getDictText('nav', 'faq', locale) },

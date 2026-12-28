@@ -1,0 +1,569 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  Check,
+  Maximize2,
+  Ruler,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  X,
+  Zap,
+} from 'lucide-react';
+import type { RmProductDetailDto, RmVariant } from '../../domain/commerce';
+import { addToReadymadeCart, setDirectCheckout } from '../../services/commerceClient';
+import { formatMoneyLocale, t } from '../../services/i18n';
+import { useApp } from '../../state/AppContext';
+
+export function ReadymadeDetailSection({ slug }: { slug: string }) {
+  const { locale, navigate, showToast } = useApp();
+  const [product, setProduct] = useState<RmProductDetailDto | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedColorId, setSelectedColorId] = useState<string>('');
+  const [selectedSizeId, setSelectedSizeId] = useState<string>('');
+  const [activeImageUrl, setActiveImageUrl] = useState<string>('');
+  const [qty, setQty] = useState(1);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch(`/api/commerce/readymade/${encodeURIComponent(slug)}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) throw new Error('not found');
+        const data = (await res.json()) as RmProductDetailDto;
+        if (!active) return;
+        setProduct(data);
+
+        const defaultVariant =
+          data.variants.find((v) => v.stock_qty > 0) ?? data.variants[0];
+        const firstColor = defaultVariant?.color_id ?? data.colors[0]?.id ?? '';
+        const firstSize = defaultVariant?.size_id ?? data.sizes[0]?.id ?? '';
+        setSelectedColorId(firstColor);
+        setSelectedSizeId(firstSize);
+        const colorImg =
+          data.images.find((img) => img.color_id === firstColor)?.url ??
+          data.images[0]?.url ??
+          '';
+        setActiveImageUrl(colorImg);
+      } catch {
+        if (!active) return;
+        setError(
+          t(locale, 'পোশাকের তথ্য পাওয়া যায়নি।', 'This readymade design could not be found.'),
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, [slug, locale]);
+
+  useEffect(() => {
+    if (!zoomOpen && !sizeGuideOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setZoomOpen(false);
+        setSizeGuideOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomOpen, sizeGuideOpen]);
+
+  const galleryImages = useMemo(() => {
+    if (!product) return [];
+    const colorFirst = product.images.filter((i) => i.color_id === selectedColorId);
+    const shared = product.images.filter((i) => i.color_id === null);
+    const others = product.images.filter(
+      (i) => i.color_id !== null && i.color_id !== selectedColorId,
+    );
+    return [...colorFirst, ...shared, ...others];
+  }, [product, selectedColorId]);
+
+  const selectedVariant: RmVariant | undefined = useMemo(() => {
+    if (!product) return undefined;
+    return product.variants.find(
+      (v) => v.color_id === selectedColorId && v.size_id === selectedSizeId,
+    );
+  }, [product, selectedColorId, selectedSizeId]);
+
+  const selectedColor = product?.colors.find((c) => c.id === selectedColorId);
+  const selectedSize = product?.sizes.find((s) => s.id === selectedSizeId);
+
+  const handleSelectColor = (colorId: string) => {
+    if (!product) return;
+    setSelectedColorId(colorId);
+    const matchedImage = product.images.find((img) => img.color_id === colorId);
+    if (matchedImage) setActiveImageUrl(matchedImage.url);
+    // If current size is unavailable in this color, switch to first available size for this color
+    const currentCombo = product.variants.find(
+      (v) => v.color_id === colorId && v.size_id === selectedSizeId && v.stock_qty > 0,
+    );
+    if (!currentCombo) {
+      const firstAvail = product.variants.find((v) => v.color_id === colorId && v.stock_qty > 0);
+      if (firstAvail) setSelectedSizeId(firstAvail.size_id);
+    }
+    setQty(1);
+  };
+
+  const canBuy = Boolean(selectedVariant && selectedVariant.stock_qty >= qty && selectedVariant.is_active);
+
+  const handleAddToCart = () => {
+    if (!product || !selectedVariant || !selectedColor || !selectedSize || !canBuy) return;
+    addToReadymadeCart({
+      variant_id: selectedVariant.id,
+      product_id: product.id,
+      slug: product.slug,
+      name_bn: product.name_bn,
+      name_en: product.name_en,
+      color_name_bn: selectedColor.name_bn,
+      color_name_en: selectedColor.name_en,
+      color_hex: selectedColor.hex,
+      size_code: selectedSize.code,
+      sku: selectedVariant.sku,
+      image_url: activeImageUrl || galleryImages[0]?.url || '/assets/tailoring/panjabi-forest-cotton.jpg',
+      unit_price_bdt: selectedVariant.price_bdt,
+      qty,
+    });
+    showToast(
+      t(
+        locale,
+        'রেডিমেড ব্যাগে সফলভাবে যোগ হয়েছে।',
+        'Added to your readymade bag.',
+      ),
+    );
+  };
+
+  /**
+   * Buy Now goes directly to checkout with ONLY this selected variant + qty
+   * while strictly preserving whatever is already inside the readymade cart.
+   */
+  const handleBuyNow = () => {
+    if (!selectedVariant || !canBuy) return;
+    setDirectCheckout({
+      source: 'buy_now',
+      created_at: new Date().toISOString(),
+      readymade_items: [{ variant_id: selectedVariant.id, qty }],
+    });
+    navigate('/commerce-checkout');
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 animate-pulse">
+          <div className="aspect-[4/5] rounded-[16px] bg-forest-soft/50" />
+          <div className="space-y-4">
+            <div className="h-4 w-28 bg-line rounded" />
+            <div className="h-10 w-3/4 bg-line rounded" />
+            <div className="h-6 w-1/3 bg-line rounded" />
+            <div className="h-24 w-full bg-line/70 rounded" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-20 text-center">
+        <p className="text-lg font-medium text-ink">{error}</p>
+        <button
+          type="button"
+          onClick={() => navigate('/readymade')}
+          className="mt-5 min-h-[44px] px-6 rounded-[10px] bg-forest text-ivory text-sm font-semibold cursor-pointer"
+        >
+          {t(locale, 'রেডিমেড সংগ্রহে ফিরুন', 'Back to Readymade')}
+        </button>
+      </div>
+    );
+  }
+
+  const stockQty = selectedVariant?.stock_qty ?? 0;
+
+  return (
+    <div className="bg-ivory min-h-[75vh] pb-16">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-4">
+        <button
+          type="button"
+          onClick={() => navigate('/readymade')}
+          className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-forest min-h-[44px] cursor-pointer transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          {t(locale, 'সকল রেডিমেড পোশাক', 'All Readymade Designs')}
+        </button>
+      </div>
+
+      <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Gallery Column */}
+          <div className="lg:col-span-6 space-y-4">
+            <div className="relative aspect-[4/5] rounded-[16px] overflow-hidden border border-gold-border/50 bg-ivory-surface shadow-[var(--shadow-card)] group">
+              <img
+                src={activeImageUrl || galleryImages[0]?.url}
+                alt={locale === 'en' ? product.name_en : product.name_bn}
+                className="w-full h-full object-cover cursor-zoom-in transition-transform duration-500 group-hover:scale-[1.03]"
+                onClick={() => setZoomOpen(true)}
+              />
+              <button
+                type="button"
+                onClick={() => setZoomOpen(true)}
+                aria-label={t(locale, 'ছবি বড় করে দেখুন', 'Zoom product image')}
+                className="absolute right-3 bottom-3 w-11 h-11 rounded-[10px] bg-midnight/80 text-ivory hover:bg-midnight inline-flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <Maximize2 className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3 overflow-x-auto pb-1">
+              {galleryImages.map((img) => {
+                const isActive = img.url === activeImageUrl;
+                return (
+                  <button
+                    key={img.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveImageUrl(img.url);
+                      if (img.color_id) handleSelectColor(img.color_id);
+                    }}
+                    className={`w-20 h-24 rounded-[10px] overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
+                      isActive ? 'border-forest ring-2 ring-gold/40' : 'border-line hover:border-gold-border'
+                    }`}
+                    aria-label={locale === 'en' ? img.alt_en : img.alt_bn}
+                  >
+                    <img src={img.url} alt="" className="w-full h-full object-cover" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Product Details & Variant Selection Column */}
+          <div className="lg:col-span-6 space-y-6">
+            <div>
+              <p className="text-xs font-semibold tracking-[0.14em] uppercase text-forest inline-flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-gold" aria-hidden="true" />
+                {locale === 'en' ? product.category.name_en : product.category.name_bn}
+              </p>
+              <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight">
+                {locale === 'en' ? product.name_en : product.name_bn}
+              </h1>
+              <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
+                {locale === 'en' ? product.details_en : product.details_bn}
+              </p>
+            </div>
+
+            {/* Live Variant Price, SKU & Stock */}
+            <div className="rounded-[14px] border border-gold-border/50 bg-ivory-surface p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-xs text-ink-muted">{t(locale, 'মূল্য (নির্বাচিত ভ্যারিয়েন্ট)', 'Selected Variant Price')}</p>
+                <p className="text-2xl sm:text-3xl font-bold text-forest tabular-nums mt-0.5">
+                  {selectedVariant
+                    ? formatMoneyLocale(selectedVariant.price_bdt, locale)
+                    : formatMoneyLocale(product.base_price_bdt, locale)}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs font-mono text-ink-muted">
+                  SKU: {selectedVariant?.sku ?? '—'}
+                </p>
+                <p
+                  className={`mt-1 text-xs font-semibold inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] ${
+                    stockQty > 3
+                      ? 'bg-forest-soft text-forest'
+                      : stockQty > 0
+                        ? 'bg-amber-100 text-amber-900'
+                        : 'bg-red-100 text-red-800'
+                  }`}
+                >
+                  {stockQty > 3
+                    ? t(locale, `স্টকে আছে (${stockQty}টি)`, `In Stock (${stockQty} pcs)`)
+                    : stockQty > 0
+                      ? t(locale, `সীমিত স্টক (${stockQty}টি বাকি)`, `Low Stock (${stockQty} left)`)
+                      : t(locale, 'এই কম্বিনেশন স্টকে নেই', 'Out of Stock')}
+                </p>
+              </div>
+            </div>
+
+            {/* Color Swatches */}
+            <div>
+              <p className="text-sm font-semibold text-ink mb-2.5">
+                {t(locale, 'রঙ নির্বাচন করুন:', 'Color:')}{' '}
+                <span className="font-normal text-ink-muted">
+                  {selectedColor ? (locale === 'en' ? selectedColor.name_en : selectedColor.name_bn) : '—'}
+                </span>
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                {product.colors.map((c) => {
+                  const active = c.id === selectedColorId;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => handleSelectColor(c.id)}
+                      aria-pressed={active}
+                      aria-label={locale === 'en' ? c.name_en : c.name_bn}
+                      className={`inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-[10px] border text-sm cursor-pointer transition-all ${
+                        active
+                          ? 'border-forest bg-forest-soft/60 font-semibold text-ink ring-1 ring-forest'
+                          : 'border-line bg-ivory-surface text-ink-muted hover:border-gold-border'
+                      }`}
+                    >
+                      <span
+                        className="w-5 h-5 rounded-full border border-ink/20 shrink-0"
+                        style={{ backgroundColor: c.hex }}
+                      />
+                      <span>{locale === 'en' ? c.name_en : c.name_bn}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Size Selector (M–XXXL) */}
+            <div>
+              <div className="flex items-center justify-between gap-3 mb-2.5">
+                <p className="text-sm font-semibold text-ink">
+                  {t(locale, 'সাইজ নির্বাচন করুন:', 'Size:')}{' '}
+                  <span className="font-normal text-ink-muted">{selectedSize?.code ?? '—'}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSizeGuideOpen(true)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:underline min-h-[36px] cursor-pointer"
+                >
+                  <Ruler className="w-3.5 h-3.5" aria-hidden="true" />
+                  {t(locale, 'সাইজ গাইড', 'Size Guide')}
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {product.sizes.map((s) => {
+                  const combo = product.variants.find(
+                    (v) => v.color_id === selectedColorId && v.size_id === s.id,
+                  );
+                  const unavailable = !combo || !combo.is_active || combo.stock_qty <= 0;
+                  const active = s.id === selectedSizeId;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      disabled={unavailable}
+                      aria-pressed={active}
+                      onClick={() => {
+                        setSelectedSizeId(s.id);
+                        setQty(1);
+                      }}
+                      className={`min-h-[46px] min-w-[68px] px-4 rounded-[10px] border text-sm font-semibold transition-colors ${
+                        unavailable
+                          ? 'border-line/70 bg-line/25 text-ink-muted/50 line-through cursor-not-allowed'
+                          : active
+                            ? 'bg-forest text-ivory border-forest cursor-pointer'
+                            : 'bg-ivory-surface text-ink border-line hover:border-forest cursor-pointer'
+                      }`}
+                    >
+                      {s.code}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Quantity & CTA Buttons */}
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center gap-4">
+                <span className="text-sm font-semibold text-ink">
+                  {t(locale, 'পরিমাণ:', 'Quantity:')}
+                </span>
+                <div className="inline-flex items-center border border-line rounded-[10px] bg-ivory-surface overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setQty((prev) => Math.max(1, prev - 1))}
+                    className="w-11 h-11 text-lg font-medium hover:bg-ivory cursor-pointer"
+                    aria-label={t(locale, 'পরিমাণ কমান', 'Decrease quantity')}
+                  >
+                    −
+                  </button>
+                  <span className="w-12 text-center text-sm font-semibold tabular-nums">{qty}</span>
+                  <button
+                    type="button"
+                    disabled={stockQty <= qty}
+                    onClick={() => setQty((prev) => Math.min(Math.max(1, stockQty), Math.min(20, prev + 1)))}
+                    className="w-11 h-11 text-lg font-medium hover:bg-ivory disabled:opacity-40 cursor-pointer"
+                    aria-label={t(locale, 'পরিমাণ বাড়ান', 'Increase quantity')}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <button
+                  type="button"
+                  disabled={!canBuy}
+                  onClick={handleBuyNow}
+                  className="min-h-[52px] px-6 rounded-[12px] bg-midnight hover:bg-forest text-ivory disabled:opacity-45 disabled:cursor-not-allowed text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Zap className="w-4 h-4 text-gold-light" aria-hidden="true" />
+                  {t(locale, 'এখনই কিনুন', 'Buy Now')}
+                </button>
+                <button
+                  type="button"
+                  disabled={!canBuy}
+                  onClick={handleAddToCart}
+                  className="min-h-[52px] px-6 rounded-[12px] border-2 border-forest text-forest hover:bg-forest hover:text-ivory disabled:opacity-45 disabled:cursor-not-allowed text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                  {t(locale, 'ব্যাগে যোগ করুন', 'Add to Cart')}
+                </button>
+              </div>
+              <p className="text-xs text-ink-muted flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-forest shrink-0" aria-hidden="true" />
+                {t(
+                  locale,
+                  '“এখনই কিনুন” চাপলে আপনার আগের কার্ট অক্ষুণ্ণ রেখে সরাসরি এই আইটেমের চেকআউট খুলবে।',
+                  '“Buy Now” takes you directly to checkout with this variant while preserving your existing cart.',
+                )}
+              </p>
+            </div>
+
+            {/* Product Specs */}
+            <div className="rounded-[14px] border border-line bg-ivory-surface divide-y divide-line text-sm">
+              <div className="p-4 flex justify-between gap-4">
+                <span className="text-ink-muted">{t(locale, 'কাপড়', 'Fabric')}</span>
+                <span className="font-medium text-ink text-right">
+                  {locale === 'en' ? product.fabric_summary_en : product.fabric_summary_bn}
+                </span>
+              </div>
+              <div className="p-4 flex justify-between gap-4">
+                <span className="text-ink-muted">{t(locale, 'ফিট', 'Fit')}</span>
+                <span className="font-medium text-ink text-right">
+                  {locale === 'en' ? product.fit_en : product.fit_bn}
+                </span>
+              </div>
+              <div className="p-4 flex justify-between gap-4">
+                <span className="text-ink-muted">{t(locale, 'যত্ন', 'Care')}</span>
+                <span className="font-medium text-ink text-right max-w-xs">
+                  {locale === 'en' ? product.care_en : product.care_bn}
+                </span>
+              </div>
+            </div>
+
+            {/* Link to Custom Tailoring */}
+            <div className="rounded-[14px] border border-gold-border/60 bg-forest-soft/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-forest">
+                  {t(locale, 'নিজের মাপে কাস্টম সেলাই চান?', 'Prefer bespoke measurements?')}
+                </p>
+                <p className="text-xs text-ink-muted mt-0.5">
+                  {t(locale, 'দেশ ও কাপড় বেছে ৭ ধাপে কাস্টম অর্ডার করুন।', 'Choose fabric origin, weave, design options & measurements in 7 steps.')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/custom-tailoring')}
+                className="min-h-[44px] px-4 rounded-[10px] bg-forest text-ivory text-xs font-semibold cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5"
+              >
+                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                {t(locale, 'কাস্টম টেইলারিং', 'Configure Custom')}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Zoom Modal */}
+      {zoomOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-midnight/85 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t(locale, 'বড় ছবি প্রদর্শনী', 'Image zoom preview')}
+          onClick={() => setZoomOpen(false)}
+        >
+          <div className="relative max-w-4xl w-full max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setZoomOpen(false)}
+              aria-label={t(locale, 'বন্ধ করুন', 'Close')}
+              className="absolute right-3 top-3 z-10 w-11 h-11 rounded-[10px] bg-ivory text-ink inline-flex items-center justify-center cursor-pointer shadow-lg"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+            <img
+              src={activeImageUrl || galleryImages[0]?.url}
+              alt={locale === 'en' ? product.name_en : product.name_bn}
+              className="w-full max-h-[85vh] object-contain rounded-[14px] bg-ivory-surface"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Size Guide Modal */}
+      {sizeGuideOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-midnight/65 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t(locale, 'সাইজ গাইড', 'Size Guide')}
+          onClick={() => setSizeGuideOpen(false)}
+        >
+          <div
+            className="w-full max-w-xl rounded-[16px] bg-ivory-surface border border-gold-border/60 shadow-2xl p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 pb-3 border-b border-line">
+              <h2 className="font-serif text-xl font-semibold text-ink">
+                {locale === 'en'
+                  ? `${product.category.name_en} Size Guide (Inches)`
+                  : `${product.category.name_bn} সাইজ গাইড (ইঞ্চি)`}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSizeGuideOpen(false)}
+                aria-label={t(locale, 'বন্ধ করুন', 'Close')}
+                className="w-10 h-10 rounded-[10px] border border-line inline-flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="overflow-x-auto mt-4">
+              <table className="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-line text-ink-muted text-xs">
+                    <th className="py-2.5 pr-3">{t(locale, 'সাইজ', 'Size')}</th>
+                    <th className="py-2.5 px-3">{t(locale, 'বুক', 'Chest')}</th>
+                    <th className="py-2.5 px-3">{t(locale, 'কোমর', 'Waist')}</th>
+                    <th className="py-2.5 px-3">{t(locale, 'লম্বা', 'Length')}</th>
+                    <th className="py-2.5 pl-3">{t(locale, 'কাঁধ', 'Shoulder')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line/60 tabular-nums">
+                  {product.category.size_guide.map((row) => (
+                    <tr key={row.size_code}>
+                      <td className="py-2.5 pr-3 font-semibold text-ink">{row.size_code}</td>
+                      <td className="py-2.5 px-3">{row.chest_in}</td>
+                      <td className="py-2.5 px-3">{row.waist_in ?? '—'}</td>
+                      <td className="py-2.5 px-3">{row.length_in}</td>
+                      <td className="py-2.5 pl-3">{row.shoulder_in}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

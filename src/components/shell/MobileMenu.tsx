@@ -99,6 +99,8 @@ export function MobileMenu({
   }));
 
   const secondaryLinks = [
+    { label: t(locale, 'রেডিমেড পোশাক', 'Readymade Dress'), path: '/readymade' },
+    { label: t(locale, 'কাস্টম টেইলারিং (৭ ধাপ)', 'Custom Tailoring (7 Steps)'), path: '/custom-tailoring' },
     { label: getDictText('nav', 'measurementGuide', locale), path: '/measurement-guide' },
     { label: getDictText('nav', 'trackOrder', locale), path: '/track-order' },
     { label: getDictText('nav', 'faq', locale), path: '/faq' },

@@ -45,8 +45,9 @@ import {
   computeCustodyRemainingYards,
 } from '../desk/deskHelpers';
 import { ErpWorkspace } from '../erp/ErpWorkspace';
+import { AdminCommerceTab } from '../commerce/AdminCommerceTab';
 
-type AdminTab = 'overview' | 'customers' | 'employees' | 'orders' | 'inventory' | 'settings';
+type AdminTab = 'overview' | 'commerce' | 'customers' | 'employees' | 'orders' | 'inventory' | 'settings';
 
 /**
  * বসুন্ধরা টেইলার্স — সম্পূর্ণ অ্যাডমিন ড্যাশবোর্ড (/admin)
@@ -182,6 +183,7 @@ export function AdminDashboardSection() {
 
   const tabs: { id: AdminTab; labelBn: string; icon: typeof Users }[] = [
     { id: 'overview', labelBn: 'সারাংশ', icon: Building2 },
+    { id: 'commerce', labelBn: 'রেডিমেড ও কাস্টম কমার্স', icon: FileText },
     { id: 'customers', labelBn: `কাস্টমার (${toBnDigits(customers.length)})`, icon: Users },
     { id: 'employees', labelBn: `এমপ্লয়ি (${toBnDigits(employees.length)})`, icon: ShieldCheck },
     { id: 'orders', labelBn: `অর্ডার ও মাপ (${toBnDigits(orders.length)})`, icon: ClipboardList },
@@ -624,6 +626,11 @@ export function AdminDashboardSection() {
                   <span>নমুনা তথ্য রিসেট করুন</span>
                 </button>
               </div>
+            </div>
+          )}
+          {tab === 'commerce' && (
+            <div className="rounded-[14px] border border-line bg-ivory p-4 sm:p-5">
+              <AdminCommerceTab />
             </div>
           )}
         </>

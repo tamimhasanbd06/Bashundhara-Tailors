@@ -13,6 +13,9 @@ export const STORAGE_KEYS = {
   customDraft: 'bt.draft.v1',
   uiPrefs: 'bt.ui.prefs.v1',
   erpState: 'bt.erp.v1',
+  readymadeCart: 'bt.rm.cart.v1',
+  tailoringDraft: 'bt.ct.draft.v1',
+  directCheckout: 'bt.direct.checkout.v1',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

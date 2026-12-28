@@ -10,6 +10,12 @@ import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { measurementModeLabelBn, validateTrackOrderInput } from './checkoutHelpers';
+import { CommerceOrderTimelineCard } from '../commerce/CommerceOrderTimelineCard';
+import type {
+  CommerceOrder,
+  CommerceOrderItem,
+  CommerceOrderStatusEntry,
+} from '../../domain/commerce';
 
 /**
  * বসুন্ধরা টেইলার্স — ০৫-চেকআউট / অর্ডার অনুসন্ধান (/track-order)
@@ -17,10 +23,15 @@ import { measurementModeLabelBn, validateTrackOrderInput } from './checkoutHelpe
  * গ্রাহক ডেটা বিচ্ছিন্নতা বজায় থাকে; অন্য গ্রাহকের অর্ডার দেখানো হয় না।
  */
 export function TrackOrderPageSection() {
-  const { route, session, navigate } = useApp();
+  const { route, session, navigate, locale } = useApp();
   const [orderId, setOrderId] = useState(route.params.id ?? '');
   const [mobile, setMobile] = useState('');
   const [result, setResult] = useState<OrderRecord | null>(null);
+  const [commerceResult, setCommerceResult] = useState<{
+    order: CommerceOrder;
+    items: CommerceOrderItem[];
+    history: CommerceOrderStatusEntry[];
+  } | null>(null);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,8 +50,27 @@ export function TrackOrderPageSection() {
 
     setLoading(true);
     setSearched(true);
+    setCommerceResult(null);
     try {
-      const found = await tailorService.trackOrder(orderId.trim(), mobile.trim());
+      const cleanId = orderId.trim();
+      const cleanPhone = mobile.trim();
+      if (/^BT-10\d{3,}$/i.test(cleanId) && cleanPhone) {
+        const res = await fetch(
+          `/api/commerce/orders?order_no=${encodeURIComponent(cleanId)}&phone=${encodeURIComponent(cleanPhone)}`,
+          { cache: 'no-store' },
+        );
+        if (res.ok) {
+          const data = (await res.json()) as {
+            order: CommerceOrder;
+            items: CommerceOrderItem[];
+            history: CommerceOrderStatusEntry[];
+          };
+          setCommerceResult(data);
+          setResult(null);
+          return;
+        }
+      }
+      const found = await tailorService.trackOrder(cleanId, cleanPhone);
       setResult(found);
     } catch {
       setResult(null);
@@ -110,10 +140,19 @@ export function TrackOrderPageSection() {
         </div>
       )}
 
-      {searched && !loading && !error && !result && (
+      {searched && !loading && !error && !result && !commerceResult && (
         <div className="p-6 border border-line rounded-[14px] bg-ivory-surface text-center text-ink-muted text-sm">
           তথ্য মেলেনি। নিরাপত্তার জন্য অন্য গ্রাহকের অর্ডারের তথ্য এখানে দেখানো হয় না।
         </div>
+      )}
+
+      {commerceResult && (
+        <CommerceOrderTimelineCard
+          order={commerceResult.order}
+          items={commerceResult.items}
+          history={commerceResult.history}
+          locale={locale}
+        />
       )}
 
       {/* ০২ • অগ্রগতি */}
