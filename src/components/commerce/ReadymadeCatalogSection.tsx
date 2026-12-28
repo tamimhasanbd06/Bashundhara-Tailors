@@ -1,15 +1,42 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, Search, ShoppingBag, Sparkles, X } from 'lucide-react';
-import type { ReadymadeCartItem, RmCategory, RmProductCardDto } from '../../domain/commerce';
 import {
+  ArrowRight,
+  Check,
+  Eye,
+  Search,
+  ShoppingBag,
+  SlidersHorizontal,
+  X,
+  Zap,
+} from 'lucide-react';
+import type {
+  ReadymadeCartItem,
+  RmCategory,
+  RmProductCardDto,
+  RmProductDetailDto,
+  RmVariant,
+} from '../../domain/commerce';
+import {
+  addToReadymadeCart,
   getReadymadeCart,
   setDirectCheckout,
   updateReadymadeCartQty,
 } from '../../services/commerceClient';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
+import { CustomSelect } from '../forms/CustomSelect';
+
+type SortKey = 'featured' | 'price_asc' | 'price_desc' | 'name_asc';
+type PriceBand = 'all' | 'under_3500' | '3500_8000' | 'over_8000';
+const SIZE_OPTIONS: readonly ('M' | 'L' | 'XL' | 'XXL' | 'XXXL')[] = [
+  'M',
+  'L',
+  'XL',
+  'XXL',
+  'XXXL',
+];
 
 export function ReadymadeCatalogSection({
   initialCategory = 'all',
@@ -21,10 +48,25 @@ export function ReadymadeCatalogSection({
   const [products, setProducts] = useState<RmProductCardDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
   const [activeCategory, setActiveCategory] = useState(initialCategory || 'all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<SortKey>('featured');
+  const [priceBand, setPriceBand] = useState<PriceBand>('all');
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedColorCode, setSelectedColorCode] = useState<string>('');
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
   const [bagOpen, setBagOpen] = useState(false);
   const [bagItems, setBagItems] = useState<ReadymadeCartItem[]>([]);
+
+  // Quick View state
+  const [quickSlug, setQuickSlug] = useState<string | null>(null);
+  const [quickDetail, setQuickDetail] = useState<RmProductDetailDto | null>(null);
+  const [quickLoading, setQuickLoading] = useState(false);
+  const [quickColorId, setQuickColorId] = useState('');
+  const [quickSizeId, setQuickSizeId] = useState('');
 
   useEffect(() => {
     setBagItems(getReadymadeCart());
@@ -67,15 +109,153 @@ export function ReadymadeCatalogSection({
     };
   }, [locale]);
 
+  // Fetch Quick View product detail
+  useEffect(() => {
+    if (!quickSlug) {
+      setQuickDetail(null);
+      return;
+    }
+    let active = true;
+    const loadQuick = async () => {
+      setQuickLoading(true);
+      try {
+        const res = await fetch(`/api/commerce/readymade/${encodeURIComponent(quickSlug)}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) throw new Error('not found');
+        const data = (await res.json()) as RmProductDetailDto;
+        if (!active) return;
+        setQuickDetail(data);
+        const defVar = data.variants.find((v) => v.stock_qty > 0) ?? data.variants[0];
+        setQuickColorId(defVar?.color_id ?? data.colors[0]?.id ?? '');
+        setQuickSizeId(defVar?.size_id ?? data.sizes[0]?.id ?? '');
+      } catch {
+        if (!active) return;
+        setQuickSlug(null);
+        showToast(t(locale, 'পোশাকের বিস্তারিত পাওয়া যায়নি।', 'Unable to load quick view.'));
+      } finally {
+        if (active) setQuickLoading(false);
+      }
+    };
+    loadQuick();
+    return () => {
+      active = false;
+    };
+  }, [quickSlug, locale, showToast]);
+
+  // Escape handler for modals
+  useEffect(() => {
+    if (!bagOpen && !quickSlug) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setBagOpen(false);
+        setQuickSlug(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [bagOpen, quickSlug]);
+
+  const categoryCounts = useMemo(() => {
+    const map: Record<string, number> = { all: products.length };
+    for (const p of products) {
+      map[p.category_slug] = (map[p.category_slug] ?? 0) + 1;
+    }
+    return map;
+  }, [products]);
+
+  const availableColors = useMemo(() => {
+    const map = new Map<string, { code: string; name_bn: string; name_en: string; hex: string }>();
+    for (const p of products) {
+      for (const c of p.colors) {
+        if (!map.has(c.code)) {
+          map.set(c.code, { code: c.code, name_bn: c.name_bn, name_en: c.name_en, hex: c.hex });
+        }
+      }
+    }
+    return Array.from(map.values());
+  }, [products]);
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return products.filter((p) => {
+    const list = products.filter((p) => {
       if (activeCategory !== 'all' && p.category_slug !== activeCategory) return false;
+      if (inStockOnly && !p.in_stock) return false;
+      if (selectedSize && !p.sizes.includes(selectedSize as 'M' | 'L' | 'XL' | 'XXL' | 'XXXL')) {
+        return false;
+      }
+      if (selectedColorCode && !p.colors.some((c) => c.code === selectedColorCode)) return false;
+      if (priceBand === 'under_3500' && p.min_price_bdt >= 3500) return false;
+      if (priceBand === '3500_8000' && (p.min_price_bdt < 3500 || p.min_price_bdt > 8000)) {
+        return false;
+      }
+      if (priceBand === 'over_8000' && p.min_price_bdt <= 8000) return false;
       if (!q) return true;
-      const hay = `${p.name_bn} ${p.name_en} ${p.short_desc_bn} ${p.short_desc_en} ${p.category_name_bn} ${p.category_name_en}`.toLowerCase();
+      const hay =
+        `${p.name_bn} ${p.name_en} ${p.short_desc_bn} ${p.short_desc_en} ${p.category_name_bn} ${p.category_name_en}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [products, activeCategory, searchQuery]);
+
+    const sorted = [...list];
+    if (sortBy === 'price_asc') {
+      sorted.sort((a, b) => a.min_price_bdt - b.min_price_bdt);
+    } else if (sortBy === 'price_desc') {
+      sorted.sort((a, b) => b.min_price_bdt - a.min_price_bdt);
+    } else if (sortBy === 'name_asc') {
+      sorted.sort((a, b) =>
+        (locale === 'en' ? a.name_en : a.name_bn).localeCompare(
+          locale === 'en' ? b.name_en : b.name_bn,
+        ),
+      );
+    } else {
+      sorted.sort((a, b) => Number(b.featured) - Number(a.featured));
+    }
+    return sorted;
+  }, [
+    products,
+    activeCategory,
+    inStockOnly,
+    selectedSize,
+    selectedColorCode,
+    priceBand,
+    searchQuery,
+    sortBy,
+    locale,
+  ]);
+
+  const activeFilterCount =
+    (activeCategory !== 'all' ? 1 : 0) +
+    (priceBand !== 'all' ? 1 : 0) +
+    (selectedSize ? 1 : 0) +
+    (selectedColorCode ? 1 : 0) +
+    (inStockOnly ? 1 : 0) +
+    (searchQuery.trim() ? 1 : 0);
+
+  const resetAllFilters = () => {
+    setActiveCategory('all');
+    setSearchQuery('');
+    setPriceBand('all');
+    setSelectedSize('');
+    setSelectedColorCode('');
+    setInStockOnly(false);
+    setSortBy('featured');
+  };
+
+  const quickVariant: RmVariant | undefined = useMemo(() => {
+    if (!quickDetail) return undefined;
+    return quickDetail.variants.find(
+      (v) => v.color_id === quickColorId && v.size_id === quickSizeId,
+    );
+  }, [quickDetail, quickColorId, quickSizeId]);
+
+  const quickImageUrl = useMemo(() => {
+    if (!quickDetail) return '';
+    return (
+      quickDetail.images.find((i) => i.color_id === quickColorId)?.url ??
+      quickDetail.images[0]?.url ??
+      ''
+    );
+  }, [quickDetail, quickColorId]);
 
   const bagCount = bagItems.reduce((sum, i) => sum + i.qty, 0);
   const bagSubtotal = bagItems.reduce((sum, i) => sum + i.unit_price_bdt * i.qty, 0);
@@ -91,29 +271,72 @@ export function ReadymadeCatalogSection({
     navigate('/commerce-checkout');
   };
 
+  const handleQuickAddToCart = () => {
+    if (!quickDetail || !quickVariant || quickVariant.stock_qty <= 0) return;
+    const cObj = quickDetail.colors.find((c) => c.id === quickVariant.color_id);
+    const sObj = quickDetail.sizes.find((s) => s.id === quickVariant.size_id);
+    if (!cObj || !sObj) return;
+    addToReadymadeCart({
+      variant_id: quickVariant.id,
+      product_id: quickDetail.id,
+      slug: quickDetail.slug,
+      name_bn: quickDetail.name_bn,
+      name_en: quickDetail.name_en,
+      color_name_bn: cObj.name_bn,
+      color_name_en: cObj.name_en,
+      color_hex: cObj.hex,
+      size_code: sObj.code,
+      sku: quickVariant.sku,
+      image_url: quickImageUrl,
+      unit_price_bdt: quickVariant.price_bdt,
+      qty: 1,
+    });
+    showToast(t(locale, 'রেডিমেড ব্যাগে যোগ হয়েছে।', 'Added to readymade bag.'));
+  };
+
+  const handleQuickBuyNow = () => {
+    if (!quickVariant || quickVariant.stock_qty <= 0) return;
+    setDirectCheckout({
+      source: 'buy_now',
+      created_at: new Date().toISOString(),
+      readymade_items: [{ variant_id: quickVariant.id, qty: 1 }],
+    });
+    setQuickSlug(null);
+    navigate('/commerce-checkout');
+  };
+
+  const sortOptions = useMemo(
+    () => [
+      { value: 'featured' as const, labelBn: t(locale, 'সাজানো: নির্বাচিত', 'Sort: Featured') },
+      { value: 'price_asc' as const, labelBn: t(locale, 'দাম: কম থেকে বেশি', 'Price: Low to High') },
+      { value: 'price_desc' as const, labelBn: t(locale, 'দাম: বেশি থেকে কম', 'Price: High to Low') },
+      { value: 'name_asc' as const, labelBn: t(locale, 'নাম: ক–হ / A–Z', 'Name: A–Z') },
+    ],
+    [locale],
+  );
+
   return (
-    <div className="bg-ivory min-h-[70vh]">
+    <div className="bg-ivory min-h-[75vh]">
       {/* Editorial Header Band */}
       <section className="bg-midnight text-ivory border-b border-gold-border/35">
         <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-16">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold tracking-[0.18em] uppercase text-gold-light mb-3 inline-flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                {t(locale, 'রেডিমেড পোশাক সংগ্রহ', 'READY-TO-WEAR COLLECTION')}
+              <p className="text-xs font-medium tracking-[0.14em] text-gold-light mb-3">
+                {t(locale, 'রেডিমেড মেন্সওয়্যার সংগ্রহ', 'Ready-to-Wear Menswear')}
               </p>
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-ivory leading-[1.15]">
+              <h1 className="font-serif text-3xl sm:text-4xl lg:text-[3.1rem] font-semibold tracking-tight text-ivory leading-[1.12] [text-wrap:balance]">
                 {t(
                   locale,
                   'নিখুঁত কাটিংয়ে প্রস্তুত রেডিমেড পোশাক',
-                  'Tailored Readymade Menswear',
+                  'Tailored Readymade Collection',
                 )}
               </h1>
               <p className="mt-4 text-sm sm:text-base text-ivory/80 leading-relaxed max-w-xl">
                 {t(
                   locale,
-                  'পাঞ্জাবি, জুব্বা, কোটি, ফরমাল শার্ট, প্যান্ট, স্যুট ও শেরওয়ানি — প্রতিটি ডিজাইনের আলাদা কার্ড। পছন্দের রঙ ও সাইজ বেছে সরাসরি অর্ডার করুন।',
-                  'One curated card per unique design across Panjabi, Jubba, Koti, Formal Shirt, Pant, Suit, and Sherwani. Select your color and size inside.',
+                  '৭টি ক্যাটাগরিতে ২৮টি স্বতন্ত্র ডিজাইন — প্রতিটি কার্ডে সকল রঙ, M–XXXL সাইজ ও তাৎক্ষণিক স্টক তথ্য।',
+                  '28 distinct designs across 7 categories. One uncluttered card per design with live colors, M–XXXL sizing, and quick view.',
                 )}
               </p>
             </div>
@@ -122,20 +345,20 @@ export function ReadymadeCatalogSection({
               <button
                 type="button"
                 onClick={() => navigate('/custom-tailoring')}
-                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[10px] border border-gold-light/60 text-gold-light hover:bg-gold-light hover:text-midnight text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[10px] border border-gold-light/60 text-gold-light hover:bg-gold-light hover:text-midnight text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
-                {t(locale, 'কাস্টম টেইলারিং করুন', 'Custom Tailoring')}
+                {t(locale, 'কাস্টম টেইলারিং', 'Custom Tailoring')}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={() => setBagOpen(true)}
-                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[10px] bg-gold text-midnight hover:bg-gold-light text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[10px] bg-gold text-midnight hover:bg-gold-light text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                 <span className="tabular-nums">
-                  {t(locale, `রেডিমেড ব্যাগ (${bagCount})`, `Readymade Bag (${bagCount})`)}
+                  {t(locale, `ব্যাগ (${bagCount})`, `Bag (${bagCount})`)}
                 </span>
               </button>
             </div>
@@ -143,75 +366,297 @@ export function ReadymadeCatalogSection({
         </div>
       </section>
 
-      {/* Filters & Search Toolbar */}
+      {/* Category Tabs & Search/Sort Toolbar */}
       <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-line pb-5">
-          <div
-            role="tablist"
-            aria-label={t(locale, 'পোশাকের ধরন', 'Garment categories')}
-            className="flex flex-wrap items-center gap-2"
+        <div
+          role="tablist"
+          aria-label={t(locale, 'পোশাকের ধরন', 'Garment categories')}
+          className="flex items-center gap-2 overflow-x-auto pb-3 border-b border-line"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === 'all'}
+            onClick={() => setActiveCategory('all')}
+            className={`min-h-[44px] px-4 rounded-[10px] text-sm font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+              activeCategory === 'all'
+                ? 'bg-forest text-ivory border-forest'
+                : 'bg-ivory-surface text-ink-muted border-line hover:border-forest hover:text-ink'
+            }`}
           >
+            {t(locale, `সকল (${categoryCounts.all ?? 0})`, `All (${categoryCounts.all ?? 0})`)}
+          </button>
+          {categories.map((cat) => {
+            const active = activeCategory === cat.slug;
+            const count = categoryCounts[cat.slug] ?? 0;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveCategory(cat.slug)}
+                className={`min-h-[44px] px-4 rounded-[10px] text-sm font-medium border transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                  active
+                    ? 'bg-forest text-ivory border-forest'
+                    : 'bg-ivory-surface text-ink-muted border-line hover:border-forest hover:text-ink'
+                }`}
+              >
+                {locale === 'en' ? `${cat.name_en} (${count})` : `${cat.name_bn} (${count})`}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Search, Sort & Filter Trigger Bar */}
+        <div className="mt-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="relative flex-1 max-w-md">
+              <Search
+                className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t(locale, 'ডিজাইন খুঁজুন...', 'Search designs...')}
+                aria-label={t(locale, 'ডিজাইন খুঁজুন', 'Search designs')}
+                className="w-full min-h-[44px] pl-10 pr-4 rounded-[10px] bg-ivory-surface border border-line text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-forest"
+              />
+            </div>
+
             <button
               type="button"
-              role="tab"
-              aria-selected={activeCategory === 'all'}
-              onClick={() => setActiveCategory('all')}
-              className={`min-h-[44px] px-4 rounded-[10px] text-sm font-medium border transition-colors cursor-pointer whitespace-nowrap ${
-                activeCategory === 'all'
-                  ? 'bg-forest text-ivory border-forest'
-                  : 'bg-ivory-surface text-ink-muted border-line hover:border-forest hover:text-ink'
+              onClick={() => setFiltersOpen((prev) => !prev)}
+              aria-expanded={filtersOpen}
+              className={`min-h-[44px] px-4 rounded-[10px] border text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                filtersOpen || activeFilterCount > 0
+                  ? 'border-forest bg-forest-soft/50 text-forest'
+                  : 'border-line bg-ivory-surface text-ink hover:border-forest'
               }`}
             >
-              {t(locale, 'সকল পোশাক', 'All Designs')}
+              <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+              <span>
+                {t(locale, 'ফিল্টার', 'Filters')}
+                {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+              </span>
             </button>
-            {categories.map((cat) => {
-              const active = activeCategory === cat.slug;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveCategory(cat.slug)}
-                  className={`min-h-[44px] px-4 rounded-[10px] text-sm font-medium border transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'bg-forest text-ivory border-forest'
-                      : 'bg-ivory-surface text-ink-muted border-line hover:border-forest hover:text-ink'
-                  }`}
-                >
-                  {locale === 'en' ? cat.name_en : cat.name_bn}
-                </button>
-              );
-            })}
           </div>
 
-          <div className="relative w-full lg:w-72 shrink-0">
-            <Search
-              className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t(locale, 'ডিজাইন খুঁজুন...', 'Search designs...')}
-              aria-label={t(locale, 'ডিজাইন খুঁজুন', 'Search designs')}
-              className="w-full min-h-[44px] pl-10 pr-4 rounded-[10px] bg-ivory-surface border border-line text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-forest"
+          <div className="w-full md:w-56 shrink-0">
+            <CustomSelect<SortKey>
+              label={t(locale, 'সাজানো', 'Sort')}
+              value={sortBy}
+              options={sortOptions}
+              onChange={(val) => setSortBy(val)}
             />
           </div>
         </div>
 
-        <p className="mt-4 text-xs text-ink-muted tabular-nums">
-          {t(
-            locale,
-            `${filtered.length}টি ইউনিক ডিজাইন প্রদর্শিত হচ্ছে (প্রতিটি কার্ডে সকল রঙ ও সাইজ পাওয়া যাবে)`,
-            `Showing ${filtered.length} unique designs (all colors and sizes available inside each card)`,
-          )}
-        </p>
+        {/* Expandable Filter Panel */}
+        {filtersOpen && (
+          <div className="bt-fade-in mt-4 p-5 rounded-[14px] border border-line bg-ivory-surface grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {/* Price Band */}
+            <div>
+              <p className="text-xs font-semibold text-ink mb-2">
+                {t(locale, 'মূল্য সীমা', 'Price Range')}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    ['all', t(locale, 'সকল', 'All')],
+                    ['under_3500', t(locale, '< ৳৩,৫০০', 'Under ৳3,500')],
+                    ['3500_8000', t(locale, '৳৩,৫০০–৮,০০০', '৳3,500–8,000')],
+                    ['over_8000', t(locale, '৳৮,০০০+', 'Over ৳8,000')],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setPriceBand(key)}
+                    className={`min-h-[38px] px-3 rounded-[8px] border text-xs font-medium cursor-pointer transition-colors ${
+                      priceBand === key
+                        ? 'bg-forest text-ivory border-forest'
+                        : 'bg-ivory border-line text-ink hover:border-forest'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Size Filter */}
+            <div>
+              <p className="text-xs font-semibold text-ink mb-2">
+                {t(locale, 'সাইজ', 'Size')}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {SIZE_OPTIONS.map((sz) => {
+                  const active = selectedSize === sz;
+                  return (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => setSelectedSize(active ? '' : sz)}
+                      className={`min-h-[38px] min-w-[46px] px-2.5 rounded-[8px] border text-xs font-semibold cursor-pointer transition-colors ${
+                        active
+                          ? 'bg-forest text-ivory border-forest'
+                          : 'bg-ivory border-line text-ink hover:border-forest'
+                      }`}
+                    >
+                      {sz}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Color Filter */}
+            <div>
+              <p className="text-xs font-semibold text-ink mb-2">
+                {t(locale, 'রঙ', 'Color')}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {availableColors.map((c) => {
+                  const active = selectedColorCode === c.code;
+                  return (
+                    <button
+                      key={c.code}
+                      type="button"
+                      onClick={() => setSelectedColorCode(active ? '' : c.code)}
+                      title={locale === 'en' ? c.name_en : c.name_bn}
+                      aria-label={locale === 'en' ? c.name_en : c.name_bn}
+                      aria-pressed={active}
+                      className={`w-9 h-9 rounded-full border-2 flex items-center justify-center cursor-pointer transition-transform ${
+                        active ? 'border-forest scale-110 ring-2 ring-gold/50' : 'border-line'
+                      }`}
+                      style={{ backgroundColor: c.hex }}
+                    >
+                      {active && (
+                        <Check
+                          className={`w-3.5 h-3.5 ${
+                            c.hex.toLowerCase() === '#f7f5f0' || c.hex.toLowerCase() === '#efe7d8'
+                              ? 'text-midnight'
+                              : 'text-white'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Availability Toggle */}
+            <div className="flex flex-col justify-between">
+              <p className="text-xs font-semibold text-ink mb-2">
+                {t(locale, 'প্রাপ্যতা', 'Availability')}
+              </p>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={inStockOnly}
+                onClick={() => setInStockOnly((v) => !v)}
+                className={`min-h-[42px] px-4 rounded-[10px] border text-xs font-semibold inline-flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                  inStockOnly
+                    ? 'bg-forest text-ivory border-forest'
+                    : 'bg-ivory border-line text-ink hover:border-forest'
+                }`}
+              >
+                <span>{t(locale, 'শুধু স্টকে আছে', 'In Stock Only')}</span>
+                {inStockOnly && <Check className="w-4 h-4" aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Active Filter Chips & Result Count */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-ink-muted tabular-nums">
+              {t(
+                locale,
+                `${filtered.length}টি ইউনিক ডিজাইন`,
+                `${filtered.length} unique designs`,
+              )}
+            </span>
+
+            {activeCategory !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setActiveCategory('all')}
+                className="inline-flex items-center gap-1.5 min-h-[30px] px-2.5 rounded-[8px] bg-forest-soft text-forest font-medium cursor-pointer"
+              >
+                <span>
+                  {locale === 'en'
+                    ? categories.find((c) => c.slug === activeCategory)?.name_en
+                    : categories.find((c) => c.slug === activeCategory)?.name_bn}
+                </span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+            {priceBand !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setPriceBand('all')}
+                className="inline-flex items-center gap-1.5 min-h-[30px] px-2.5 rounded-[8px] bg-forest-soft text-forest font-medium cursor-pointer"
+              >
+                <span>{priceBand.replace('_', ' ')}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+            {selectedSize && (
+              <button
+                type="button"
+                onClick={() => setSelectedSize('')}
+                className="inline-flex items-center gap-1.5 min-h-[30px] px-2.5 rounded-[8px] bg-forest-soft text-forest font-medium cursor-pointer"
+              >
+                <span>{t(locale, `সাইজ: ${selectedSize}`, `Size: ${selectedSize}`)}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+            {selectedColorCode && (
+              <button
+                type="button"
+                onClick={() => setSelectedColorCode('')}
+                className="inline-flex items-center gap-1.5 min-h-[30px] px-2.5 rounded-[8px] bg-forest-soft text-forest font-medium cursor-pointer"
+              >
+                <span>
+                  {locale === 'en'
+                    ? availableColors.find((c) => c.code === selectedColorCode)?.name_en
+                    : availableColors.find((c) => c.code === selectedColorCode)?.name_bn}
+                </span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+            {inStockOnly && (
+              <button
+                type="button"
+                onClick={() => setInStockOnly(false)}
+                className="inline-flex items-center gap-1.5 min-h-[30px] px-2.5 rounded-[8px] bg-forest-soft text-forest font-medium cursor-pointer"
+              >
+                <span>{t(locale, 'স্টকে আছে', 'In Stock')}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="text-xs font-semibold text-forest underline underline-offset-4 hover:text-midnight cursor-pointer ml-1"
+              >
+                {t(locale, 'সব মুছুন', 'Clear All')}
+              </button>
+            )}
+          </div>
+        </div>
       </section>
 
       {/* Catalog Grid */}
-      <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16">
+      <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-20">
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {Array.from({ length: 8 }).map((_, idx) => (
@@ -219,7 +664,7 @@ export function ReadymadeCatalogSection({
                 key={idx}
                 className="rounded-[14px] border border-line bg-ivory-surface overflow-hidden animate-pulse"
               >
-                <div className="aspect-[4/5] bg-forest-soft/50" />
+                <div className="aspect-[3/4] bg-forest-soft/45" />
                 <div className="p-4 space-y-2.5">
                   <div className="h-3 w-20 bg-line rounded" />
                   <div className="h-5 w-3/4 bg-line rounded" />
@@ -233,17 +678,21 @@ export function ReadymadeCatalogSection({
             <p className="text-sm text-red-900 font-medium">{error}</p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-[14px] border border-line bg-ivory-surface p-12 text-center">
-            <p className="text-base font-medium text-ink">
-              {t(locale, 'এই ফিল্টারে কোনো ডিজাইন পাওয়া যায়নি।', 'No designs matched your filter.')}
+          <div className="rounded-[16px] border border-line bg-ivory-surface p-14 text-center max-w-xl mx-auto">
+            <p className="font-serif text-xl font-semibold text-ink">
+              {t(locale, 'এই ফিল্টারে কোনো ডিজাইন পাওয়া যায়নি', 'No matching designs found')}
+            </p>
+            <p className="mt-2 text-sm text-ink-muted">
+              {t(
+                locale,
+                'ফিল্টার পরিবর্তন করে বা রিসেট করে সকল ২৮টি ডিজাইন ঘুরে দেখুন।',
+                'Adjust your filters or clear all selections to browse all 28 designs.',
+              )}
             </p>
             <button
               type="button"
-              onClick={() => {
-                setActiveCategory('all');
-                setSearchQuery('');
-              }}
-              className="mt-4 min-h-[44px] px-5 rounded-[10px] bg-forest text-ivory text-sm font-medium cursor-pointer"
+              onClick={resetAllFilters}
+              className="mt-6 min-h-[46px] px-6 rounded-[10px] bg-forest text-ivory text-sm font-semibold cursor-pointer"
             >
               {t(locale, 'সকল ডিজাইন দেখুন', 'Show All Designs')}
             </button>
@@ -255,37 +704,67 @@ export function ReadymadeCatalogSection({
                 item.min_price_bdt === item.max_price_bdt
                   ? formatMoneyLocale(item.min_price_bdt, locale)
                   : `${formatMoneyLocale(item.min_price_bdt, locale)} – ${formatMoneyLocale(item.max_price_bdt, locale)}`;
+              const hasHoverSwap =
+                Boolean(item.secondary_image) && item.secondary_image !== item.primary_image;
 
               return (
                 <article
                   key={item.id}
                   className="group flex flex-col rounded-[14px] bg-ivory-surface border border-line hover:border-gold-border shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] transition-all duration-300 overflow-hidden"
                 >
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/readymade/${item.slug}`)}
-                    className="relative aspect-[4/5] w-full overflow-hidden bg-forest-soft/30 cursor-pointer text-left"
-                  >
-                    <img
-                      src={item.primary_image}
-                      alt={locale === 'en' ? item.name_en : item.name_bn}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-x-0 top-0 p-3 flex items-start justify-between gap-2 pointer-events-none">
-                      <span className="px-2.5 py-1 rounded-[6px] text-[11px] font-semibold bg-midnight/85 text-ivory backdrop-blur-xs">
-                        {locale === 'en' ? item.category_name_en : item.category_name_bn}
-                      </span>
-                      {item.badge_bn && (
-                        <span className="px-2.5 py-1 rounded-[6px] text-[11px] font-semibold bg-gold text-midnight">
-                          {locale === 'en' ? item.badge_en : item.badge_bn}
-                        </span>
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-sand/30">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/readymade/${item.slug}`)}
+                      className="w-full h-full block cursor-pointer text-left"
+                      aria-label={locale === 'en' ? item.name_en : item.name_bn}
+                    >
+                      <img
+                        src={item.primary_image}
+                        alt={locale === 'en' ? item.name_en : item.name_bn}
+                        referrerPolicy="no-referrer"
+                        className={`w-full h-full object-cover object-top transition-all duration-500 ${
+                          hasHoverSwap ? 'group-hover:opacity-0' : 'group-hover:scale-105'
+                        }`}
+                        loading="lazy"
+                      />
+                      {hasHoverSwap && (
+                        <img
+                          src={item.secondary_image}
+                          alt=""
+                          aria-hidden="true"
+                          referrerPolicy="no-referrer"
+                          className="absolute inset-0 w-full h-full object-cover object-top opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+                          loading="lazy"
+                        />
                       )}
-                    </div>
-                  </button>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setQuickSlug(item.slug)}
+                      aria-label={t(locale, 'কুইক ভিউ দেখুন', 'Quick View')}
+                      className="absolute right-3 bottom-3 min-h-[40px] px-3 rounded-[8px] bg-ivory-surface/95 hover:bg-midnight text-ink hover:text-ivory border border-line/80 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100"
+                    >
+                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{t(locale, 'কুইক ভিউ', 'Quick View')}</span>
+                    </button>
+                  </div>
 
                   <div className="p-4 sm:p-5 flex-1 flex flex-col">
-                    <h2 className="font-serif text-lg font-semibold text-ink leading-snug line-clamp-1">
+                    <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
+                      <span>{locale === 'en' ? item.category_name_en : item.category_name_bn}</span>
+                      {item.badge_bn && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-semibold text-gold-dark">
+                            {locale === 'en' ? item.badge_en : item.badge_bn}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    <h2 className="mt-1 font-serif text-lg font-semibold text-ink leading-snug line-clamp-1">
                       <button
                         type="button"
                         onClick={() => navigate(`/readymade/${item.slug}`)}
@@ -294,32 +773,40 @@ export function ReadymadeCatalogSection({
                         {locale === 'en' ? item.name_en : item.name_bn}
                       </button>
                     </h2>
-                    <p className="mt-1.5 text-xs sm:text-sm text-ink-muted leading-relaxed line-clamp-2">
+
+                    <p className="mt-1 text-xs sm:text-sm text-ink-muted leading-relaxed line-clamp-2">
                       {locale === 'en' ? item.short_desc_en : item.short_desc_bn}
                     </p>
 
-                    <div className="mt-4 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5" aria-label={t(locale, 'রঙের বিকল্প', 'Available colors')}>
+                    <div className="mt-3.5 flex items-center justify-between gap-2">
+                      <div
+                        className="flex items-center gap-1.5"
+                        aria-label={t(locale, 'রঙের বিকল্প', 'Available colors')}
+                      >
                         {item.colors.map((c) => (
                           <span
                             key={c.id}
                             title={locale === 'en' ? c.name_en : c.name_bn}
-                            className="w-4 h-4 rounded-full border border-line/90 shadow-xs"
+                            className="w-3.5 h-3.5 rounded-full border border-ink/20"
                             style={{ backgroundColor: c.hex }}
                           />
                         ))}
                       </div>
-                      <span className="text-[11px] font-medium text-ink-muted tabular-nums">
-                        {item.sizes.join(' · ')}
+                      <span className="text-[11px] text-ink-muted tabular-nums">
+                        {item.sizes.join(' / ')}
                       </span>
                     </div>
 
-                    <div className="mt-auto pt-4 border-t border-line/80 flex items-center justify-between gap-3">
+                    <div className="mt-auto pt-4 border-t border-line/70 flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-sm sm:text-base font-bold text-forest tabular-nums">
+                        <p className="text-sm sm:text-[15px] font-bold text-forest tabular-nums">
                           {priceText}
                         </p>
-                        <p className={`text-[11px] font-medium ${item.in_stock ? 'text-forest/80' : 'text-red-700'}`}>
+                        <p
+                          className={`text-[11px] font-medium ${
+                            item.in_stock ? 'text-ink-muted' : 'text-red-700'
+                          }`}
+                        >
                           {item.in_stock
                             ? t(locale, 'স্টকে আছে', 'In stock')
                             : t(locale, 'স্টক শেষ', 'Out of stock')}
@@ -329,9 +816,9 @@ export function ReadymadeCatalogSection({
                       <button
                         type="button"
                         onClick={() => navigate(`/readymade/${item.slug}`)}
-                        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-[10px] bg-forest hover:bg-forest-hover text-ivory text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 rounded-[10px] bg-forest hover:bg-forest-hover text-ivory text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                       >
-                        {t(locale, 'দেখুন', 'Select')}
+                        {t(locale, 'দেখুন', 'View')}
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
@@ -342,6 +829,173 @@ export function ReadymadeCatalogSection({
           </div>
         )}
       </section>
+
+      {/* Quick View Modal */}
+      {quickSlug && (
+        <div
+          className="fixed inset-0 z-50 bg-midnight/70 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t(locale, 'কুইক ভিউ', 'Quick View')}
+          onClick={() => setQuickSlug(null)}
+        >
+          <div
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[16px] bg-ivory-surface border border-gold-border/60 shadow-2xl grid grid-cols-1 md:grid-cols-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {quickLoading || !quickDetail ? (
+              <div className="md:col-span-2 p-16 text-center text-sm text-ink-muted">
+                {t(locale, 'তথ্য লোড হচ্ছে…', 'Loading product preview…')}
+              </div>
+            ) : (
+              <>
+                <div className="relative aspect-[3/4] md:aspect-auto bg-sand/30 overflow-hidden">
+                  <img
+                    src={quickImageUrl}
+                    alt={locale === 'en' ? quickDetail.name_en : quickDetail.name_bn}
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="p-5 sm:p-6 flex flex-col gap-4 relative">
+                  <button
+                    type="button"
+                    onClick={() => setQuickSlug(null)}
+                    aria-label={t(locale, 'বন্ধ করুন', 'Close')}
+                    className="absolute right-4 top-4 w-10 h-10 rounded-[10px] border border-line inline-flex items-center justify-center hover:bg-ivory cursor-pointer"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+
+                  <div className="pr-10">
+                    <p className="text-xs text-ink-muted">
+                      {locale === 'en'
+                        ? quickDetail.category.name_en
+                        : quickDetail.category.name_bn}
+                    </p>
+                    <h2 className="font-serif text-2xl font-semibold text-ink leading-snug mt-0.5">
+                      {locale === 'en' ? quickDetail.name_en : quickDetail.name_bn}
+                    </h2>
+                    <p className="text-xl font-bold text-forest tabular-nums mt-2">
+                      {formatMoneyLocale(
+                        quickVariant?.price_bdt ?? quickDetail.base_price_bdt,
+                        locale,
+                      )}
+                    </p>
+                    <p className="text-xs text-ink-muted font-mono mt-0.5">
+                      SKU: {quickVariant?.sku ?? '—'} ·{' '}
+                      {quickVariant && quickVariant.stock_qty > 0
+                        ? t(locale, `স্টক: ${quickVariant.stock_qty}টি`, `${quickVariant.stock_qty} in stock`)
+                        : t(locale, 'স্টকে নেই', 'Out of stock')}
+                    </p>
+                  </div>
+
+                  {/* Quick Color */}
+                  <div>
+                    <p className="text-xs font-semibold text-ink mb-2">
+                      {t(locale, 'রঙ', 'Color')}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {quickDetail.colors.map((c) => {
+                        const active = c.id === quickColorId;
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => setQuickColorId(c.id)}
+                            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-[8px] border text-xs cursor-pointer ${
+                              active
+                                ? 'border-forest bg-forest-soft/60 font-semibold text-ink'
+                                : 'border-line bg-ivory text-ink-muted'
+                            }`}
+                          >
+                            <span
+                              className="w-3.5 h-3.5 rounded-full border border-ink/20"
+                              style={{ backgroundColor: c.hex }}
+                            />
+                            {locale === 'en' ? c.name_en : c.name_bn}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Quick Size */}
+                  <div>
+                    <p className="text-xs font-semibold text-ink mb-2">
+                      {t(locale, 'সাইজ', 'Size')}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {quickDetail.sizes.map((s) => {
+                        const combo = quickDetail.variants.find(
+                          (v) => v.color_id === quickColorId && v.size_id === s.id,
+                        );
+                        const unavail = !combo || combo.stock_qty <= 0;
+                        const active = s.id === quickSizeId;
+                        return (
+                          <button
+                            key={s.id}
+                            type="button"
+                            disabled={unavail}
+                            onClick={() => setQuickSizeId(s.id)}
+                            className={`min-h-[40px] min-w-[52px] px-3 rounded-[8px] border text-xs font-semibold ${
+                              unavail
+                                ? 'opacity-40 line-through border-line cursor-not-allowed'
+                                : active
+                                  ? 'bg-forest text-ivory border-forest cursor-pointer'
+                                  : 'bg-ivory border-line text-ink cursor-pointer hover:border-forest'
+                            }`}
+                          >
+                            {s.code}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-ink-muted leading-relaxed">
+                    {locale === 'en' ? quickDetail.short_desc_en : quickDetail.short_desc_bn}
+                  </p>
+
+                  <div className="mt-auto space-y-2.5 pt-2">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        disabled={!quickVariant || quickVariant.stock_qty <= 0}
+                        onClick={handleQuickBuyNow}
+                        className="min-h-[46px] px-4 rounded-[10px] bg-midnight hover:bg-forest text-ivory disabled:opacity-45 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Zap className="w-3.5 h-3.5 text-gold-light" aria-hidden="true" />
+                        {t(locale, 'এখনই কিনুন', 'Buy Now')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!quickVariant || quickVariant.stock_qty <= 0}
+                        onClick={handleQuickAddToCart}
+                        className="min-h-[46px] px-4 rounded-[10px] border border-forest text-forest hover:bg-forest hover:text-ivory disabled:opacity-45 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                        {t(locale, 'ব্যাগে রাখুন', 'Add to Bag')}
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = `/readymade/${quickDetail.slug}`;
+                        setQuickSlug(null);
+                        navigate(target);
+                      }}
+                      className="w-full min-h-[40px] text-xs font-semibold text-forest hover:underline inline-flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      {t(locale, 'পূর্ণ বিস্তারিত দেখুন', 'View Full Details')}
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Slide-over Readymade Bag Drawer */}
       {bagOpen && (
@@ -384,7 +1038,7 @@ export function ReadymadeCatalogSection({
                     <img
                       src={item.image_url}
                       alt={locale === 'en' ? item.name_en : item.name_bn}
-                      className="w-20 h-24 rounded-[8px] object-cover shrink-0 border border-line"
+                      className="w-20 h-24 rounded-[8px] object-cover object-top shrink-0 border border-line"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-ink line-clamp-1">

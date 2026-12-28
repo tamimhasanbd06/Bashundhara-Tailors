@@ -100,14 +100,28 @@ export function SiteHeader({
           ? t(locale, session.roleLabelBn, 'Admin')
           : t(locale, session.roleLabelBn, 'Dashboard');
 
+  const primaryDesktopLinks = [
+    { path: '/', label: t(locale, 'হোম', 'Home'), xlOnly: false },
+    { path: '/readymade', label: t(locale, 'রেডিমেড', 'Readymade'), xlOnly: false },
+    { path: '/custom-tailoring', label: t(locale, 'কাস্টম টেইলারিং', 'Custom Tailoring'), xlOnly: false },
+    { path: '/fabrics', label: t(locale, 'কাপড়', 'Fabrics'), xlOnly: false },
+    { path: '/pricing', label: t(locale, 'মজুরি', 'Pricing'), xlOnly: false },
+    { path: '/products', label: t(locale, 'পোশাক', 'Garments'), xlOnly: true },
+    { path: '/contact', label: t(locale, 'যোগাযোগ', 'Contact'), xlOnly: true },
+  ];
+
+  // Keep reference to PRIMARY_NAV_ITEMS for full route parity in More dropdown on compact desktop
   const secondaryLinks = [
-    { path: '/readymade', label: t(locale, 'রেডিমেড পোশাক', 'Readymade Dress') },
-    { path: '/custom-tailoring', label: t(locale, 'কাস্টম টেইলারিং (৭ ধাপ)', 'Custom Tailoring (7 Steps)') },
+    { path: '/products', label: t(locale, 'পোশাক ক্যাটালগ', 'Garments Catalog') },
+    { path: '/custom-order', label: t(locale, 'নিজের মাপে বানান (ক্লাসিক)', 'Classic Custom Order') },
+    { path: '/contact', label: t(locale, 'যোগাযোগ', 'Contact') },
     { path: '/measurement-guide', label: getDictText('nav', 'measurementGuide', locale) },
     { path: '/track-order', label: getDictText('nav', 'trackOrder', locale) },
     { path: '/faq', label: getDictText('nav', 'faq', locale) },
     { path: '/about', label: getDictText('nav', 'about', locale) },
   ];
+  void PRIMARY_NAV_ITEMS;
+  void NAV_LABELS_EN;
 
   const portalLinks =
     session.role === 'guest'
@@ -159,14 +173,13 @@ export function SiteHeader({
           </button>
         </div>
 
-        {/* মাঝে: প্রধান ৬টি নেভিগেশন লিংক + overflow-safe "আরও / More" ড্রপডাউন */}
+        {/* মাঝে: প্রধান নেভিগেশন লিংক (Readymade ও Custom Tailoring প্রোমোটেড) + overflow-safe "আরও / More" ড্রপডাউন */}
         <nav
           aria-label={t(locale, 'প্রধান মেনু', 'Main navigation')}
-          className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-sm font-medium min-w-0"
+          className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-[13px] xl:text-sm font-medium min-w-0"
         >
-          {PRIMARY_NAV_ITEMS.map((item) => {
+          {primaryDesktopLinks.map((item) => {
             const active = isRouteActive(currentPath, item.path);
-            const label = locale === 'en' ? NAV_LABELS_EN[item.path] ?? item.label : item.label;
             return (
               <button
                 key={item.path}
@@ -174,12 +187,14 @@ export function SiteHeader({
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(item.path)}
                 className={`bt-nav-link min-h-[44px] px-1 py-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  item.xlOnly ? 'hidden xl:inline-flex xl:items-center' : 'inline-flex items-center'
+                } ${
                   active
                     ? 'text-forest font-semibold'
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                {label}
+                {item.label}
               </button>
             );
           })}

@@ -1,18 +1,24 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { TouchEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Maximize2,
   Ruler,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   X,
   Zap,
 } from 'lucide-react';
-import type { RmProductDetailDto, RmVariant } from '../../domain/commerce';
+import type {
+  RmProductCardDto,
+  RmProductDetailDto,
+  RmVariant,
+} from '../../domain/commerce';
 import { addToReadymadeCart, setDirectCheckout } from '../../services/commerceClient';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
@@ -20,6 +26,7 @@ import { useApp } from '../../state/AppContext';
 export function ReadymadeDetailSection({ slug }: { slug: string }) {
   const { locale, navigate, showToast } = useApp();
   const [product, setProduct] = useState<RmProductDetailDto | null>(null);
+  const [related, setRelated] = useState<RmProductCardDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedColorId, setSelectedColorId] = useState<string>('');
@@ -28,6 +35,10 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
   const [qty, setQty] = useState(1);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+
+  const ctaRef = useRef<HTMLDivElement | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -54,6 +65,18 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
           data.images[0]?.url ??
           '';
         setActiveImageUrl(colorImg);
+
+        // Fetch related designs from same category or featured collection
+        fetch('/api/commerce/readymade', { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((catalog: { products?: RmProductCardDto[] } | null) => {
+            if (!active || !catalog?.products) return;
+            const others = catalog.products.filter((p) => p.slug !== data.slug);
+            const sameCat = others.filter((p) => p.category_slug === data.category_slug);
+            const rest = others.filter((p) => p.category_slug !== data.category_slug && p.featured);
+            setRelated([...sameCat, ...rest].slice(0, 4));
+          })
+          .catch(() => {});
       } catch {
         if (!active) return;
         setError(
@@ -69,17 +92,19 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
     };
   }, [slug, locale]);
 
+  // Show sticky purchase bar when primary CTA scrolls out of view
   useEffect(() => {
-    if (!zoomOpen && !sizeGuideOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setZoomOpen(false);
-        setSizeGuideOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [zoomOpen, sizeGuideOpen]);
+    const el = ctaRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        setShowStickyBar(!entries[0].isIntersecting);
+      },
+      { threshold: 0.1 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [product]);
 
   const galleryImages = useMemo(() => {
     if (!product) return [];
@@ -88,8 +113,56 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
     const others = product.images.filter(
       (i) => i.color_id !== null && i.color_id !== selectedColorId,
     );
-    return [...colorFirst, ...shared, ...others];
+    const dedup = new Set<string>();
+    return [...colorFirst, ...shared, ...others].filter((i) => {
+      if (dedup.has(i.url)) return false;
+      dedup.add(i.url);
+      return true;
+    });
   }, [product, selectedColorId]);
+
+  const activeIdx = useMemo(() => {
+    const idx = galleryImages.findIndex((i) => i.url === activeImageUrl);
+    return idx >= 0 ? idx : 0;
+  }, [galleryImages, activeImageUrl]);
+
+  const stepGallery = useCallback(
+    (delta: 1 | -1) => {
+      if (galleryImages.length <= 1) return;
+      const next = (activeIdx + delta + galleryImages.length) % galleryImages.length;
+      setActiveImageUrl(galleryImages[next].url);
+    },
+    [galleryImages, activeIdx],
+  );
+
+  useEffect(() => {
+    if (!zoomOpen && !sizeGuideOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setZoomOpen(false);
+        setSizeGuideOpen(false);
+      } else if (zoomOpen && e.key === 'ArrowRight') {
+        stepGallery(1);
+      } else if (zoomOpen && e.key === 'ArrowLeft') {
+        stepGallery(-1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomOpen, sizeGuideOpen, stepGallery]);
+
+  const handleTouchStart = (e: TouchEvent) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+  const handleTouchEnd = (e: TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const dx = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(dx) > 40) {
+      stepGallery(dx < 0 ? 1 : -1);
+    }
+  };
 
   const selectedVariant: RmVariant | undefined = useMemo(() => {
     if (!product) return undefined;
@@ -106,7 +179,6 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
     setSelectedColorId(colorId);
     const matchedImage = product.images.find((img) => img.color_id === colorId);
     if (matchedImage) setActiveImageUrl(matchedImage.url);
-    // If current size is unavailable in this color, switch to first available size for this color
     const currentCombo = product.variants.find(
       (v) => v.color_id === colorId && v.size_id === selectedSizeId && v.stock_qty > 0,
     );
@@ -117,7 +189,9 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
     setQty(1);
   };
 
-  const canBuy = Boolean(selectedVariant && selectedVariant.stock_qty >= qty && selectedVariant.is_active);
+  const canBuy = Boolean(
+    selectedVariant && selectedVariant.stock_qty >= qty && selectedVariant.is_active,
+  );
 
   const handleAddToCart = () => {
     if (!product || !selectedVariant || !selectedColor || !selectedSize || !canBuy) return;
@@ -132,16 +206,13 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
       color_hex: selectedColor.hex,
       size_code: selectedSize.code,
       sku: selectedVariant.sku,
-      image_url: activeImageUrl || galleryImages[0]?.url || '/assets/tailoring/panjabi-forest-cotton.jpg',
+      image_url:
+        activeImageUrl || galleryImages[0]?.url || '/assets/commerce/rm_panjabi_ivory.webp',
       unit_price_bdt: selectedVariant.price_bdt,
       qty,
     });
     showToast(
-      t(
-        locale,
-        'রেডিমেড ব্যাগে সফলভাবে যোগ হয়েছে।',
-        'Added to your readymade bag.',
-      ),
+      t(locale, 'রেডিমেড ব্যাগে সফলভাবে যোগ হয়েছে।', 'Added to your readymade bag.'),
     );
   };
 
@@ -163,7 +234,7 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
     return (
       <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 animate-pulse">
-          <div className="aspect-[4/5] rounded-[16px] bg-forest-soft/50" />
+          <div className="aspect-[3/4] rounded-[16px] bg-forest-soft/50" />
           <div className="space-y-4">
             <div className="h-4 w-28 bg-line rounded" />
             <div className="h-10 w-3/4 bg-line rounded" />
@@ -193,8 +264,8 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
   const stockQty = selectedVariant?.stock_qty ?? 0;
 
   return (
-    <div className="bg-ivory min-h-[75vh] pb-16">
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-4">
+    <div className="bg-ivory min-h-[75vh] pb-24">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-4 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => navigate('/readymade')}
@@ -203,24 +274,54 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           {t(locale, 'সকল রেডিমেড পোশাক', 'All Readymade Designs')}
         </button>
+        <span className="text-xs text-ink-muted hidden sm:inline">
+          {locale === 'en' ? product.category.name_en : product.category.name_bn}
+        </span>
       </div>
 
       <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Gallery Column */}
-          <div className="lg:col-span-6 space-y-4">
-            <div className="relative aspect-[4/5] rounded-[16px] overflow-hidden border border-gold-border/50 bg-ivory-surface shadow-[var(--shadow-card)] group">
+          {/* Gallery Column with Touch Swipe */}
+          <div className="lg:col-span-6 space-y-4 lg:sticky lg:top-[88px]">
+            <div
+              className="relative aspect-[3/4] rounded-[16px] overflow-hidden border border-gold-border/50 bg-sand/30 shadow-[var(--shadow-card)] group select-none"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
               <img
                 src={activeImageUrl || galleryImages[0]?.url}
                 alt={locale === 'en' ? product.name_en : product.name_bn}
-                className="w-full h-full object-cover cursor-zoom-in transition-transform duration-500 group-hover:scale-[1.03]"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-top cursor-zoom-in transition-transform duration-500 group-hover:scale-[1.03]"
                 onClick={() => setZoomOpen(true)}
               />
+
+              {galleryImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => stepGallery(-1)}
+                    aria-label={t(locale, 'আগের ছবি', 'Previous image')}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-ivory-surface/90 text-ink hover:bg-midnight hover:text-ivory inline-flex items-center justify-center shadow cursor-pointer transition-colors"
+                  >
+                    <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepGallery(1)}
+                    aria-label={t(locale, 'পরের ছবি', 'Next image')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-ivory-surface/90 text-ink hover:bg-midnight hover:text-ivory inline-flex items-center justify-center shadow cursor-pointer transition-colors"
+                  >
+                    <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                </>
+              )}
+
               <button
                 type="button"
                 onClick={() => setZoomOpen(true)}
                 aria-label={t(locale, 'ছবি বড় করে দেখুন', 'Zoom product image')}
-                className="absolute right-3 bottom-3 w-11 h-11 rounded-[10px] bg-midnight/80 text-ivory hover:bg-midnight inline-flex items-center justify-center cursor-pointer transition-colors"
+                className="absolute right-3 bottom-3 w-11 h-11 rounded-[10px] bg-midnight/85 text-ivory hover:bg-midnight inline-flex items-center justify-center cursor-pointer transition-colors"
               >
                 <Maximize2 className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -238,25 +339,34 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
                       if (img.color_id) handleSelectColor(img.color_id);
                     }}
                     className={`w-20 h-24 rounded-[10px] overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
-                      isActive ? 'border-forest ring-2 ring-gold/40' : 'border-line hover:border-gold-border'
+                      isActive
+                        ? 'border-forest ring-2 ring-gold/40'
+                        : 'border-line hover:border-gold-border'
                     }`}
                     aria-label={locale === 'en' ? img.alt_en : img.alt_bn}
                   >
-                    <img src={img.url} alt="" className="w-full h-full object-cover" />
+                    <img src={img.url} alt="" className="w-full h-full object-cover object-top" />
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Product Details & Variant Selection Column */}
+          {/* Contiguous Purchase Module */}
           <div className="lg:col-span-6 space-y-6">
             <div>
-              <p className="text-xs font-semibold tracking-[0.14em] uppercase text-forest inline-flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-gold" aria-hidden="true" />
+              <p className="text-xs font-medium text-ink-muted">
                 {locale === 'en' ? product.category.name_en : product.category.name_bn}
+                {product.badge_bn && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    <span className="font-semibold text-gold-dark">
+                      {locale === 'en' ? product.badge_en : product.badge_bn}
+                    </span>
+                  </>
+                )}
               </p>
-              <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight">
+              <h1 className="mt-1.5 font-serif text-3xl sm:text-4xl font-semibold text-ink leading-tight [text-wrap:balance]">
                 {locale === 'en' ? product.name_en : product.name_bn}
               </h1>
               <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
@@ -267,7 +377,9 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
             {/* Live Variant Price, SKU & Stock */}
             <div className="rounded-[14px] border border-gold-border/50 bg-ivory-surface p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-xs text-ink-muted">{t(locale, 'মূল্য (নির্বাচিত ভ্যারিয়েন্ট)', 'Selected Variant Price')}</p>
+                <p className="text-xs text-ink-muted">
+                  {t(locale, 'মূল্য (নির্বাচিত ভ্যারিয়েন্ট)', 'Selected Variant Price')}
+                </p>
                 <p className="text-2xl sm:text-3xl font-bold text-forest tabular-nums mt-0.5">
                   {selectedVariant
                     ? formatMoneyLocale(selectedVariant.price_bdt, locale)
@@ -279,12 +391,12 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
                   SKU: {selectedVariant?.sku ?? '—'}
                 </p>
                 <p
-                  className={`mt-1 text-xs font-semibold inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] ${
+                  className={`mt-1 text-xs font-semibold ${
                     stockQty > 3
-                      ? 'bg-forest-soft text-forest'
+                      ? 'text-forest'
                       : stockQty > 0
-                        ? 'bg-amber-100 text-amber-900'
-                        : 'bg-red-100 text-red-800'
+                        ? 'text-amber-800'
+                        : 'text-red-800'
                   }`}
                 >
                   {stockQty > 3
@@ -299,12 +411,16 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
             {/* Color Swatches */}
             <div>
               <p className="text-sm font-semibold text-ink mb-2.5">
-                {t(locale, 'রঙ নির্বাচন করুন:', 'Color:')}{' '}
+                {t(locale, 'রঙ:', 'Color:')}{' '}
                 <span className="font-normal text-ink-muted">
-                  {selectedColor ? (locale === 'en' ? selectedColor.name_en : selectedColor.name_bn) : '—'}
+                  {selectedColor
+                    ? locale === 'en'
+                      ? selectedColor.name_en
+                      : selectedColor.name_bn
+                    : '—'}
                 </span>
               </p>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 {product.colors.map((c) => {
                   const active = c.id === selectedColorId;
                   return (
@@ -335,7 +451,7 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
             <div>
               <div className="flex items-center justify-between gap-3 mb-2.5">
                 <p className="text-sm font-semibold text-ink">
-                  {t(locale, 'সাইজ নির্বাচন করুন:', 'Size:')}{' '}
+                  {t(locale, 'সাইজ:', 'Size:')}{' '}
                   <span className="font-normal text-ink-muted">{selectedSize?.code ?? '—'}</span>
                 </p>
                 <button
@@ -379,8 +495,8 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
               </div>
             </div>
 
-            {/* Quantity & CTA Buttons */}
-            <div className="space-y-3 pt-2">
+            {/* Quantity & Primary CTA Block */}
+            <div ref={ctaRef} className="space-y-3 pt-2">
               <div className="flex items-center gap-4">
                 <span className="text-sm font-semibold text-ink">
                   {t(locale, 'পরিমাণ:', 'Quantity:')}
@@ -398,7 +514,9 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
                   <button
                     type="button"
                     disabled={stockQty <= qty}
-                    onClick={() => setQty((prev) => Math.min(Math.max(1, stockQty), Math.min(20, prev + 1)))}
+                    onClick={() =>
+                      setQty((prev) => Math.min(Math.max(1, stockQty), Math.min(20, prev + 1)))
+                    }
                     className="w-11 h-11 text-lg font-medium hover:bg-ivory disabled:opacity-40 cursor-pointer"
                     aria-label={t(locale, 'পরিমাণ বাড়ান', 'Increase quantity')}
                   >
@@ -437,7 +555,7 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
               </p>
             </div>
 
-            {/* Product Specs */}
+            {/* Fabric, Fit & Care Specs */}
             <div className="rounded-[14px] border border-line bg-ivory-surface divide-y divide-line text-sm">
               <div className="p-4 flex justify-between gap-4">
                 <span className="text-ink-muted">{t(locale, 'কাপড়', 'Fabric')}</span>
@@ -459,14 +577,18 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
               </div>
             </div>
 
-            {/* Link to Custom Tailoring */}
+            {/* Bespoke Upsell */}
             <div className="rounded-[14px] border border-gold-border/60 bg-forest-soft/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold text-forest">
                   {t(locale, 'নিজের মাপে কাস্টম সেলাই চান?', 'Prefer bespoke measurements?')}
                 </p>
                 <p className="text-xs text-ink-muted mt-0.5">
-                  {t(locale, 'দেশ ও কাপড় বেছে ৭ ধাপে কাস্টম অর্ডার করুন।', 'Choose fabric origin, weave, design options & measurements in 7 steps.')}
+                  {t(
+                    locale,
+                    'দেশ ও কাপড় বেছে ৭ ধাপে কাস্টম অর্ডার করুন।',
+                    'Choose fabric origin, weave, design options & measurements in 7 steps.',
+                  )}
                 </p>
               </div>
               <button
@@ -482,16 +604,124 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
         </div>
       </section>
 
-      {/* Zoom Modal */}
+      {/* Related Products Grid */}
+      {related.length > 0 && (
+        <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-16 mt-12 border-t border-line">
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <div>
+              <p className="text-xs font-medium text-ink-muted">
+                {t(locale, 'আপনার পছন্দ হতে পারে', 'You May Also Like')}
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">
+                {t(locale, 'সম্পর্কিত ডিজাইনসমূহ', 'Related Designs')}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/readymade')}
+              className="text-sm font-semibold text-forest hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            >
+              {t(locale, 'সব দেখুন', 'View All')}
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {related.map((item) => (
+              <article
+                key={item.id}
+                className="group flex flex-col rounded-[14px] bg-ivory-surface border border-line hover:border-gold-border shadow-[var(--shadow-card)] transition-all overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => navigate(`/readymade/${item.slug}`)}
+                  className="aspect-[3/4] w-full overflow-hidden bg-sand/30 cursor-pointer block"
+                >
+                  <img
+                    src={item.primary_image}
+                    alt={locale === 'en' ? item.name_en : item.name_bn}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                </button>
+                <div className="p-4 flex-1 flex flex-col">
+                  <p className="text-[11px] text-ink-muted">
+                    {locale === 'en' ? item.category_name_en : item.category_name_bn}
+                  </p>
+                  <h3 className="mt-0.5 font-serif text-base font-semibold text-ink line-clamp-1">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/readymade/${item.slug}`)}
+                      className="hover:text-forest cursor-pointer text-left"
+                    >
+                      {locale === 'en' ? item.name_en : item.name_bn}
+                    </button>
+                  </h3>
+                  <p className="mt-auto pt-2 text-sm font-bold text-forest tabular-nums">
+                    {formatMoneyLocale(item.min_price_bdt, locale)}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Responsive Sticky Purchase Bar (shows when main CTA scrolls out) */}
+      {showStickyBar && (
+        <div className="fixed bottom-14 md:bottom-0 inset-x-0 z-30 bg-ivory-surface/98 backdrop-blur-md border-t border-gold-border/60 shadow-[0_-4px_20px_-8px_rgba(11,34,26,0.2)] no-print">
+          <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-semibold text-ink truncate">
+                {locale === 'en' ? product.name_en : product.name_bn}
+              </p>
+              <p className="text-xs font-bold text-forest tabular-nums">
+                {formatMoneyLocale(
+                  selectedVariant?.price_bdt ?? product.base_price_bdt,
+                  locale,
+                )}
+                {selectedSize && ` · ${selectedSize.code}`}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={!canBuy}
+                onClick={handleAddToCart}
+                className="hidden sm:inline-flex min-h-[42px] px-4 rounded-[10px] border border-forest text-forest hover:bg-forest hover:text-ivory disabled:opacity-45 text-xs font-semibold items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                {t(locale, 'ব্যাগে রাখুন', 'Add to Cart')}
+              </button>
+              <button
+                type="button"
+                disabled={!canBuy}
+                onClick={handleBuyNow}
+                className="min-h-[42px] px-4 sm:px-5 rounded-[10px] bg-midnight hover:bg-forest text-ivory disabled:opacity-45 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Zap className="w-3.5 h-3.5 text-gold-light" aria-hidden="true" />
+                {t(locale, 'এখনই কিনুন', 'Buy Now')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Zoom Modal with Prev/Next */}
       {zoomOpen && (
         <div
-          className="fixed inset-0 z-50 bg-midnight/85 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-midnight/90 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={t(locale, 'বড় ছবি প্রদর্শনী', 'Image zoom preview')}
           onClick={() => setZoomOpen(false)}
         >
-          <div className="relative max-w-4xl w-full max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="relative max-w-4xl w-full max-h-[90vh] flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
             <button
               type="button"
               onClick={() => setZoomOpen(false)}
@@ -500,6 +730,26 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
+            {galleryImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => stepGallery(-1)}
+                  aria-label={t(locale, 'আগের ছবি', 'Previous image')}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-ivory text-ink inline-flex items-center justify-center cursor-pointer shadow-lg"
+                >
+                  <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepGallery(1)}
+                  aria-label={t(locale, 'পরের ছবি', 'Next image')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-ivory text-ink inline-flex items-center justify-center cursor-pointer shadow-lg"
+                >
+                  <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                </button>
+              </>
+            )}
             <img
               src={activeImageUrl || galleryImages[0]?.url}
               alt={locale === 'en' ? product.name_en : product.name_bn}

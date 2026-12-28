@@ -98,9 +98,20 @@ export function MobileMenu({
     label: locale === 'en' ? MOBILE_NAV_EN[item.path] ?? item.label : item.label,
   }));
 
+  const featuredCommerceLinks = [
+    {
+      label: t(locale, 'রেডিমেড পোশাক', 'Readymade Dress'),
+      sub: t(locale, '২৮টি ইউনিক ডিজাইন • M–XXXL', '28 unique designs · M–XXXL'),
+      path: '/readymade',
+    },
+    {
+      label: t(locale, 'কাস্টম টেইলারিং', 'Custom Tailoring'),
+      sub: t(locale, '৭ ধাপে নিজ মাপে সেলাই', '7-step bespoke configurator'),
+      path: '/custom-tailoring',
+    },
+  ];
+
   const secondaryLinks = [
-    { label: t(locale, 'রেডিমেড পোশাক', 'Readymade Dress'), path: '/readymade' },
-    { label: t(locale, 'কাস্টম টেইলারিং (৭ ধাপ)', 'Custom Tailoring (7 Steps)'), path: '/custom-tailoring' },
     { label: getDictText('nav', 'measurementGuide', locale), path: '/measurement-guide' },
     { label: getDictText('nav', 'trackOrder', locale), path: '/track-order' },
     { label: getDictText('nav', 'faq', locale), path: '/faq' },
@@ -177,6 +188,37 @@ export function MobileMenu({
               aria-label={t(locale, 'মোবাইল তালিকা', 'Mobile navigation')}
               className="p-4 flex flex-col gap-1 flex-1 overflow-y-auto overscroll-contain max-h-[calc(100dvh-var(--header-height))]"
             >
+              <div className="mb-2 pb-3 border-b border-line space-y-2">
+                {featuredCommerceLinks.map((link) => {
+                  const active = isRouteActive(currentPath, link.path);
+                  return (
+                    <button
+                      key={link.path}
+                      type="button"
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => {
+                        onClose();
+                        onNavigate(link.path);
+                      }}
+                      className={`w-full text-left px-3.5 py-2.5 min-h-[52px] rounded-[10px] border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-forest text-ivory border-forest'
+                          : 'bg-forest-soft/55 text-ink border-gold-border/60 hover:border-forest'
+                      }`}
+                    >
+                      <span className="block text-sm font-semibold leading-tight">{link.label}</span>
+                      <span
+                        className={`block text-[11px] mt-0.5 ${
+                          active ? 'text-gold-light' : 'text-ink-muted'
+                        }`}
+                      >
+                        {link.sub}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
               {primaryLinks.map((link) => {
                 const active = isRouteActive(currentPath, link.path);
                 return (
@@ -286,14 +328,14 @@ export function MobileMenu({
 
         <button
           type="button"
-          aria-current={isRouteActive(currentPath, '/products') ? 'page' : undefined}
-          onClick={() => onNavigate('/products')}
+          aria-current={isRouteActive(currentPath, '/readymade') ? 'page' : undefined}
+          onClick={() => onNavigate('/readymade')}
           className={`flex flex-col items-center justify-center text-xs gap-0.5 cursor-pointer min-h-[44px] ${
-            isRouteActive(currentPath, '/products') ? 'text-forest font-semibold' : 'text-ink-muted'
+            isRouteActive(currentPath, '/readymade') ? 'text-forest font-semibold' : 'text-ink-muted'
           }`}
         >
           <Shirt className="w-4 h-4" aria-hidden="true" />
-          <span>{getDictText('nav', 'products', locale)}</span>
+          <span>{t(locale, 'রেডিমেড', 'Readymade')}</span>
         </button>
 
         <button

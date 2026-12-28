@@ -202,6 +202,15 @@ export function CustomTailoringConfigurator() {
     refreshProfiles();
   }, [refreshProfiles]);
 
+  useEffect(() => {
+    if (!zoomFabric) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomFabric(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomFabric]);
+
   const selectedCountry = useMemo(
     () => catalog?.countries.find((c) => c.id === countryId),
     [catalog, countryId],
@@ -659,7 +668,7 @@ export function CustomTailoringConfigurator() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Active Step Panel */}
-          <div className="lg:col-span-8 space-y-6">
+          <div key={step} className="lg:col-span-8 space-y-6 bt-fade-in">
             {/* STEP 1: FABRIC COUNTRY */}
             {step === 1 && (
               <section className="space-y-4">
@@ -690,13 +699,22 @@ export function CustomTailoringConfigurator() {
                             : 'border-line hover:border-gold-border shadow-[var(--shadow-card)]'
                         }`}
                       >
-                        <div className="relative h-40 w-full overflow-hidden bg-forest-soft/30">
+                        <div className="relative h-44 w-full overflow-hidden bg-forest-soft/30">
                           <img
                             src={c.hero_image}
                             alt={locale === 'en' ? c.name_en : c.name_bn}
+                            referrerPolicy="no-referrer"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-midnight/75 via-midnight/20 to-transparent" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-midnight/80 via-midnight/25 to-transparent" />
+                          {active && (
+                            <span
+                              aria-label={t(locale, 'নির্বাচিত', 'Selected')}
+                              className="absolute top-3 right-3 w-7 h-7 rounded-full bg-gold text-midnight inline-flex items-center justify-center shadow"
+                            >
+                              <Check className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
+                            </span>
+                          )}
                           <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between text-ivory">
                             <div>
                               <p className="text-[11px] uppercase tracking-wider text-gold-light font-semibold inline-flex items-center gap-1">
@@ -803,17 +821,18 @@ export function CustomTailoringConfigurator() {
                               {locale === 'en' ? fab.description_en : fab.description_bn}
                             </p>
 
-                            <div className="flex flex-wrap gap-2 text-[11px] font-medium text-ink">
-                              <span className="px-2.5 py-1 rounded-[6px] bg-ivory border border-line">
+                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted tabular-nums">
+                              <span className="font-medium text-ink">
                                 {locale === 'en' ? fab.composition_en : fab.composition_bn}
                               </span>
-                              <span className="px-2.5 py-1 rounded-[6px] bg-ivory border border-line tabular-nums">
-                                {fab.gsm} GSM
-                              </span>
-                              <span className="px-2.5 py-1 rounded-[6px] bg-ivory border border-line tabular-nums">
-                                {t(locale, `পানা: ${fab.width_in}"`, `Width: ${fab.width_in}"`)}
-                              </span>
-                              <span className="px-2.5 py-1 rounded-[6px] bg-forest-soft text-forest tabular-nums">
+                              <span aria-hidden="true">·</span>
+                              <span>{locale === 'en' ? fab.weave_en : fab.weave_bn}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{fab.gsm} GSM</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{t(locale, `পানা: ${fab.width_in}"`, `Width: ${fab.width_in}"`)}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-semibold text-forest">
                                 {t(locale, `মজুত: ${fab.stock_yards} গজ`, `Stock: ${fab.stock_yards} yd`)}
                               </span>
                             </div>
@@ -899,15 +918,24 @@ export function CustomTailoringConfigurator() {
                             : 'border-line hover:border-gold-border shadow-[var(--shadow-card)]'
                         }`}
                       >
-                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-forest-soft/30">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-sand/30">
                           <img
                             src={g.image_url}
                             alt={locale === 'en' ? g.name_en : g.name_bn}
-                            className="w-full h-full object-cover"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
                           />
                           {recommended && (
                             <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-[6px] text-[11px] font-semibold bg-gold text-midnight">
                               {t(locale, 'সুপারিশকৃত', 'Recommended')}
+                            </span>
+                          )}
+                          {active && (
+                            <span
+                              aria-label={t(locale, 'নির্বাচিত', 'Selected')}
+                              className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-forest text-ivory inline-flex items-center justify-center shadow"
+                            >
+                              <Check className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
                             </span>
                           )}
                         </div>
@@ -1107,6 +1135,39 @@ export function CustomTailoringConfigurator() {
                       </button>
                     </div>
                   )}
+                </div>
+
+                {/* Visual Measurement Guide Illustration */}
+                <div className="rounded-[14px] border border-gold-border/55 bg-ivory-surface p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                  <div className="md:col-span-5 bg-ivory rounded-[12px] border border-line/80 p-3 flex items-center justify-center">
+                    <img
+                      src="/assets/tailoring/craft-measurement-guide.svg"
+                      alt={t(locale, 'পোশাকের মাপ নেওয়ার নির্দেশিকা চিত্র', 'Garment measurement guide illustration')}
+                      className="w-full max-w-[260px] h-auto"
+                    />
+                  </div>
+                  <div className="md:col-span-7 space-y-2.5">
+                    <p className="text-xs font-semibold text-forest uppercase tracking-wider">
+                      {t(locale, 'মাপ নেওয়ার সহজ নির্দেশিকা', 'Quick Measuring Guide')}
+                    </p>
+                    <h3 className="font-serif text-lg font-semibold text-ink">
+                      {t(locale, 'নিখুঁত ফিটিংয়ের জন্য ফিতা সোজা রেখে মাপ নিন', 'Keep the measuring tape level and relaxed')}
+                    </h3>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-ink-muted leading-relaxed">
+                      <li>• <strong className="text-ink">{t(locale, 'বুক:', 'Chest:')}</strong> {t(locale, 'সবচেয়ে চওড়া অংশে সোজা মাপ।', 'Fullest part across chest.')}</li>
+                      <li>• <strong className="text-ink">{t(locale, 'কাঁধ:', 'Shoulder:')}</strong> {t(locale, 'পিছনে এক হাড় থেকে অন্য হাড়।', 'Bone edge to edge on back.')}</li>
+                      <li>• <strong className="text-ink">{t(locale, 'হাতা:', 'Sleeve:')}</strong> {t(locale, 'কাঁধের সেলাই থেকে কবজি।', 'Shoulder seam to wrist bone.')}</li>
+                      <li>• <strong className="text-ink">{t(locale, 'লম্বা:', 'Length:')}</strong> {t(locale, 'কাঁধের শীর্ষ থেকে নিচ পর্যন্ত।', 'Highest shoulder point to hem.')}</li>
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/measurement-guide')}
+                      className="text-xs font-semibold text-forest hover:underline inline-flex items-center gap-1 cursor-pointer pt-1"
+                    >
+                      {t(locale, 'বিস্তারিত মাপ গাইড খুলুন', 'Open Full Measurement Guide')}
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Template Fields */}

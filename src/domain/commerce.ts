@@ -162,6 +162,7 @@ export interface RmProductCardDto {
   total_stock: number;
   in_stock: boolean;
   primary_image: string;
+  secondary_image?: string;
   colors: Array<{ id: string; code: string; name_bn: string; name_en: string; hex: string }>;
   sizes: Array<'M' | 'L' | 'XL' | 'XXL' | 'XXXL'>;
   featured: boolean;

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   buildCtConsumptionRulesSeed,
   buildCtCountriesSeed,
@@ -43,6 +45,11 @@ function runPhase6Tests() {
   const variants = buildRmVariantsSeed();
 
   assert.equal(categories.length, 7, 'Must include all 7 readymade categories');
+  assert.equal(products.length, 28, 'Phase 07 requires 28 unique readymade designs (4 per category)');
+  for (const cat of categories) {
+    const count = products.filter((p) => p.category_slug === cat.slug).length;
+    assert.ok(count >= 4, `Category ${cat.slug} must have at least 4 unique designs, found ${count}`);
+  }
   const slugSet = new Set(products.map((p) => p.slug));
   assert.equal(slugSet.size, products.length, 'Every readymade design must have a unique slug');
   assert.deepEqual(
@@ -55,11 +62,25 @@ function runPhase6Tests() {
   assert.ok(variants.some((v) => v.stock_qty > 0), 'Should include available stock');
   const skuSet = new Set(variants.map((v) => v.sku));
   assert.equal(skuSet.size, variants.length, 'Every variant SKU must be unique');
-  assert.ok(colors.length >= 6);
+  assert.ok(colors.length >= 8);
   for (const img of images) {
     assert.ok(img.url.startsWith('/assets/'), `Expected verified local asset path, got ${img.url}`);
     assert.ok(!img.url.includes('http'), 'External hotlinked images are forbidden');
+    const diskPath = path.join(process.cwd(), 'public', img.url.replace(/^\/+/, ''));
+    assert.ok(fs.existsSync(diskPath), `Image asset missing on disk: ${diskPath}`);
   }
+
+  // Verify Phase 07 SOURCES.json manifest & WebP assets
+  const manifestPath = path.join(process.cwd(), 'public', 'assets', 'commerce', 'SOURCES.json');
+  assert.ok(fs.existsSync(manifestPath), 'SOURCES.json manifest must exist');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert.equal(manifest.total_optimized_assets, 19, 'Must record all 19 optimized WebP assets');
+  assert.equal(manifest.assets.length, 19);
+  for (const asset of manifest.assets) {
+    assert.equal(asset.format, 'webp');
+    assert.ok(fs.existsSync(path.join(process.cwd(), 'public', asset.public_path.replace(/^\/+/, ''))));
+  }
+  assert.ok(manifest.stock_api_research_note?.unsplash_napi, 'Must document stock API status honestly');
 
   // 2. Permanent Exclusions Guard
   const combinedText = JSON.stringify({ categories, products, images, variants });
