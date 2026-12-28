@@ -449,7 +449,7 @@ export function CommerceCheckoutSection() {
           {/* Verified Order Summary */}
           <aside className="lg:col-span-5 lg:sticky lg:top-[100px] rounded-[16px] border border-gold-border/60 bg-ivory-surface shadow-[var(--shadow-card)] overflow-hidden">
             <div className="bg-midnight text-ivory px-5 py-4">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-gold-light font-semibold">
+              <p className="text-xs uppercase tracking-[0.14em] text-gold-light font-semibold">
                 {t(locale, 'সার্ভার-যাচাইকৃত সারাংশ', 'VERIFIED ORDER SUMMARY')}
               </p>
             </div>
@@ -489,7 +489,7 @@ export function CommerceCheckoutSection() {
                           {quote.items.map((it, idx) => (
                             <li key={idx} className="py-3 flex justify-between gap-3 text-sm">
                               <div className="min-w-0">
-                                <span className="inline-block text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-forest-soft text-forest mb-1">
+                                <span className="inline-block text-xs font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-forest-soft text-forest mb-1">
                                   {it.item_type === 'READYMADE'
                                     ? t(locale, 'রেডিমেড', 'Readymade')
                                     : t(locale, 'কাস্টম', 'Custom')}
@@ -575,7 +575,7 @@ export function CommerceCheckoutSection() {
                       : t(locale, 'অর্ডার নিশ্চিত করুন', 'Confirm Order')}
                   </button>
 
-                  <p className="text-[11px] text-ink-muted flex items-start gap-1.5 leading-snug">
+                  <p className="text-xs text-ink-muted flex items-start gap-1.5 leading-snug">
                     <ShieldCheck className="w-4 h-4 text-forest shrink-0 mt-0.5" aria-hidden="true" />
                     {t(
                       locale,

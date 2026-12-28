@@ -353,7 +353,7 @@ export function HomePage() {
               </div>
               <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-forest">
+                  <p className="text-xs font-semibold tracking-[0.14em] uppercase text-forest">
                     {t(locale, 'তাৎক্ষণিক ক্রয়', 'READY TO WEAR')}
                   </p>
                   <h2 className="mt-1 font-serif text-2xl font-semibold text-ink">
@@ -388,7 +388,7 @@ export function HomePage() {
               </div>
               <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-gold-light">
+                  <p className="text-xs font-semibold tracking-[0.14em] uppercase text-gold-light">
                     {t(locale, '৭ ধাপে নিজ মাপে', '7-STEP BESPOKE')}
                   </p>
                   <h2 className="mt-1 font-serif text-2xl font-semibold text-ivory">
@@ -915,7 +915,7 @@ export function HomePage() {
                       </p>
                     </div>
                     <div className="text-xs sm:text-sm font-medium text-ink tabular-nums sm:text-right shrink-0">
-                      <p className="text-[11px] text-ink-muted mb-0.5">
+                      <p className="text-xs text-ink-muted mb-0.5">
                         {t(locale, 'হটলাইন', 'Hotline')}
                       </p>
                       <div className="flex flex-wrap sm:justify-end gap-x-2">

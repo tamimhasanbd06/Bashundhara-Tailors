@@ -178,7 +178,7 @@ export function SiteFooter({
               <button
                 type="button"
                 onClick={() => onNavigate('/terms')}
-                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] min-w-[44px] md:min-h-[34px] md:min-w-0 text-left cursor-pointer"
               >
                 {getDictText('nav', 'terms', locale)}
               </button>
@@ -204,13 +204,13 @@ export function SiteFooter({
               {BRAND_DIRECTORY.primaryNameBn} ({BRAND_DIRECTORY.englishName})
             </p>
             <p className="text-xs text-ivory/85">
-              এলাকা: {BRAND_DIRECTORY.verifiedAreaBn}
+              {t(locale, 'এলাকা:', 'Area:')} {BRAND_DIRECTORY.verifiedAreaBn}
             </p>
-            <p className="text-xs text-ivory/75">
+            <p className="text-xs text-ivory/80">
               {BRAND_DIRECTORY.formerOwnerNoteBn}।
             </p>
-            <p className="text-xs text-ivory/75">
-              {BRAND_DIRECTORY.tailoringScopeBn} · {BRAND_DIRECTORY.facebookPageNoteBn}:{' '}
+            <p className="text-xs text-ivory/80">
+              {BRAND_DIRECTORY.tailoringScopeBn} · {t(locale, BRAND_DIRECTORY.facebookPageNoteBn, 'Official Facebook Page (verification pending)')}:{' '}
               <a
                 href={BRAND_DIRECTORY.facebookPageUrl}
                 target="_blank"
@@ -230,14 +230,14 @@ export function SiteFooter({
               >
                 <p className="font-semibold text-ivory">{branch.labelBn}</p>
                 <p className="text-ivory/80 leading-relaxed">{branch.addressBn}</p>
-                <p className="text-ivory/90 tabular-nums pt-0.5">
-                  হটলাইন:{' '}
+                <p className="text-ivory/90 tabular-nums pt-0.5 flex flex-wrap items-center gap-x-1.5">
+                  <span>{t(locale, 'হটলাইন:', 'Hotline:')}</span>
                   {branch.hotlinesBn.map((phone, idx) => (
-                    <span key={phone}>
-                      {idx > 0 ? ' / ' : ''}
+                    <span key={phone} className="inline-flex items-center">
+                      {idx > 0 ? <span className="mr-1">/</span> : null}
                       <a
                         href={toTelHref(phone)}
-                        className="hover:underline text-gold-light whitespace-nowrap"
+                        className="hover:underline text-gold-light whitespace-nowrap inline-flex items-center min-h-[36px] md:min-h-0"
                       >
                         {phone}
                       </a>
@@ -248,7 +248,7 @@ export function SiteFooter({
             ))}
           </div>
 
-          <p className="text-xs text-ivory/70">{BRAND_DIRECTORY.alterationPolicyNoteBn}</p>
+          <p className="text-xs text-ivory/75">{BRAND_DIRECTORY.alterationPolicyNoteBn}</p>
         </div>
       </div>
 

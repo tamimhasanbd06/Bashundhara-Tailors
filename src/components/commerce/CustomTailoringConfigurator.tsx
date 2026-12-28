@@ -786,11 +786,11 @@ export function CustomTailoringConfigurator() {
                           ? 'bg-forest-soft text-forest border border-forest/30 cursor-pointer'
                           : clickable
                             ? 'bg-ivory text-ink-muted border border-line hover:border-forest cursor-pointer'
-                            : 'bg-ivory/50 text-ink-muted/50 border border-line/60 cursor-not-allowed'
+                            : 'bg-ivory/75 text-ink-muted border border-line/80 cursor-not-allowed opacity-90'
                     }`}
                   >
                     <span
-                      className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold ${
+                      className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-xs font-bold ${
                         isCurrent ? 'bg-gold text-midnight' : isDone ? 'bg-forest text-ivory' : 'bg-line/70 text-ink-muted'
                       }`}
                     >
@@ -885,7 +885,7 @@ export function CustomTailoringConfigurator() {
                           )}
                           <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between text-ivory">
                             <div>
-                              <p className="text-[11px] uppercase tracking-wider text-gold-light font-semibold inline-flex items-center gap-1">
+                              <p className="text-xs uppercase tracking-wider text-gold-light font-semibold inline-flex items-center gap-1">
                                 <Globe2 className="w-3 h-3" aria-hidden="true" />
                                 {c.code}
                               </p>
@@ -893,7 +893,7 @@ export function CustomTailoringConfigurator() {
                                 {locale === 'en' ? c.name_en : c.name_bn}
                               </h3>
                             </div>
-                            <span className="px-2.5 py-1 rounded-[6px] text-[11px] font-semibold bg-ivory/90 text-midnight tabular-nums">
+                            <span className="px-2.5 py-1 rounded-[6px] text-xs font-semibold bg-ivory/90 text-midnight tabular-nums">
                               {t(locale, `${c.fabric_count}টি কাপড়`, `${c.fabric_count} fabrics`)}
                             </span>
                           </div>
@@ -905,7 +905,7 @@ export function CustomTailoringConfigurator() {
                           <p className="mt-1.5 text-xs sm:text-sm text-ink-muted leading-relaxed">
                             {locale === 'en' ? c.summary_en : c.summary_bn}
                           </p>
-                          <p className="mt-auto pt-3 text-[11px] font-semibold text-gold-dark">
+                          <p className="mt-auto pt-3 text-xs font-semibold text-gold-dark">
                             {locale === 'en' ? c.specialty_en : c.specialty_bn}
                           </p>
                         </div>
@@ -972,7 +972,7 @@ export function CustomTailoringConfigurator() {
                           <div className="md:col-span-8 p-5 flex flex-col gap-3">
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div>
-                                <p className="text-[11px] font-mono text-ink-muted">{fab.code}</p>
+                                <p className="text-xs font-mono text-ink-muted">{fab.code}</p>
                                 <h3 className="font-serif text-xl font-semibold text-ink">
                                   {locale === 'en' ? fab.name_en : fab.name_bn}
                                 </h3>
@@ -1094,7 +1094,7 @@ export function CustomTailoringConfigurator() {
                             className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
                           />
                           {recommended && (
-                            <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-[6px] text-[11px] font-semibold bg-gold text-midnight">
+                            <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-[6px] text-xs font-semibold bg-gold text-midnight">
                               {t(locale, 'সুপারিশকৃত', 'Recommended')}
                             </span>
                           )}
@@ -1179,7 +1179,7 @@ export function CustomTailoringConfigurator() {
                         <h3 className="text-base font-semibold text-ink">
                           {locale === 'en' ? opt.label_en : opt.label_bn}
                         </h3>
-                        <p className="text-[11px] text-ink-muted">
+                        <p className="text-xs text-ink-muted">
                           {opt.required ? t(locale, 'আবশ্যক', 'Required') : t(locale, 'ঐচ্ছিক', 'Optional')}
                           {hiddenCount > 0 && (
                             <>
@@ -1226,10 +1226,10 @@ export function CustomTailoringConfigurator() {
                                   </span>
                                 )}
                               </div>
-                              <p className="text-[11px] text-ink-muted leading-snug">
+                              <p className="text-xs text-ink-muted leading-snug">
                                 {locale === 'en' ? val.description_en : val.description_bn}
                               </p>
-                              <div className="mt-auto pt-1 flex items-center justify-between text-[11px] tabular-nums">
+                              <div className="mt-auto pt-1 flex items-center justify-between text-xs tabular-nums">
                                 <span className="font-semibold text-forest">
                                   {val.extra_price_bdt > 0
                                     ? `+${formatMoneyLocale(val.extra_price_bdt, locale)}`
@@ -1489,7 +1489,7 @@ export function CustomTailoringConfigurator() {
             <div className="rounded-[16px] border border-gold-border/60 bg-ivory-surface shadow-[var(--shadow-card)] overflow-hidden">
               <div className="bg-midnight text-ivory px-5 py-3.5 flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.16em] text-gold-light font-semibold">
+                  <p className="text-xs uppercase tracking-[0.14em] text-gold-light font-semibold">
                     {t(locale, 'লাইভ অর্ডার সারাংশ', 'LIVE SUMMARY')}
                   </p>
                   <h3 className="font-serif text-base font-semibold mt-0.5">
@@ -1500,7 +1500,7 @@ export function CustomTailoringConfigurator() {
                       : t(locale, 'আপনার কাস্টম পোশাক', 'Your Bespoke Garment')}
                   </h3>
                 </div>
-                <span className="text-[10px] font-semibold text-gold-light whitespace-nowrap">
+                <span className="text-xs font-semibold text-gold-light whitespace-nowrap">
                   {priceIsEstimate
                     ? t(locale, 'আনুমানিক', 'Estimate')
                     : t(locale, 'যাচাইকৃত', 'Verified')}
@@ -1550,7 +1550,7 @@ export function CustomTailoringConfigurator() {
                 )}
 
                 {selectedOptionDetails.length > 0 && (
-                  <div className="border-t border-line/70 pt-2 space-y-1 text-[11px] text-ink-muted">
+                  <div className="border-t border-line/70 pt-2 space-y-1 text-xs text-ink-muted">
                     {selectedOptionDetails.map((o) => (
                       <div key={o.option_id} className="flex justify-between gap-2">
                         <span className="truncate">{locale === 'en' ? o.label_en : o.label_bn}</span>
@@ -1656,7 +1656,7 @@ export function CustomTailoringConfigurator() {
                   )}
                 </div>
 
-                <p className="text-[11px] text-ink-muted leading-snug pt-1">
+                <p className="text-xs text-ink-muted leading-snug pt-1">
                   {t(
                     locale,
                     'পেমেন্ট সিমুলেশন • ডেমো মূল্য। চূড়ান্ত মূল্য অর্ডার নিশ্চিতের সময় সার্ভার যাচাই করে।',
@@ -1682,7 +1682,7 @@ export function CustomTailoringConfigurator() {
         </button>
 
         <div className="text-center min-w-0 leading-tight">
-          <p className="text-[10px] text-ink-muted truncate">
+          <p className="text-xs text-ink-muted truncate">
             {priceIsEstimate ? t(locale, 'আনুমানিক', 'Est.') : t(locale, 'যাচাইকৃত', 'Verified')}
           </p>
           <p className="text-xs font-bold text-forest tabular-nums">

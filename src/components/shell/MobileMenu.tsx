@@ -208,7 +208,7 @@ export function MobileMenu({
                     >
                       <span className="block text-sm font-semibold leading-tight">{link.label}</span>
                       <span
-                        className={`block text-[11px] mt-0.5 ${
+                        className={`block text-xs mt-0.5 ${
                           active ? 'text-gold-light' : 'text-ink-muted'
                         }`}
                       >

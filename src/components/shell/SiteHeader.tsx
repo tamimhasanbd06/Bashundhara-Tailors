@@ -253,7 +253,7 @@ export function SiteHeader({
                 </div>
 
                 <div className="my-2 border-t border-line pt-2 space-y-0.5">
-                  <p className="px-3 pb-1 text-[11px] font-semibold text-ink-muted">
+                  <p className="px-3 pb-1 text-xs font-semibold text-ink-muted">
                     {t(locale, 'অ্যাকাউন্ট ও ড্যাশবোর্ড', 'Portals & Dashboards')}
                   </p>
                   {portalLinks.map((link) => {

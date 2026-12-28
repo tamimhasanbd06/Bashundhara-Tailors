@@ -155,7 +155,7 @@ export function CustomDatePicker({
         <div
           role="dialog"
           aria-label={`${label} — ক্যালেন্ডার`}
-          className="absolute z-40 mt-1 w-full min-w-[290px] max-w-[340px] rounded-[14px] border border-line bg-ivory-surface shadow-lg p-3 space-y-3"
+          className="absolute z-40 mt-1 w-full min-w-[min(290px,calc(100vw-2rem))] max-w-[340px] rounded-[14px] border border-line bg-ivory-surface shadow-lg p-3 space-y-3"
         >
           <div className="flex items-center justify-between gap-2">
             <button
@@ -179,7 +179,7 @@ export function CustomDatePicker({
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-ink-muted">
+          <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-ink-muted">
             {WEEKDAYS_BN.map((dayName) => (
               <div key={dayName} className="py-1">
                 {dayName}

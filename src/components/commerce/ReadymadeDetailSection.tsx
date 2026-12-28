@@ -645,7 +645,7 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
                   />
                 </button>
                 <div className="p-4 flex-1 flex flex-col">
-                  <p className="text-[11px] text-ink-muted">
+                  <p className="text-xs text-ink-muted">
                     {locale === 'en' ? item.category_name_en : item.category_name_bn}
                   </p>
                   <h3 className="mt-0.5 font-serif text-base font-semibold text-ink line-clamp-1">

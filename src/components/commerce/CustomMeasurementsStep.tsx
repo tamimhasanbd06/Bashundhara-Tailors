@@ -362,7 +362,7 @@ export function CustomMeasurementsStep({
                         className="text-left flex-1 min-w-0 cursor-pointer"
                       >
                         <p className="text-xs font-semibold text-ink truncate">{prof.label}</p>
-                        <p className="text-[11px] text-ink-muted tabular-nums">
+                        <p className="text-xs text-ink-muted tabular-nums">
                           {Object.keys(prof.values_in).length} {t(locale, 'টি মাপ', 'fields')} ·{' '}
                           {prof.unit.toUpperCase()}
                           {prof.notes ? ` · ${prof.notes}` : ''}
@@ -379,7 +379,7 @@ export function CustomMeasurementsStep({
                             onMeasurementsChange({ ...prof.values_in });
                             onSelectProfileId(prof.id);
                           }}
-                          className="w-8 h-8 rounded-[8px] border border-line bg-ivory-surface text-ink hover:border-forest inline-flex items-center justify-center cursor-pointer"
+                          className="w-10 h-10 rounded-[8px] border border-line bg-ivory-surface text-ink hover:border-forest inline-flex items-center justify-center cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -388,7 +388,7 @@ export function CustomMeasurementsStep({
                           disabled={savingProfile}
                           aria-label={t(locale, 'মুছে ফেলুন', 'Delete profile')}
                           onClick={() => void handleDeleteProfile(prof.id)}
-                          className="w-8 h-8 rounded-[8px] border border-line bg-ivory-surface text-red-700 hover:border-red-400 inline-flex items-center justify-center cursor-pointer"
+                          className="w-10 h-10 rounded-[8px] border border-line bg-ivory-surface text-red-700 hover:border-red-400 inline-flex items-center justify-center cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -507,7 +507,7 @@ export function CustomMeasurementsStep({
                       <Ruler className="w-3.5 h-3.5 text-gold-dark" aria-hidden="true" />
                       {locale === 'en' ? field.label_en : field.label_bn}
                     </label>
-                    <span className="text-[11px] text-ink-muted tabular-nums">
+                    <span className="text-xs text-ink-muted tabular-nums">
                       {minDisp}–{maxDisp} {unit}
                     </span>
                   </div>

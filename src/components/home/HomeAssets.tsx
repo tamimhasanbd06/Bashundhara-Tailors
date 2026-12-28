@@ -108,7 +108,7 @@ export function ProductSpriteTile({
             {alt}
           </span>
           <span
-            className={`text-[11px] font-medium ${
+            className={`text-xs font-medium ${
               dark ? 'text-gold-light' : 'text-ink-muted'
             }`}
           >

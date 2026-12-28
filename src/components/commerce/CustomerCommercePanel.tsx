@@ -128,18 +128,18 @@ export function CustomerCommercePanel() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="text-sm font-semibold text-ink">{p.label}</p>
-                        <p className="text-[11px] text-ink-muted uppercase">{p.garment_type_id.replace('CTG-', '')}</p>
+                        <p className="text-xs text-ink-muted uppercase">{p.garment_type_id.replace('CTG-', '')}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => void handleDeleteProfile(p.id)}
                         aria-label={t(locale, 'প্রোফাইল মুছুন', 'Delete profile')}
-                        className="w-8 h-8 rounded-[6px] text-red-700 hover:bg-red-50 inline-flex items-center justify-center cursor-pointer"
+                        className="w-10 h-10 rounded-[8px] text-red-700 hover:bg-red-50 inline-flex items-center justify-center cursor-pointer shrink-0"
                       >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
-                    <div className="flex flex-wrap gap-1.5 text-[11px] tabular-nums">
+                    <div className="flex flex-wrap gap-1.5 text-xs tabular-nums">
                       {Object.entries(p.values_in).map(([k, v]) => (
                         <span key={k} className="px-2 py-0.5 rounded bg-ivory-surface border border-line">
                           {k}: {v}"

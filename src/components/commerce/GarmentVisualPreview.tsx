@@ -350,7 +350,7 @@ export function GarmentVisualPreview({
 
   return (
     <div className="rounded-[14px] border border-gold-border/50 bg-ivory overflow-hidden">
-      <div className="px-4 py-2.5 border-b border-line/70 flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+      <div className="px-4 py-2.5 border-b border-line/70 flex items-center justify-between gap-2 text-xs text-ink-muted">
         <span className="font-semibold text-forest">
           {t(locale, 'চিত্রিত প্রাক্‌দর্শন', 'Illustrative Preview')}
         </span>
@@ -390,7 +390,7 @@ export function GarmentVisualPreview({
         </svg>
       </div>
 
-      <p className="px-3.5 py-2 border-t border-line/70 text-[10px] text-ink-muted text-center leading-snug">
+      <p className="px-3.5 py-2 border-t border-line/70 text-xs text-ink-muted text-center leading-snug">
         {t(
           locale,
           'নকশার ধারণা বোঝাতে চিত্রিত স্কেচ — এটি বাস্তব আলোকচিত্র নয়।',

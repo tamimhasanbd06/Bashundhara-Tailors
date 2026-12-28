@@ -48,9 +48,9 @@ export function TailorAssetImage({
       >
         <ImageOff className="w-6 h-6 text-forest/70" aria-hidden="true" />
         <span className="text-xs font-medium text-ink">ছবি আসছে</span>
-        <span className="text-[11px] text-ink-muted line-clamp-1">{resolvedTitle}</span>
+        <span className="text-xs text-ink-muted line-clamp-1">{resolvedTitle}</span>
         {resolvedCategory && (
-          <span className="text-[11px] text-ink-subtle">{resolvedCategory}</span>
+          <span className="text-xs text-ink-subtle">{resolvedCategory}</span>
         )}
       </div>
     );
@@ -68,7 +68,7 @@ export function TailorAssetImage({
         className={`bt-img-zoom w-full h-full object-cover ${imgClassName}`}
       />
       {shouldShowSample && (
-        <span className="absolute bottom-2.5 right-2.5 bg-obsidian/80 text-ivory text-[11px] font-medium px-2.5 py-1 rounded-[6px] tracking-wide">
+        <span className="absolute bottom-2.5 right-2.5 bg-obsidian/80 text-ivory text-xs font-medium px-2.5 py-1 rounded-[6px] tracking-wide">
           নমুনা
         </span>
       )}

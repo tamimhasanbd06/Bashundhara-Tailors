@@ -138,7 +138,7 @@ export function FaqPageSection({ onNavigate }: { onNavigate: (to: string) => voi
                   className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left min-h-[56px] hover:bg-forest-soft/40 transition-colors cursor-pointer"
                 >
                   <div className="space-y-1">
-                    <span className="inline-block text-[11px] font-medium text-forest">
+                    <span className="inline-block text-xs font-medium text-forest">
                       {item.topicLabelBn}
                     </span>
                     <span className="block font-semibold text-base text-ink leading-snug">

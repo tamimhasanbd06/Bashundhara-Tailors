@@ -8,12 +8,14 @@
   --color-ink-muted: #57534e;
   --color-ink-subtle: #78716c;
   --color-obsidian: #111613;
+  --color-midnight: #0b221a;
   --color-midnight-forest: #0b221a;
   --color-forest: #0f3d2e;
   --color-forest-hover: #09291f;
   --color-forest-soft: #e6eee9;
   --color-gold: #b8924a;
-  --color-gold-hover: #9c7735;
+  --color-gold-dark: #7c5c20;
+  --color-gold-hover: #7c5c20;
   --color-gold-border: #c8b89a;
   --color-gold-light: #e5cf9c;
   --color-line: #dfd3be;
@@ -36,7 +38,7 @@
   --color-midnight-forest: #0b221a;
   --color-secondary: #57534e;
   --color-accent: #b8924a;
-  --color-accent-hover: #9c7735;
+  --color-accent-hover: #7c5c20;
   --color-surface: #faf6f0;
   --color-bg: #f5efe6;
   --color-bg-sand: #ede3d2;

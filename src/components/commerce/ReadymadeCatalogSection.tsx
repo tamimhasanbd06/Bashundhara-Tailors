@@ -409,7 +409,7 @@ export function ReadymadeCatalogSection({
         </div>
 
         {/* Search, Sort & Filter Trigger Bar */}
-        <div className="mt-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="mt-5 flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div className="relative flex-1 max-w-md">
               <Search
@@ -752,7 +752,7 @@ export function ReadymadeCatalogSection({
                   </div>
 
                   <div className="p-4 sm:p-5 flex-1 flex flex-col">
-                    <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
+                    <div className="flex items-center gap-1.5 text-xs text-ink-muted">
                       <span>{locale === 'en' ? item.category_name_en : item.category_name_bn}</span>
                       {item.badge_bn && (
                         <>
@@ -792,7 +792,7 @@ export function ReadymadeCatalogSection({
                           />
                         ))}
                       </div>
-                      <span className="text-[11px] text-ink-muted tabular-nums">
+                      <span className="text-xs text-ink-muted tabular-nums">
                         {item.sizes.join(' / ')}
                       </span>
                     </div>
@@ -803,7 +803,7 @@ export function ReadymadeCatalogSection({
                           {priceText}
                         </p>
                         <p
-                          className={`text-[11px] font-medium ${
+                          className={`text-xs font-medium ${
                             item.in_stock ? 'text-ink-muted' : 'text-red-700'
                           }`}
                         >

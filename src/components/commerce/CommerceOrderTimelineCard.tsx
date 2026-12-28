@@ -53,7 +53,7 @@ export function CommerceOrderTimelineCard({
           return (
             <li
               key={stage}
-              className={`rounded-[10px] border px-2 py-2 text-center text-[11px] font-semibold flex flex-col items-center gap-1 ${
+              className={`rounded-[10px] border px-2 py-2 text-center text-xs font-semibold flex flex-col items-center gap-1 ${
                 active
                   ? stage === 'measurement_pending'
                     ? 'bg-amber-700 text-ivory border-amber-700'
@@ -64,7 +64,7 @@ export function CommerceOrderTimelineCard({
               }`}
             >
               <span
-                className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] ${
+                className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-xs ${
                   active ? 'bg-gold text-midnight' : done ? 'bg-forest text-ivory' : 'bg-line/70 text-ink-muted'
                 }`}
               >
@@ -97,7 +97,7 @@ export function CommerceOrderTimelineCard({
           {items.map((item) => (
             <li key={item.id} className="py-2.5 flex justify-between gap-3">
               <div className="min-w-0">
-                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-ivory border border-line text-forest mr-2">
+                <span className="text-xs font-semibold uppercase px-1.5 py-0.5 rounded bg-ivory border border-line text-forest mr-2">
                   {item.item_type}
                 </span>
                 {item.readymade_snapshot ? (
@@ -117,12 +117,12 @@ export function CommerceOrderTimelineCard({
                       ({item.custom_snapshot.required_yards} yd)
                     </span>
                     {item.custom_snapshot.measurement_status === 'pending_showroom' && (
-                      <p className="text-[11px] font-medium text-amber-800 mt-0.5">
+                      <p className="text-xs font-medium text-amber-800 mt-0.5">
                         {t(locale, 'শোরুম মাপ অপেক্ষমাণ · আনুমানিক মূল্য', 'Pending showroom measurement · Estimated price')}
                       </p>
                     )}
                     {item.custom_snapshot.measurement_status === 'staff_approved' && (
-                      <p className="text-[11px] font-medium text-forest mt-0.5">
+                      <p className="text-xs font-medium text-forest mt-0.5">
                         {t(locale, 'মাপ অনুমোদিত · চূড়ান্ত মূল্য নিশ্চিত', 'Measurements staff-approved · Final price confirmed')}
                       </p>
                     )}
@@ -135,7 +135,7 @@ export function CommerceOrderTimelineCard({
                   {formatMoneyLocale(item.line_total_bdt, locale)}
                 </span>
                 {item.custom_snapshot?.price_is_estimate && (
-                  <p className="text-[10px] font-medium text-amber-800">
+                  <p className="text-xs font-medium text-amber-800">
                     {t(locale, 'আনুমানিক', 'Estimate')}
                   </p>
                 )}

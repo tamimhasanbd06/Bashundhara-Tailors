@@ -324,15 +324,15 @@ export function LoginPageSection({
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <a href="/login/admin" className="text-forest underline underline-offset-4 hover:text-forest-hover">
+            <a href="/login/admin" className="text-forest underline underline-offset-4 hover:text-forest-hover py-1">
               {t(locale, 'অ্যাডমিন পোর্টাল', 'Admin Login')}
             </a>
-            <span className="text-line-strong">/</span>
-            <a href="/login/employee" className="text-forest underline underline-offset-4 hover:text-forest-hover">
+            <span className="text-ink-muted" aria-hidden="true">/</span>
+            <a href="/login/employee" className="text-forest underline underline-offset-4 hover:text-forest-hover py-1">
               {t(locale, 'এমপ্লয়ি পোর্টাল', 'Employee Login')}
             </a>
-            <span className="text-line-strong">/</span>
-            <a href="/login/customer" className="text-forest underline underline-offset-4 hover:text-forest-hover">
+            <span className="text-ink-muted" aria-hidden="true">/</span>
+            <a href="/login/customer" className="text-forest underline underline-offset-4 hover:text-forest-hover py-1">
               {t(locale, 'কাস্টমার পোর্টাল', 'Customer Login')}
             </a>
           </div>
@@ -442,8 +442,8 @@ export function LoginPageSection({
           <section className="space-y-4">
             <h2 className="font-display text-xl font-semibold text-ink">দ্রুত গ্রাহক হিসেবে প্রবেশ (Demo)</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {customerCards.map((opt) => {
-                const key = `${opt.role}-${opt.customerId ?? ''}`;
+              {customerCards.map((opt, idx) => {
+                const key = `${opt.role}-${opt.customerId ?? ''}-${opt.titleBn}-${idx}`;
                 const isCurrent =
                   session.role === 'customer' && session.customerId === opt.customerId;
                 return (
@@ -477,8 +477,8 @@ export function LoginPageSection({
               দ্রুত দপ্তর ও কর্মী হিসেবে প্রবেশ (Demo)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {staffCards.map((opt) => {
-                const key = `${opt.role}-${opt.customerId ?? ''}`;
+              {staffCards.map((opt, idx) => {
+                const key = `${opt.role}-${opt.customerId ?? ''}-${opt.titleBn}-${idx}`;
                 const isCurrent = session.role === opt.role;
                 return (
                   <button
