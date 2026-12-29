@@ -143,7 +143,7 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-40 bg-ivory-surface/96 backdrop-blur-md border-b border-gold-border/55 shadow-[0_1px_12px_-6px_rgba(11,34,26,0.14)] no-print">
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 min-h-[60px] lg:min-h-[var(--header-height)] py-1.5 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
+      <div className="max-w-[var(--container-max-width)] mx-auto px-3 sm:px-6 lg:px-10 min-h-[56px] lg:min-h-[var(--header-height)] py-1 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
         {/* বাঁয়ে: মোবাইল মেনু বোতাম + রেসপন্সিভ লোগো */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
           <button

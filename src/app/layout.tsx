@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const jsonLd = buildLocalBusinessJsonLd();
 
   return (
-    <html lang="bn">
+    <html lang="bn" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/assets/brand-logo.webp" type="image/webp" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />

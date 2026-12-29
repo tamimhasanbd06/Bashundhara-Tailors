@@ -8,6 +8,7 @@ import { GET as readymadeDetailGET } from '../../app/api/commerce/readymade/[slu
 import { GET as customTailoringGET } from '../../app/api/commerce/custom-tailoring/route';
 import { GET as invoiceGET } from '../../app/api/commerce/orders/[id]/invoice/route';
 import { POST as orderPOST } from '../../app/api/commerce/orders/route';
+import { POST as paymentPOST } from '../../app/api/commerce/payments/route';
 import { resetStorageModeForTests } from '../../server/jsonDb';
 
 async function main() {
@@ -81,9 +82,61 @@ async function main() {
     );
     assert.equal(invRes.status, 401);
 
-    // 6. Temporary demo checkout works without EROFS and flags ephemeral persistence honestly
+    // 6. Mandatory payment gate rejects unpaid direct order confirmation (402)
     const inStockVariant = detail.variants.find((v: { stock_qty: number }) => v.stock_qty > 0);
     assert.ok(inStockVariant, 'Expected at least one in-stock variant');
+    const unpaidRes = await orderPOST(
+      new NextRequest('http://127.0.0.1:3000/api/commerce/orders', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          host: '127.0.0.1:3000',
+          origin: 'http://127.0.0.1:3000',
+        },
+        body: JSON.stringify({
+          customer_name: 'Vercel Parity Test',
+          customer_phone: '01711223344',
+          delivery_method: 'pickup',
+          payment_method: 'bkash',
+          readymade_items: [{ variant_id: inStockVariant.id, qty: 1 }],
+          idempotency_key: 'vercel-parity-unpaid-test',
+        }),
+      }),
+    );
+    assert.equal(unpaidRes.status, 402);
+
+    // 6b. Complete simulated payment intent first, then confirm order (201)
+    const piRes = await paymentPOST(
+      new NextRequest('http://127.0.0.1:3000/api/commerce/payments', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-requested-with': 'bt-test' },
+        body: JSON.stringify({
+          action: 'create',
+          provider: 'bkash',
+          delivery_method: 'pickup',
+          readymade_items: [{ variant_id: inStockVariant.id, qty: 1 }],
+          idempotency_key: 'vercel-parity-pi-1',
+        }),
+      }),
+    );
+    assert.equal(piRes.status, 201);
+    const piData = await piRes.json();
+    const verifyRes = await paymentPOST(
+      new NextRequest('http://127.0.0.1:3000/api/commerce/payments', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-requested-with': 'bt-test' },
+        body: JSON.stringify({
+          action: 'verify',
+          provider: 'bkash',
+          payment_id: piData.payment.payment_id,
+          outcome: 'success',
+        }),
+      }),
+    );
+    assert.equal(verifyRes.status, 200);
+    const verifiedPi = await verifyRes.json();
+    assert.equal(verifiedPi.payment.status, 'SIMULATED_SUCCESS');
+
     const orderRes = await orderPOST(
       new NextRequest('http://127.0.0.1:3000/api/commerce/orders', {
         method: 'POST',
@@ -96,7 +149,8 @@ async function main() {
           customer_name: 'Vercel Parity Test',
           customer_phone: '01711223344',
           delivery_method: 'pickup',
-          payment_method: 'bkash_sim',
+          payment_method: 'bkash',
+          payment_intent_id: piData.payment.payment_id,
           readymade_items: [{ variant_id: inStockVariant.id, qty: 1 }],
           idempotency_key: 'vercel-parity-test-1',
         }),
@@ -107,6 +161,8 @@ async function main() {
     assert.equal(orderPayload.persistence_mode, 'ephemeral_memory_demo');
     assert.equal(orderPayload.durable_storage, false);
     assert.equal(orderPayload.order.is_payment_simulation, true);
+    assert.equal(orderPayload.order.payment_status, 'SIMULATED_SUCCESS');
+    assert.equal(orderPayload.order.payment_id, piData.payment.payment_id);
 
     // 7. No private JSON files leaked into public/
     const publicDir = path.resolve(process.cwd(), 'public');

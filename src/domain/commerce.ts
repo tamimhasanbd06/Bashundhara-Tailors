@@ -472,6 +472,46 @@ export interface CommerceOrderStatusEntry {
   created_at: string;
 }
 
+export type PaymentProviderId =
+  | 'sslcommerz'
+  | 'bank_transfer'
+  | 'bkash'
+  | 'nagad'
+  | 'rocket'
+  | 'upay'
+  | 'cash';
+
+export type PaymentLifecycleStatus =
+  | 'PAYMENT_PENDING'
+  | 'PROCESSING'
+  | 'SIMULATED_SUCCESS'
+  | 'FAILED'
+  | 'CANCELLED'
+  | 'EXPIRED'
+  | 'VERIFIED_PAID'
+  | 'REFUNDED';
+
+export interface CommercePaymentRecord {
+  payment_id: string;
+  order_ref: string | null;
+  customer_ref: string | null;
+  provider: PaymentProviderId;
+  payment_method: PaymentProviderId;
+  bank_code?: string;
+  amount_bdt: number;
+  currency: 'BDT';
+  payment_mode: 'simulation' | 'live';
+  status: PaymentLifecycleStatus;
+  transaction_ref: string;
+  idempotency_key: string;
+  verification_status: 'simulated' | 'unverified' | 'verified';
+  payload_fingerprint: string;
+  failure_reason?: string;
+  created_at: string;
+  updated_at: string;
+  _version?: number;
+}
+
 export interface CommerceOrder {
   id: string;
   order_no: string;
@@ -481,8 +521,16 @@ export interface CommerceOrder {
   customer_email: string;
   delivery_method: 'pickup' | 'courier_narayanganj' | 'courier_bd';
   delivery_address: string;
-  payment_method: 'cash_on_delivery' | 'bkash_sim' | 'nagad_sim' | 'bank_sim';
-  payment_status: 'unpaid' | 'partial' | 'paid';
+  payment_method:
+    | PaymentProviderId
+    | 'cash_on_delivery'
+    | 'bkash_sim'
+    | 'nagad_sim'
+    | 'bank_sim';
+  payment_status: 'unpaid' | 'partial' | 'paid' | PaymentLifecycleStatus;
+  payment_id?: string;
+  transaction_ref?: string;
+  payment_mode?: 'simulation' | 'live';
   is_payment_simulation: true;
   subtotal_bdt: number;
   discount_bdt: number;

@@ -105,6 +105,30 @@
     outline: 2.5px solid #b8924a;
     outline-offset: 3px;
   }
+
+  /* Bengali conjunct protection: avoid clipping or negative letter spacing */
+  html[lang="bn"] h1,
+  html[lang="bn"] h2,
+  html[lang="bn"] h3,
+  html[lang="bn"] .bt-hero-title {
+    letter-spacing: 0;
+    line-height: 1.32;
+  }
+
+  /* Safe-area spacing utilities for notched mobile viewports */
+  .bt-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .bt-pb-bottom-nav {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 768px) {
+    .bt-pb-bottom-nav {
+      padding-bottom: 0;
+    }
+  }
 }
 
 @layer components {

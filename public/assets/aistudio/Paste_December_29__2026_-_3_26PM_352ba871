@@ -1,0 +1,1160 @@
+# PHASE 09B — MOBILE-FIRST LUXURY COMMERCE, MANDATORY PAYMENT, SIMPLIFIED LOGIN & COMPLETE BILINGUAL SYSTEM
+
+PROJECT: Bashundhara Fabrics & Tailors
+ENVIRONMENT: Google Antigravity
+
+Act as a principal mobile commerce UX designer, senior Next.js engineer, payment integration architect and internationalization specialist.
+
+Continue from the existing project and Phase 09A deployment recovery.
+
+The previous Phase 08C project-wide UI/UX improvements have already been implemented.
+
+Preserve those improvements and apply the same quality standards to all new and modified functionality.
+
+This phase contains four primary objectives:
+
+1. Mandatory payment before order confirmation.
+2. Professional mobile application-like shopping experience.
+3. Simplified role-based login interface.
+4. Complete Bengali-first bilingual experience.
+
+Implement actual working code and verify everything through browser testing.
+
+==================================================
+01. PROJECT DISCOVERY & PRESERVATION
+==================================================
+
+Scan:
+
+- Existing navigation
+- Shared UI components
+- Responsive architecture
+- Authentication system
+- Existing login forms
+- Session management
+- Customer, employee and admin roles
+- Shopping bag
+- Checkout
+- Commerce checkout
+- Payment simulation
+- Order management
+- Measurement approval workflow
+- Translation dictionaries
+- Language switching
+- Existing Phase 09A deployment compatibility changes
+
+Preserve:
+
+- Forest green
+- Midnight forest #0B221A
+- Champagne gold #B8924A
+- Warm ivory
+- Existing luxury design tokens
+- Approved photography
+- Shared 1400px desktop container
+- Existing application routes
+- Existing APIs
+- Authentication and RBAC
+- Business logic
+- Measurement privacy
+- Existing permanent exclusions
+
+Do not introduce Supabase or another external database.
+
+Do not activate real payment gateways.
+
+==================================================
+02. MANDATORY PAYMENT BEFORE ORDER CONFIRMATION
+==================================================
+
+No customer may complete a purchase or receive a confirmed purchase order without successfully completing the required payment process.
+
+Apply this rule consistently to:
+
+- Readymade Buy Now
+- Shopping Bag checkout
+- Cart checkout
+- Custom tailoring checkout
+- Existing commerce checkout
+- All alternative purchase entry points
+
+Customers may enter checkout and review their information before payment.
+
+However, final purchase confirmation must remain blocked until successful payment verification or explicitly labeled demo payment success.
+
+Do not allow payment bypass using:
+
+- Direct URL navigation
+- Page refresh
+- Browser storage changes
+- Client-supplied payment status
+- Query parameters
+- Manipulated totals
+- Duplicate requests
+- Alternative checkout endpoints
+
+Enforce payment eligibility on the server.
+
+Preserve the existing showroom measurement workflow.
+
+Orders awaiting showroom measurements may exist only as measurement requests or pending quotations.
+
+They must not become confirmed purchases until measurements are approved, the final price is accepted and payment is completed.
+
+==================================================
+03. SUPPORTED PAYMENT METHODS
+==================================================
+
+Implement a professional payment-selection interface supporting four primary payment groups.
+
+A. SSLCOMMERZ
+
+Display:
+
+- SSLCOMMERZ payment option
+- Appropriate payment illustration or approved branding
+- Payment description
+- Payable amount
+- Continue to Payment action
+
+Current behavior:
+
+- Use internal simulation only.
+- Do not redirect to a real gateway.
+- Do not call sandbox or production payment endpoints.
+- Do not collect real card details.
+
+B. DIRECT BANK TRANSFER
+
+Display:
+
+- Bank transfer selection
+- Bank selection where configured
+- Transfer amount
+- Demo reference number
+- Payment summary
+- Simulate Bank Payment action
+
+Do not invent real bank account details.
+
+Prepare configuration for future bank information and verified transaction processing.
+
+C. MOBILE BANKING
+
+Provide separate selectable cards for:
+
+- bKash
+- Nagad
+- Rocket
+- Upay
+
+Display correct provider identity using approved assets or accessible text.
+
+Each provider must support:
+
+- Selected state
+- Payment amount
+- Demo transaction reference
+- Processing state
+- Success state
+- Failed state
+- Retry action
+- Cancellation
+
+Do not collect real mobile banking PINs, OTPs, confidential account details or provider passwords.
+
+D. CASH PAYMENT
+
+Provide a dedicated Cash Payment option.
+
+Cash payment means direct cash settlement, not Cash on Delivery.
+
+For demonstration:
+
+- Simulate cash receipt.
+- Record an explicitly simulated cash transaction.
+- Show a demo cash receipt.
+
+For future live mode:
+
+- Require authorized cashier or staff confirmation of received cash.
+- Never allow customers to self-confirm actual cash receipt.
+- Keep purchases unconfirmed until cash is verified.
+
+==================================================
+04. PAYMENT SIMULATION ARCHITECTURE
+==================================================
+
+Create a modular provider-based payment architecture compatible with the existing project.
+
+Suggested shared interface:
+
+- createPaymentIntent()
+- initiatePayment()
+- verifyPayment()
+- getPaymentStatus()
+- handleCallback()
+- handleWebhook()
+- cancelPayment()
+- refundPayment()
+
+Implement a dedicated simulation provider.
+
+Keep future real providers separate and disabled.
+
+Prepare provider adapters for:
+
+- SSLCOMMERZ
+- Bank Transfer
+- bKash
+- Nagad
+- Rocket
+- Upay
+- Cash
+
+Use project-compatible environment configuration such as:
+
+PAYMENT_MODE=simulation
+ENABLE_LIVE_PAYMENTS=false
+
+Default to simulation.
+
+Future live payment mode must fail safely if credentials, provider implementation or required verification are missing.
+
+Never silently replace failed real payments with simulated success.
+
+Never make real gateway requests in simulation mode.
+
+Add clearly visible bilingual demo payment notices.
+
+Use separate payment statuses such as:
+
+- PAYMENT_PENDING
+- PROCESSING
+- SIMULATED_SUCCESS
+- FAILED
+- CANCELLED
+- EXPIRED
+- VERIFIED_PAID
+- REFUNDED
+
+Keep SIMULATED_SUCCESS separate from real VERIFIED_PAID.
+
+Suggested payment record fields:
+
+- Payment ID
+- Order or quotation reference
+- Customer reference
+- Provider
+- Payment method
+- Amount
+- Currency
+- Payment mode
+- Payment status
+- Transaction reference
+- Idempotency key
+- Created timestamp
+- Updated timestamp
+- Verification status
+
+Adapt to existing project architecture.
+
+Use server-generated references and authoritative amounts.
+
+Prevent duplicate payment completion and duplicate orders.
+
+If Vercel currently lacks persistent shared storage, clearly distinguish temporary demonstrations from durable transaction records.
+
+Do not claim financial data is permanently stored when it is not.
+
+==================================================
+05. FUTURE API INTEGRATION READINESS
+==================================================
+
+Prepare a secure configuration structure for future payment credentials.
+
+Use .env.example placeholders only.
+
+Do not expose provider secrets through NEXT_PUBLIC variables.
+
+Do not invent unsupported API credentials or fake provider endpoints.
+
+Document future requirements for:
+
+- Merchant credentials
+- Provider enablement
+- Gateway initialization
+- Success callbacks
+- Failure callbacks
+- Cancellation callbacks
+- IPN and webhook handling
+- Transaction validation
+- Amount verification
+- Currency verification
+- Customer/order reconciliation
+- Refund support
+- Idempotency
+
+For future SSLCOMMERZ integration, require server-side Order Validation API verification and appropriate IPN processing.
+
+Never mark real payments successful solely from a browser redirect.
+
+Keep provider-specific implementations modular so future integration does not require redesigning checkout.
+
+==================================================
+06. PREMIUM PAYMENT UI/UX
+==================================================
+
+Create a professional, uncluttered payment experience.
+
+Include:
+
+- Order summary
+- Product summary
+- Selected garment information
+- Selected fabric and customization
+- Subtotal
+- Discount
+- Delivery fee
+- Applicable taxes
+- Final payable amount
+- Payment method cards
+- Selected payment indicator
+- Secure payment messaging
+- Clearly labeled demo mode
+- Processing animation
+- Success screen
+- Failure screen
+- Retry action
+- Transaction reference
+- Printable demo receipt
+
+Use BDT currency formatting consistently.
+
+On desktop:
+
+- Two-column checkout.
+- Clear payment selection area.
+- Sticky order summary where appropriate.
+
+On mobile:
+
+- Single-column flow.
+- Compact payment cards.
+- Expandable order details.
+- Sticky bottom payment button.
+- Large, accessible touch targets.
+- No content hidden behind sticky controls.
+
+Prevent repeated submission while processing.
+
+==================================================
+07. MOBILE-FIRST APPLICATION EXPERIENCE
+==================================================
+
+MOBILE DEVICES ARE THE PRIMARY PRIORITY.
+
+Transform the responsive website into a professional mobile commerce experience comparable in usability to established shopping applications such as Daraz and Amazon.
+
+Use their familiar navigation and shopping patterns as usability references.
+
+Do not copy their branding, proprietary assets or exact interface.
+
+Preserve Bashundhara Fabrics & Tailors' independent luxury visual identity.
+
+This must remain compatible with the existing Next.js website.
+
+Do not rewrite the application into a separate native framework.
+
+Focus on fast navigation, intuitive shopping, comfortable touch interaction and one-handed usability.
+
+==================================================
+08. MOBILE HEADER
+==================================================
+
+Create a compact, refined mobile app-like header.
+
+Include where appropriate:
+
+- Clear brand logo
+- Back navigation on internal pages
+- Search
+- Language switch
+- Shopping bag indicator
+- Account access
+- Contextual page title
+
+Avoid overcrowding.
+
+Avoid multiple oversized stacked headers.
+
+Prevent sticky headers from consuming excessive screen space.
+
+Use a compact announcement bar only when useful.
+
+Use correct safe-area spacing.
+
+Preserve visible content when the browser address bar changes height.
+
+Maintain existing desktop and tablet header quality.
+
+==================================================
+09. FIXED MOBILE BOTTOM NAVIGATION
+==================================================
+
+Implement a professional mobile-only bottom navigation with five primary destinations.
+
+1. Home
+2. Readymade
+3. Custom Tailoring
+4. Shopping Bag
+5. Account
+
+Bengali labels:
+
+- হোম
+- রেডিমেড
+- পোশাক বানান
+- ব্যাগ
+- অ্যাকাউন্ট
+
+English labels:
+
+- Home
+- Readymade
+- Tailoring
+- Bag
+- Account
+
+Requirements:
+
+- Fixed bottom positioning
+- Appropriate safe-area support
+- Clear premium icons
+- Selected route indication
+- Live cart count
+- Readable labels
+- Accessible touch targets
+- Smooth transitions
+- Correct active route on nested pages
+- No overlapping page content
+- Respect mobile keyboard visibility
+- Preserve scroll position where appropriate
+
+Avoid conflicts with sticky Buy Now, checkout and payment actions.
+
+On transactional screens, replace or temporarily collapse bottom navigation when a dedicated sticky action bar is more appropriate.
+
+Do not display multiple competing fixed bottom bars.
+
+==================================================
+10. MOBILE PRODUCT DISCOVERY
+==================================================
+
+Optimize the entire readymade and fabric experience.
+
+Implement or refine:
+
+- Compact category navigation
+- Horizontally scrollable category tabs
+- Responsive two-column product grids where content fits
+- Adaptive single-column fallback for narrow screens
+- Premium product photography
+- Touch swipe galleries
+- Accessible fullscreen image zoom
+- Mobile-friendly filters
+- Bottom-sheet sorting
+- Active filter chips
+- Clear filters
+- Quick View
+- Product availability
+- Color swatches
+- Size selection
+- Sticky Add to Bag and Buy Now
+- Recently viewed items only where already supported
+
+Ensure product names, prices, currency, sizes and stock information are readable.
+
+Never hide essential product information solely behind hover interactions.
+
+Maintain stable card dimensions.
+
+Avoid accidental navigation while swiping.
+
+==================================================
+11. MOBILE CUSTOM TAILORING EXPERIENCE
+==================================================
+
+Refine all seven customization steps for mobile.
+
+Provide:
+
+- Compact progress indicator
+- Clear step title
+- Current step count
+- Previous and Next actions
+- Swipe-friendly fabric gallery
+- Selectable garment cards
+- Visual option cards
+- Interactive garment preview
+- Expandable live price summary
+- Measurement guides
+- Large numeric inputs
+- Comfortable unit selection
+- Sticky Continue button
+- Configuration review
+- Editable selections
+
+Prevent the garment preview from occupying excessive vertical space.
+
+Allow users to review selections without losing progress.
+
+Keep all measurement instructions readable.
+
+Support:
+
+- New measurements
+- Saved profiles
+- Showroom measurement
+
+Maintain server-side compatibility rules and pricing validation.
+
+==================================================
+12. MOBILE DASHBOARD EXPERIENCE
+==================================================
+
+Apply mobile-first design to:
+
+- Customer dashboard
+- Admin dashboard
+- Employee dashboard
+- Order management
+- Measurement management
+- Product management
+- Fabric management
+- Stock management
+- Production management
+- Profile and address management
+
+Implement:
+
+- Responsive navigation
+- Compact dashboard cards
+- Accessible action menus
+- Filter drawers
+- Mobile-friendly forms
+- Clear status indicators
+- Responsive tables
+- Card-based record views where appropriate
+- Scrollable tables only where structurally necessary
+- Touch-friendly pagination
+- Full-height mobile detail drawers where appropriate
+
+Do not hide essential operational data or actions.
+
+Preserve role permissions.
+
+==================================================
+13. PROFESSIONAL MOBILE INTERACTIONS
+==================================================
+
+Implement refined interactions where useful:
+
+- Touch feedback
+- Pressed states
+- Smooth bottom sheets
+- Drawer transitions
+- Swipe gestures
+- Loading indicators
+- Branded skeleton states
+- Success feedback
+- Toast notifications
+- Inline error messages
+- Confirmation dialogs
+- Scroll restoration
+- Back-button behavior
+
+Use lightweight transitions.
+
+Avoid animation overload.
+
+Support prefers-reduced-motion.
+
+Ensure:
+
+- Minimum approximately 44x44px touch areas.
+- Comfortable spacing between controls.
+- No accidental horizontal page overflow.
+- No sticky element covering content.
+- No keyboard covering active form fields.
+- No hover-only functionality.
+- No unnecessary zooming while entering text.
+- No double-submit behavior.
+
+Use dynamic viewport units and safe-area insets where applicable.
+
+==================================================
+14. COMPLETE LOGIN PAGE SIMPLIFICATION
+==================================================
+
+The existing login page contains excessive content and creates unnecessary confusion.
+
+Redesign the login page as a minimal, professional authentication experience.
+
+Remove unnecessary:
+
+- Marketing content
+- Long descriptions
+- Promotional sections
+- Decorative banners
+- Excessive illustrations
+- Unrelated cards
+- Unnecessary links
+- Oversized headers
+- Excessive empty space
+
+Keep:
+
+- Brand logo
+- Compact page heading
+- Language toggle
+- Three role-selection tabs
+- Active login form
+- Relevant help links
+- Clear validation feedback
+
+Use a refined ivory, forest-green and champagne-gold authentication design.
+
+On desktop, center the form within an appropriate maximum width.
+
+On mobile, create a clean, comfortable, app-like login layout.
+
+==================================================
+15. THREE ROLE-BASED LOGIN FORMS
+==================================================
+
+Display three clearly visible tabs:
+
+- Customer
+- Employee
+- Admin
+
+Customer must be selected by default.
+
+Bengali labels:
+
+- গ্রাহক
+- কর্মচারী
+- অ্যাডমিন
+
+English labels:
+
+- Customer
+- Employee
+- Admin
+
+Only one login form should be visible at a time.
+
+Switching tabs must update the form immediately and accessibly.
+
+A. CUSTOMER LOGIN
+
+Display only fields required by the existing authentication backend.
+
+For example:
+
+- Mobile number or email
+- Password or existing OTP flow
+- Show/hide password
+- Forgot password
+- Sign in
+- Create account where supported
+
+B. EMPLOYEE LOGIN
+
+Display only the existing employee authentication requirements.
+
+For example:
+
+- Employee ID, username or authorized email
+- Password
+- Employee login button
+- Relevant account assistance
+
+C. ADMIN LOGIN
+
+Display only the existing authorized administrator authentication requirements.
+
+For example:
+
+- Administrator username or email
+- Password
+- Existing additional verification where applicable
+- Admin login button
+
+Do not invent new authentication credentials or unsupported login fields.
+
+Do not display all three forms simultaneously.
+
+Do not expose demo passwords or privileged account information.
+
+Provide one short, relevant instruction for each active form.
+
+Preserve existing registration policies.
+
+Employee and admin registration must not become publicly available unless already authorized.
+
+==================================================
+16. LOGIN SECURITY AND BEHAVIOR
+==================================================
+
+The selected login tab must never grant authorization.
+
+The backend must determine actual identity and role.
+
+Preserve:
+
+- Existing authentication APIs
+- Session cookies
+- Password verification
+- OTP logic
+- Rate limits
+- CSRF protection
+- Role-based access control
+- Permission checks
+
+Verify correct dashboard redirection following successful authentication.
+
+Prevent:
+
+- Customer access to employee dashboards
+- Customer access to admin dashboards
+- Employee access to unauthorized administration
+- Role escalation by modifying requests
+- Password leakage
+- Sensitive errors displayed to users
+
+Clear sensitive form fields when changing roles where appropriate.
+
+Ensure login forms remain functional after Vercel deployment.
+
+==================================================
+17. COMPLETE BENGALI-FIRST LANGUAGE SYSTEM
+==================================================
+
+DEFAULT APPLICATION LANGUAGE MUST BE BENGALI.
+
+For first-time visitors with no saved language preference, display Bengali.
+
+Provide an accessible language toggle for Bengali and English.
+
+When Bengali is selected:
+
+- Display all user-facing application UI in Bengali.
+- Do not display untranslated English interface strings.
+- Use natural, professional Bengali wording.
+
+When English is selected:
+
+- Display all user-facing application UI in English.
+- Do not display untranslated Bengali interface strings.
+- Use natural English wording.
+
+Preserve registered brand names, customer-entered names, email addresses, URLs, SKUs, transaction identifiers and technical identifiers where translation would change their meaning.
+
+Translate ordinary product descriptions and interface labels.
+
+Inspect every existing page and component.
+
+==================================================
+18. COMPLETE TRANSLATION COVERAGE
+==================================================
+
+Translate all applicable:
+
+- Navigation labels
+- Announcement bars
+- Hero headings
+- Section headings
+- Buttons
+- Product categories
+- Product descriptions
+- Fabric descriptions
+- Product specifications
+- Size guides
+- Measurement labels
+- Measurement instructions
+- Design options
+- Color names
+- Country names
+- Filter options
+- Sorting options
+- Search placeholders
+- Form fields
+- Login forms
+- Registration forms
+- Password reset instructions
+- OTP messages
+- Validation messages
+- Error messages
+- Success messages
+- Toast notifications
+- Tooltips
+- Loading messages
+- Empty states
+- Modal content
+- Confirmation dialogs
+- Payment interface
+- Payment instructions
+- Transaction status
+- Checkout
+- Order summary
+- Customer dashboard
+- Employee dashboard
+- Admin dashboard
+- Tables
+- Pagination
+- Status badges
+- Footer
+- FAQ
+- Policy pages
+- Print views
+- Invoice labels
+- Accessibility labels
+- Image alternative text
+- Page titles and metadata where applicable
+
+Check both static and dynamically generated content.
+
+Do not display raw translation keys.
+
+Do not display undefined or missing internationalization strings.
+
+==================================================
+19. LANGUAGE PERSISTENCE & TECHNICAL ARCHITECTURE
+==================================================
+
+Inspect the existing internationalization implementation.
+
+Reuse and improve it instead of creating disconnected language systems.
+
+Create a single authoritative language preference.
+
+Requirements:
+
+- Bengali as first-visit default.
+- Preserve explicit English selection.
+- Preserve explicit Bengali selection.
+- Preserve selection after page refresh.
+- Preserve selection during route navigation.
+- Preserve selection across login and logout where appropriate.
+- Preserve selection across server and client rendering.
+- Avoid hydration mismatches.
+- Avoid initial flash of the wrong language.
+- Set correct document lang attribute.
+- Use appropriate locale-aware formatting.
+- Support Bengali character rendering.
+- Ensure consistent fonts and line heights.
+
+Prefer server-readable language preference where compatible with the existing architecture.
+
+Do not reset:
+
+- Shopping bag
+- Product selection
+- Selected variants
+- Custom tailoring selections
+- Measurement drafts
+- Checkout progress
+- Authentication state
+
+when changing language.
+
+Map backend error codes to localized UI messages rather than exposing raw technical exceptions.
+
+Generate an automated missing-translation audit.
+
+Detect hardcoded language strings and missing language keys.
+
+Maintain controlled exceptions for proper nouns and immutable identifiers.
+
+==================================================
+20. BENGALI TYPOGRAPHY
+==================================================
+
+Ensure Bengali is visually optimized as the primary language.
+
+Inspect:
+
+- Font rendering
+- Character clipping
+- Conjunct characters
+- কার and ফলা rendering
+- Heading line height
+- Input readability
+- Button label wrapping
+- Navigation spacing
+- Table content
+- Currency display
+- Mobile text density
+
+Use an appropriate Bengali-capable font consistent with the approved design.
+
+Avoid excessive letter spacing in Bengali text.
+
+Prevent Bengali text from being vertically cut off.
+
+Preserve meaningful visual hierarchy in both languages.
+
+==================================================
+21. APPLY PREVIOUS PHASE 08C UI/UX STANDARDS
+==================================================
+
+The existing Phase 08C improvements must be preserved.
+
+Apply the same standards to all new and modified features:
+
+- Consistent layout
+- Shared container alignment
+- Proper responsive spacing
+- Readable typography
+- Correct color contrast
+- Visible text and icons
+- Consistent cards
+- Consistent buttons
+- Accessible forms
+- Responsive tables
+- Appropriate shadows
+- Proper modal positioning
+- Functional navigation
+- Loading, error and empty states
+- Keyboard accessibility
+- Reduced-motion support
+- No broken images
+- No clipping
+- No overlapping elements
+- No unintended horizontal overflow
+
+Follow WCAG 2.2 AA principles.
+
+Target normal text contrast of 4.5:1 and large text contrast of 3:1.
+
+Preserve the existing luxury brand identity.
+
+==================================================
+22. MANDATORY MOBILE DEVICE TESTING
+==================================================
+
+Mobile verification is the highest visual priority.
+
+Test the following viewport sizes:
+
+320x568
+360x640
+360x800
+375x667
+375x812
+390x844
+393x852
+412x915
+414x896
+430x932
+480x960
+
+Also test:
+
+- Mobile landscape
+- 540px
+- 600px
+- 768px
+- 820px
+- 912px
+- 1024px
+- 1280px
+- 1366px
+- 1440px
+- 1920px
+- 2560px
+
+Test intermediate breakpoints.
+
+Use actual browser automation.
+
+Verify:
+
+- Mobile header
+- Bottom navigation
+- Product browsing
+- Search
+- Filter bottom sheets
+- Product gallery swipe
+- Product details
+- Color and size selection
+- Add to Bag
+- Buy Now
+- Custom tailoring
+- Measurement input
+- Checkout
+- Payment selection
+- Payment simulation
+- Confirmation
+- Login role tabs
+- Bengali and English switching
+- Customer dashboard
+- Employee dashboard
+- Admin dashboard
+
+Check portrait and landscape behavior.
+
+Use Chromium and additional available browser engines where supported.
+
+Document physical-device verification separately from browser emulation.
+
+==================================================
+23. PAYMENT AND AUTHENTICATION TEST CASES
+==================================================
+
+Verify at minimum:
+
+- Checkout without selecting payment is blocked.
+- Failed payment cannot confirm purchase.
+- Cancelled payment cannot confirm purchase.
+- Payment retries do not create duplicate orders.
+- Simulated success is clearly identified.
+- All supported payment options function.
+- No external payment gateway request occurs.
+- No actual payment credentials are collected.
+- Client-supplied totals are ignored.
+- Showroom pending quotations cannot bypass approval.
+- Customer login is selected by default.
+- Employee tab shows the correct form.
+- Admin tab shows the correct form.
+- Incorrect credentials show localized errors.
+- Role selection cannot grant unauthorized access.
+- Authorized users reach the correct dashboard.
+- Bengali is the first-visit default.
+- English persists after explicit selection.
+- Language switching preserves shopping progress.
+
+Use isolated test records.
+
+Never send real financial transactions or customer notifications.
+
+==================================================
+24. PRODUCTION AND VERCEL REGRESSION TESTING
+==================================================
+
+Ensure all Phase 09A deployment fixes remain intact.
+
+Run:
+
+- TypeScript checks
+- Lint
+- Existing unit tests
+- Integration tests
+- Browser regression tests
+- Payment simulation tests
+- Authentication tests
+- Translation completeness checks
+- Accessibility checks
+- Isolated production build
+- Production server verification
+
+Confirm all required assets, translations and payment configuration are available in deployment-compatible builds.
+
+Do not rely exclusively on development server results.
+
+==================================================
+25. EXECUTION ORDER
+==================================================
+
+Execute progressively:
+
+09B.1 — Complete existing architecture audit.
+09B.2 — Payment architecture and mandatory payment rules.
+09B.3 — Payment selection and simulation UI.
+09B.4 — Mobile header and bottom navigation.
+09B.5 — Mobile shopping and product experience.
+09B.6 — Mobile tailoring and dashboard refinement.
+09B.7 — Simplified three-role login.
+09B.8 — Bengali-first language architecture.
+09B.9 — Complete translation audit.
+09B.10 — Responsive, functional and production verification.
+
+Do not stop after completing one module.
+
+Maintain an implementation checklist and continue autonomously through all phases.
+
+==================================================
+26. FINAL DELIVERABLES
+==================================================
+
+Create:
+
+docs/phase-09b/
+
+Include:
+
+- implementation-summary.md
+- payment-architecture.md
+- future-payment-integration.md
+- mobile-responsive-audit.md
+- login-verification.md
+- bilingual-audit.md
+- translation-coverage.md
+- browser-verification.md
+- regression-results.md
+- progress-checklist.md
+- final-report.md
+
+Provide a final report containing:
+
+1. Files changed.
+2. Payment methods implemented.
+3. Simulation verification results.
+4. External payment requests detected.
+5. Payment bypass-prevention results.
+6. Mobile pages optimized.
+7. Viewports tested.
+8. Login forms verified.
+9. Missing translations before and after.
+10. Bengali and English coverage.
+11. Responsive defects fixed.
+12. TypeScript and test results.
+13. Production build results.
+14. Vercel compatibility results.
+15. Remaining limitations.
+16. Future API credentials and integration requirements.
+
+Do not expose secrets or private customer information in reports.
+
+==================================================
+FINAL REQUIREMENTS
+==================================================
+
+Deliver a professional, premium, mobile-first tailoring commerce experience.
+
+The application must feel natural and comfortable on mobile devices.
+
+The mobile experience is the primary priority, while desktop, laptop and tablet quality must remain intact.
+
+Customers must complete a successful payment simulation before purchase confirmation.
+
+No real payment gateways may be contacted.
+
+Login must be simple, clean and role-specific.
+
+Bengali must be the default language.
+
+English must remain fully selectable and persistent.
+
+Preserve existing features, data, business rules and deployment compatibility.
+
+Do not perform database migration.
+Do not introduce paid services.
+Do not delete existing data.
+Do not commit, push or deploy to production without permission.
+
+Implement actual code changes, verify through real browser testing and provide evidence.
+
+START NOW.

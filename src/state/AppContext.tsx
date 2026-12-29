@@ -145,11 +145,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Hydrate custom draft and UI locale after mount to prevent SSR/client hydration mismatch
   useEffect(() => {
     const savedPrefs = readStorageJson<{ locale?: string } | null>(STORAGE_KEYS.uiPrefs, null);
-    if (savedPrefs?.locale === 'en' || savedPrefs?.locale === 'bn') {
-      setLocaleState(savedPrefs.locale);
-      if (typeof document !== 'undefined') {
-        document.documentElement.lang = savedPrefs.locale;
-      }
+    let cookieLocale: string | null = null;
+    if (typeof document !== 'undefined') {
+      const m = document.cookie.match(/(?:^|;\s*)bt_locale=(bn|en)(?:;|$)/);
+      cookieLocale = m ? m[1] : null;
+    }
+    const resolved: AppLocale =
+      savedPrefs?.locale === 'en' || savedPrefs?.locale === 'bn'
+        ? savedPrefs.locale
+        : cookieLocale === 'en' || cookieLocale === 'bn'
+          ? cookieLocale
+          : 'bn';
+    setLocaleState(resolved);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = resolved;
+      document.cookie = `bt_locale=${resolved}; Path=/; Max-Age=31536000; SameSite=Lax`;
     }
     const saved = readStorageJson<Partial<CustomDraft> | null>(STORAGE_KEYS.customDraft, null);
     if (!saved || typeof saved !== 'object') return;
@@ -167,6 +177,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     writeStorageJson(STORAGE_KEYS.uiPrefs, { ...existing, locale: next });
     if (typeof document !== 'undefined') {
       document.documentElement.lang = next;
+      document.cookie = `bt_locale=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
     }
   }, []);
 

@@ -26,12 +26,19 @@ import {
   withDbLock,
   writeAtomicMulti,
 } from '../../../../server/jsonDb';
+import {
+  buildPaymentPayloadFingerprint,
+  isValidPaymentProvider,
+  linkPaymentToOrder,
+  readCommercePayments,
+} from '../../../../server/paymentProviders';
 import type {
   CommerceOrder,
   CommerceOrderItem,
   CommerceOrderStatusEntry,
   CommerceStockMovement,
   DirectCheckoutPayload,
+  PaymentProviderId,
 } from '../../../../domain/commerce';
 
 export const runtime = 'nodejs';
@@ -136,12 +143,13 @@ export async function POST(req: NextRequest) {
     const user = await readSessionFromRequest(req);
     const body = (await req.json()) as {
       idempotency_key?: string;
+      payment_intent_id?: string;
       customer_name?: string;
       customer_phone?: string;
       customer_email?: string;
       delivery_method?: 'pickup' | 'courier_narayanganj' | 'courier_bd';
       delivery_address?: string;
-      payment_method?: 'cash_on_delivery' | 'bkash_sim' | 'nagad_sim' | 'bank_sim';
+      payment_method?: PaymentProviderId | 'cash_on_delivery' | 'bkash_sim' | 'nagad_sim' | 'bank_sim';
       discount_code?: string;
       notes?: string;
       readymade_items?: DirectCheckoutPayload['readymade_items'];
@@ -150,6 +158,7 @@ export async function POST(req: NextRequest) {
 
     const idempotencyKey =
       body.idempotency_key?.trim() || req.headers.get('x-idempotency-key')?.trim() || null;
+    const paymentIntentId = body.payment_intent_id?.trim() || '';
 
     const customerName = String(body.customer_name ?? user?.name_bn ?? '').trim().slice(0, 100);
     const customerPhone = String(body.customer_phone ?? user?.phone ?? '').trim().slice(0, 24);
@@ -161,13 +170,9 @@ export async function POST(req: NextRequest) {
         ? body.delivery_method
         : 'courier_narayanganj';
     const deliveryAddress = String(body.delivery_address ?? '').trim().slice(0, 300);
-    const paymentMethod =
-      body.payment_method === 'cash_on_delivery' ||
-      body.payment_method === 'bkash_sim' ||
-      body.payment_method === 'nagad_sim' ||
-      body.payment_method === 'bank_sim'
-        ? body.payment_method
-        : 'cash_on_delivery';
+    const paymentMethod = isValidPaymentProvider(body.payment_method)
+      ? body.payment_method
+      : 'sslcommerz';
 
     if (!customerName || customerPhone.replace(/\D/g, '').length < 8) {
       return NextResponse.json(
@@ -380,6 +385,67 @@ export async function POST(req: NextRequest) {
       );
       const initialStage = hasPendingShowroomMeasurement ? 'measurement_pending' : 'confirmed';
 
+      // Mandatory server-side payment gate for confirmed purchases.
+      // Showroom pending measurement orders remain unconfirmed pending quotations until measured & paid.
+      let verifiedPayment: {
+        payment_id: string;
+        provider: PaymentProviderId;
+        transaction_ref: string;
+        payment_mode: 'simulation' | 'live';
+        status: 'SIMULATED_SUCCESS' | 'VERIFIED_PAID';
+      } | null = null;
+
+      if (!hasPendingShowroomMeasurement) {
+        if (!paymentIntentId) {
+          return {
+            status: 402 as const,
+            error: 'Payment verification is required before confirming your order.',
+          };
+        }
+        const payments = await readCommercePayments();
+        const paymentRec = payments.find((p) => p.payment_id === paymentIntentId);
+        if (!paymentRec) {
+          return {
+            status: 402 as const,
+            error: 'Payment intent not found. Please complete payment first.',
+          };
+        }
+        if (paymentRec.status !== 'SIMULATED_SUCCESS' && paymentRec.status !== 'VERIFIED_PAID') {
+          return {
+            status: 402 as const,
+            error: `Payment is not complete (status: ${paymentRec.status}). Order cannot be confirmed.`,
+          };
+        }
+        if (paymentRec.order_ref && paymentRec.order_ref !== orderId) {
+          return {
+            status: 409 as const,
+            error: 'This payment reference has already been used for another order.',
+          };
+        }
+        const expectedFingerprint = buildPaymentPayloadFingerprint({
+          readymade_items: body.readymade_items,
+          custom_config: body.custom_config,
+          delivery_method: deliveryMethod,
+          discount_code: body.discount_code,
+        });
+        if (
+          paymentRec.amount_bdt !== totals.total_bdt ||
+          paymentRec.payload_fingerprint !== expectedFingerprint
+        ) {
+          return {
+            status: 402 as const,
+            error: 'Order items or total changed after payment. Please complete payment for the updated amount.',
+          };
+        }
+        verifiedPayment = {
+          payment_id: paymentRec.payment_id,
+          provider: paymentRec.provider,
+          transaction_ref: paymentRec.transaction_ref,
+          payment_mode: paymentRec.payment_mode,
+          status: paymentRec.status,
+        };
+      }
+
       const order: CommerceOrder = {
         id: orderId,
         order_no: orderNo,
@@ -389,8 +455,11 @@ export async function POST(req: NextRequest) {
         customer_email: customerEmail,
         delivery_method: deliveryMethod,
         delivery_address: deliveryMethod === 'pickup' ? 'Workshop Pickup — Madani Nagar, Siddhirganj, Narayanganj' : deliveryAddress,
-        payment_method: paymentMethod,
-        payment_status: paymentMethod === 'cash_on_delivery' ? 'unpaid' : 'paid',
+        payment_method: verifiedPayment ? verifiedPayment.provider : paymentMethod,
+        payment_status: verifiedPayment ? verifiedPayment.status : 'unpaid',
+        payment_id: verifiedPayment?.payment_id,
+        transaction_ref: verifiedPayment?.transaction_ref,
+        payment_mode: verifiedPayment?.payment_mode ?? 'simulation',
         is_payment_simulation: true,
         ...totals,
         stage: initialStage,
@@ -408,11 +477,11 @@ export async function POST(req: NextRequest) {
         order_id: orderId,
         stage: initialStage,
         note_bn: hasPendingShowroomMeasurement
-          ? 'অর্ডার গ্রহণ হয়েছে। শোরুমে মাপ নেওয়া ও অনুমোদন না হওয়া পর্যন্ত এটি মাপ অপেক্ষমাণ অবস্থায় থাকবে (মূল্য আনুমানিক)।'
-          : 'অর্ডার গ্রহণ করা হয়েছে ও স্টক সংরক্ষিত হয়েছে (পেমেন্ট সিমুলেশন)।',
+          ? 'মাপ অনুরোধ ও আনুমানিক কোটেশন গ্রহণ হয়েছে। শোরুমে মাপ অনুমোদন ও পেমেন্ট সম্পন্ন না হওয়া পর্যন্ত এটি নিশ্চিত অর্ডার নয়।'
+          : `পেমেন্ট (${verifiedPayment?.transaction_ref}) সম্পন্ন ও স্টক সংরক্ষিত হয়েছে (${verifiedPayment?.status === 'SIMULATED_SUCCESS' ? 'সিমুলেশন' : 'যাচাইকৃত'})।`,
         note_en: hasPendingShowroomMeasurement
-          ? 'Order placed with showroom measurement requested. Production and final price confirmation await staff measurement approval.'
-          : 'Order confirmed and inventory reserved (simulated payment).',
+          ? 'Measurement request and estimated quotation received. Not a confirmed purchase until showroom measurement approval and payment completion.'
+          : `Payment (${verifiedPayment?.transaction_ref}) completed and stock reserved (${verifiedPayment?.status === 'SIMULATED_SUCCESS' ? 'simulation' : 'verified'}).`,
         updated_by: user?.name_en ?? 'Customer Checkout',
         created_at: now,
       };
@@ -428,6 +497,9 @@ export async function POST(req: NextRequest) {
       ];
 
       await writeAtomicMulti(`commerce-order-${orderId}`, writes);
+      if (verifiedPayment) {
+        await linkPaymentToOrder(verifiedPayment.payment_id, orderId);
+      }
 
       const payload = { order, items: newOrderItems, history: [initialHistory] };
       if (idempotencyKey) {

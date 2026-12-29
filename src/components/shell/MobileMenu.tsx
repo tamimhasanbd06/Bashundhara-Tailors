@@ -1,5 +1,5 @@
 import { RefObject, useEffect, useRef } from 'react';
-import { Globe, Home, Package, Shirt, User, X } from 'lucide-react';
+import { Globe, Home, Scissors, Shirt, ShoppingBag, User, X } from 'lucide-react';
 import { toBnDigits } from '../../domain/format';
 import { SessionUser } from '../../domain/types';
 import { AppLocale, getDictText, t } from '../../services/i18n';
@@ -30,6 +30,7 @@ export function MobileMenu({
   cartError,
   menuBtnRef,
   locale = 'bn',
+  hideBottomNav = false,
   onToggleLocale,
   onClose,
   onNavigate,
@@ -44,6 +45,7 @@ export function MobileMenu({
   cartError: string | null;
   menuBtnRef: RefObject<HTMLButtonElement | null>;
   locale?: AppLocale;
+  hideBottomNav?: boolean;
   onToggleLocale?: () => void;
   onClose: () => void;
   onNavigate: (to: string) => void;
@@ -309,71 +311,128 @@ export function MobileMenu({
         </div>
       )}
 
-      {/* মোবাইল নিচের স্থির নেভিগেশন বার: হোম · পোশাক · ব্যাগ · অ্যাকাউন্ট */}
-      <nav
-        aria-label={t(locale, 'মোবাইল দ্রুত মেনু', 'Mobile quick navigation')}
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-surface border-t border-line grid grid-cols-4 h-14 no-print"
-      >
-        <button
-          type="button"
-          aria-current={currentPath === '/' ? 'page' : undefined}
-          onClick={() => onNavigate('/')}
-          className={`flex flex-col items-center justify-center text-xs gap-0.5 cursor-pointer min-h-[44px] ${
-            currentPath === '/' ? 'text-forest font-semibold' : 'text-ink-muted'
-          }`}
+      {/* মোবাইল নিচের স্থির ৫-ট্যাব নেভিগেশন বার: হোম · রেডিমেড · পোশাক বানান · ব্যাগ · অ্যাকাউন্ট */}
+      {!hideBottomNav && (
+        <nav
+          aria-label={t(locale, 'মোবাইল দ্রুত মেনু', 'Mobile quick navigation')}
+          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-surface/98 backdrop-blur-md border-t border-gold-border/70 shadow-[0_-4px_18px_-10px_rgba(11,34,26,0.18)] grid grid-cols-5 pt-1 bt-safe-bottom no-print"
         >
-          <Home className="w-4 h-4" aria-hidden="true" />
-          <span>{getDictText('nav', 'home', locale)}</span>
-        </button>
+          <button
+            type="button"
+            aria-current={currentPath === '/' ? 'page' : undefined}
+            onClick={() => onNavigate('/')}
+            className={`relative flex flex-col items-center justify-center text-[11px] leading-tight gap-1 cursor-pointer min-h-[52px] px-1 transition-colors active:scale-95 ${
+              currentPath === '/' ? 'text-forest font-semibold' : 'text-ink-muted'
+            }`}
+          >
+            {currentPath === '/' && (
+              <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-gold" aria-hidden="true" />
+            )}
+            <Home className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <span className="truncate max-w-full">{getDictText('mobileNav', 'home', locale)}</span>
+          </button>
 
-        <button
-          type="button"
-          aria-current={isRouteActive(currentPath, '/readymade') ? 'page' : undefined}
-          onClick={() => onNavigate('/readymade')}
-          className={`flex flex-col items-center justify-center text-xs gap-0.5 cursor-pointer min-h-[44px] ${
-            isRouteActive(currentPath, '/readymade') ? 'text-forest font-semibold' : 'text-ink-muted'
-          }`}
-        >
-          <Shirt className="w-4 h-4" aria-hidden="true" />
-          <span>{t(locale, 'রেডিমেড', 'Readymade')}</span>
-        </button>
+          <button
+            type="button"
+            aria-current={isRouteActive(currentPath, '/readymade') ? 'page' : undefined}
+            onClick={() => onNavigate('/readymade')}
+            className={`relative flex flex-col items-center justify-center text-[11px] leading-tight gap-1 cursor-pointer min-h-[52px] px-1 transition-colors active:scale-95 ${
+              isRouteActive(currentPath, '/readymade') ? 'text-forest font-semibold' : 'text-ink-muted'
+            }`}
+          >
+            {isRouteActive(currentPath, '/readymade') && (
+              <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-gold" aria-hidden="true" />
+            )}
+            <Shirt className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <span className="truncate max-w-full">{getDictText('mobileNav', 'readymade', locale)}</span>
+          </button>
 
-        <button
-          type="button"
-          aria-current={currentPath === '/cart' ? 'page' : undefined}
-          onClick={() => onNavigate('/cart')}
-          className={`flex flex-col items-center justify-center text-xs gap-0.5 cursor-pointer min-h-[44px] ${
-            currentPath === '/cart' ? 'text-forest font-semibold' : 'text-ink-muted'
-          }`}
-        >
-          <Package className="w-4 h-4" aria-hidden="true" />
-          <span className="tabular-nums">{bottomBagText}</span>
-        </button>
+          <button
+            type="button"
+            aria-current={
+              isRouteActive(currentPath, '/custom-tailoring') ||
+              isRouteActive(currentPath, '/custom-order')
+                ? 'page'
+                : undefined
+            }
+            onClick={() => onNavigate('/custom-tailoring')}
+            className={`relative flex flex-col items-center justify-center text-[11px] leading-tight gap-1 cursor-pointer min-h-[52px] px-1 transition-colors active:scale-95 ${
+              isRouteActive(currentPath, '/custom-tailoring') ||
+              isRouteActive(currentPath, '/custom-order')
+                ? 'text-forest font-semibold'
+                : 'text-ink-muted'
+            }`}
+          >
+            {(isRouteActive(currentPath, '/custom-tailoring') ||
+              isRouteActive(currentPath, '/custom-order')) && (
+              <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-gold" aria-hidden="true" />
+            )}
+            <Scissors className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <span className="truncate max-w-full">{getDictText('mobileNav', 'tailoring', locale)}</span>
+          </button>
 
-        <button
-          type="button"
-          aria-current={
-            isRouteActive(currentPath, '/account') ||
-            isRouteActive(currentPath, '/admin') ||
-            isRouteActive(currentPath, '/employee') ||
-            isRouteActive(currentPath, '/desk')
-              ? 'page'
-              : undefined
-          }
-          onClick={onAccountClick}
-          className={`flex flex-col items-center justify-center text-xs gap-0.5 cursor-pointer min-h-[44px] ${
-            isRouteActive(currentPath, '/account') ||
-            isRouteActive(currentPath, '/admin') ||
-            isRouteActive(currentPath, '/employee') ||
-            isRouteActive(currentPath, '/desk')
-              ? 'text-forest font-semibold'
-              : 'text-ink-muted'
-          }`}
-        >
-          <User className="w-4 h-4" aria-hidden="true" />
-          <span>{getDictText('nav', 'account', locale)}</span>
-        </button>
-      </nav>
+          <button
+            type="button"
+            aria-current={isRouteActive(currentPath, '/cart') ? 'page' : undefined}
+            aria-label={bottomBagText}
+            onClick={() => onNavigate('/cart')}
+            className={`relative flex flex-col items-center justify-center text-[11px] leading-tight gap-1 cursor-pointer min-h-[52px] px-1 transition-colors active:scale-95 ${
+              isRouteActive(currentPath, '/cart') ? 'text-forest font-semibold' : 'text-ink-muted'
+            }`}
+          >
+            {isRouteActive(currentPath, '/cart') && (
+              <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-gold" aria-hidden="true" />
+            )}
+            <span className="relative inline-flex">
+              <ShoppingBag className="w-5 h-5 shrink-0" aria-hidden="true" />
+              {cartCount > 0 && !cartError && !cartLoading && (
+                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-forest text-ivory text-[10px] font-bold inline-flex items-center justify-center tabular-nums leading-none">
+                  {locale === 'en' ? (cartCount > 99 ? '99+' : cartCount) : toBnDigits(cartCount > 99 ? 99 : cartCount)}
+                </span>
+              )}
+              {cartError && (
+                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-danger text-ivory text-[10px] font-bold inline-flex items-center justify-center leading-none">
+                  !
+                </span>
+              )}
+            </span>
+            <span className="truncate max-w-full">{getDictText('mobileNav', 'bag', locale)}</span>
+          </button>
+
+          <button
+            type="button"
+            aria-current={
+              isRouteActive(currentPath, '/account') ||
+              isRouteActive(currentPath, '/admin') ||
+              isRouteActive(currentPath, '/employee') ||
+              isRouteActive(currentPath, '/desk') ||
+              isRouteActive(currentPath, '/login')
+                ? 'page'
+                : undefined
+            }
+            onClick={onAccountClick}
+            className={`relative flex flex-col items-center justify-center text-[11px] leading-tight gap-1 cursor-pointer min-h-[52px] px-1 transition-colors active:scale-95 ${
+              isRouteActive(currentPath, '/account') ||
+              isRouteActive(currentPath, '/admin') ||
+              isRouteActive(currentPath, '/employee') ||
+              isRouteActive(currentPath, '/desk') ||
+              isRouteActive(currentPath, '/login')
+                ? 'text-forest font-semibold'
+                : 'text-ink-muted'
+            }`}
+          >
+            {(isRouteActive(currentPath, '/account') ||
+              isRouteActive(currentPath, '/admin') ||
+              isRouteActive(currentPath, '/employee') ||
+              isRouteActive(currentPath, '/desk') ||
+              isRouteActive(currentPath, '/login')) && (
+              <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-gold" aria-hidden="true" />
+            )}
+            <User className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <span className="truncate max-w-full">{getDictText('mobileNav', 'account', locale)}</span>
+          </button>
+        </nav>
+      )}
     </>
   );
 }

@@ -95,8 +95,18 @@ export function LayoutShell({ children }: { children: ReactNode }) {
     );
   }
 
+  const isTransactionalRoute =
+    route.path === '/commerce-checkout' ||
+    route.path.startsWith('/commerce-checkout/') ||
+    route.path === '/checkout' ||
+    route.path.startsWith('/checkout/');
+
   return (
-    <div className="min-h-screen flex flex-col bg-ivory text-ink pb-14 md:pb-0 overflow-x-clip">
+    <div
+      className={`min-h-screen flex flex-col bg-ivory text-ink overflow-x-clip ${
+        isTransactionalRoute ? '' : 'bt-pb-bottom-nav'
+      }`}
+    >
       <a
         href="#bt-main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-forest focus:text-white focus:px-4 focus:py-2 focus:rounded-[10px] focus:text-sm"
@@ -130,7 +140,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         onAccountClick={handleAccountClick}
       />
 
-      {/* উপাদান ০৩ • মোবাইল-মেনু ও নিচের দ্রুত বার */}
+      {/* উপাদান ০৩ • মোবাইল-মেনু ও নিচের ৫-ট্যাব দ্রুত বার */}
       <MobileMenu
         open={drawerOpen}
         brandName={brandName}
@@ -141,6 +151,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         cartError={cartError}
         menuBtnRef={menuBtnRef}
         locale={locale}
+        hideBottomNav={isTransactionalRoute}
         onToggleLocale={toggleLocale}
         onClose={() => setDrawerOpen(false)}
         onNavigate={navigate}
@@ -160,7 +171,9 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-18 md:bottom-6 right-4 z-50 bg-obsidian text-ivory px-4 py-3 rounded-[10px] shadow-lg flex items-center gap-3 text-sm max-w-sm border border-gold/40 no-print"
+          className={`fixed ${
+            isTransactionalRoute ? 'bottom-24' : 'bottom-20'
+          } md:bottom-6 right-4 z-50 bg-obsidian text-ivory px-4 py-3 rounded-[10px] shadow-lg flex items-center gap-3 text-sm max-w-sm border border-gold/40 no-print`}
         >
           <span>{toast}</span>
           <button

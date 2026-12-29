@@ -1,0 +1,21 @@
+# Phase 09B — Progress Checklist
+
+- [x] Audit existing login, checkout, mobile shell, header, bottom navigation, and i18n state
+- [x] Add payment domain types (`PaymentProviderId`, `PaymentLifecycleStatus`, `CommercePaymentRecord`)
+- [x] Create modular payment provider backend (`src/server/paymentProviders.ts`) with fail-closed live adapter
+- [x] Create server-authoritative payment API (`src/app/api/commerce/payments/route.ts`)
+- [x] Gate `POST /api/commerce/orders` behind verified matching payment intent (`402`/`409`) while preserving showroom pending quotations
+- [x] Add `.env.example` live payment placeholders (`ENABLE_LIVE_PAYMENTS=false`, `PAYMENT_MODE=simulation`)
+- [x] Create `src/components/commerce/PaymentSelectorPanel.tsx` (SSLCOMMERZ, Direct Bank Transfer, bKash/Nagad/Rocket/Upay, Direct Cash)
+- [x] Upgrade `src/components/commerce/CommerceCheckoutSection.tsx` (gated confirm, sticky mobile bar, printable demo receipt, localized errors)
+- [x] Upgrade mobile bottom nav from 4 to 5 tabs with safe-area support and active gold indicator
+- [x] Hide global mobile bottom nav on transactional checkout routes (`/commerce-checkout`, `/checkout`)
+- [x] Tighten mobile header height to `56px` while preserving desktop `72px` header & `1400px` container
+- [x] Simplify `/login` into centered 3-role luxury card (Customer default, single visible form, clear password/error on switch)
+- [x] Expand `I18N_DICT` to 173 balanced bn/en entries + add `localizeApiError`
+- [x] Persist `bt_locale` cookie alongside `localStorage` and keep `document.documentElement.lang` synced
+- [x] Add Bengali conjunct typography safety & safe-area CSS utilities
+- [x] Update `vercelParity.test.ts` and create `phase09b.test.ts`
+- [x] Run `data:validate`, `data:compare`, test suites, `compile_applet`, and `lint_applet`
+- [x] Write all 11 documentation reports in `docs/phase-09b/`
+- [ ] Real-device / Playwright visual QA pass *(manual follow-up — not available in container)*
