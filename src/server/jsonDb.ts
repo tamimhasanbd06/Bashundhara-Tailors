@@ -30,6 +30,54 @@ import {
 
 const SERVER_DATA_DIR = path.resolve(process.cwd(), 'server-data');
 
+export type StorageMode = 'local_json_fs' | 'ephemeral_memory_demo';
+
+const globalForStorage = globalThis as typeof globalThis & {
+  __btEphemeralTables?: Map<string, string>;
+  __btForcedReadOnly?: boolean;
+};
+
+function getEphemeralTables(): Map<string, string> {
+  if (!globalForStorage.__btEphemeralTables) {
+    globalForStorage.__btEphemeralTables = new Map<string, string>();
+  }
+  return globalForStorage.__btEphemeralTables;
+}
+
+function isReadOnlyFsError(err: unknown): boolean {
+  const code = (err as NodeJS.ErrnoException | undefined)?.code;
+  return code === 'EROFS' || code === 'EACCES' || code === 'EPERM';
+}
+
+export function isReadOnlyRuntime(): boolean {
+  return (
+    globalForStorage.__btForcedReadOnly === true ||
+    process.env.VERCEL === '1' ||
+    Boolean(process.env.VERCEL_ENV) ||
+    process.env.BT_STORAGE_MODE === 'memory'
+  );
+}
+
+export function getStorageMode(): StorageMode {
+  return isReadOnlyRuntime() ? 'ephemeral_memory_demo' : 'local_json_fs';
+}
+
+export function getAppMode(): 'demo' | 'standard' {
+  if (process.env.APP_MODE === 'demo') return 'demo';
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') return 'demo';
+  if (isReadOnlyRuntime()) return 'demo';
+  return 'standard';
+}
+
+export function getPaymentMode(): 'simulation' {
+  return 'simulation';
+}
+
+export function resetStorageModeForTests(): void {
+  globalForStorage.__btForcedReadOnly = false;
+  getEphemeralTables().clear();
+}
+
 const lockQueues = new Map<string, Promise<unknown>>();
 
 function resolveSafeTablePath(filename: string): string {
@@ -41,10 +89,20 @@ function resolveSafeTablePath(filename: string): string {
   return resolved;
 }
 
-async function ensureDir(): Promise<void> {
+async function ensureDir(): Promise<boolean> {
+  if (isReadOnlyRuntime()) return false;
   if (!existsSync(SERVER_DATA_DIR)) {
-    await mkdir(SERVER_DATA_DIR, { recursive: true });
+    try {
+      await mkdir(SERVER_DATA_DIR, { recursive: true });
+    } catch (err) {
+      if (isReadOnlyFsError(err)) {
+        globalForStorage.__btForcedReadOnly = true;
+        return false;
+      }
+      throw err;
+    }
   }
+  return true;
 }
 
 export async function withDbLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
@@ -121,10 +179,14 @@ let walRecovered = false;
 let walRecovering = false;
 
 async function ensureWalRecovered(): Promise<void> {
-  if (walRecovered || walRecovering) return;
+  if (walRecovered || walRecovering || isReadOnlyRuntime()) return;
   walRecovering = true;
   try {
-    await ensureDir();
+    const writable = await ensureDir();
+    if (!writable) {
+      walRecovered = true;
+      return;
+    }
     const walPath = resolveSafeTablePath(WAL_FILENAME);
     if (existsSync(walPath)) {
       const raw = await readFile(walPath, 'utf8');
@@ -148,6 +210,13 @@ async function ensureWalRecovered(): Promise<void> {
       await unlink(walPath).catch(() => undefined);
     }
     walRecovered = true;
+  } catch (err) {
+    if (isReadOnlyFsError(err)) {
+      globalForStorage.__btForcedReadOnly = true;
+      walRecovered = true;
+      return;
+    }
+    throw err;
   } finally {
     walRecovering = false;
   }
@@ -161,33 +230,55 @@ export async function writeAtomicMulti(
   txId: string,
   writes: Array<{ filename: string; data: unknown }>,
 ): Promise<void> {
-  await ensureDir();
   const serialized = writes.map((w) => ({
     filename: path.basename(w.filename),
     content: serializeValidated(w.data, w.filename),
   }));
-  const walPath = resolveSafeTablePath(WAL_FILENAME);
-  const walTmp = resolveSafeTablePath(`${WAL_FILENAME}.${Date.now()}.tmp`);
-  const walPayload: WalEntry = {
-    tx_id: txId,
-    created_at: new Date().toISOString(),
-    files: serialized,
-  };
-  await writeFile(walTmp, serializeValidated(walPayload, WAL_FILENAME), 'utf8');
-  await rename(walTmp, walPath);
 
-  for (const file of serialized) {
-    const target = resolveSafeTablePath(file.filename);
-    const tmp = resolveSafeTablePath(`.${file.filename}.${Date.now()}.${Math.random().toString(16).slice(2)}.tmp`);
-    await writeFile(tmp, file.content, 'utf8');
-    await rename(tmp, target);
+  const writable = await ensureDir();
+  if (!writable) {
+    const mem = getEphemeralTables();
+    for (const file of serialized) {
+      mem.set(file.filename, file.content);
+    }
+    return;
   }
 
-  const { unlink } = await import('node:fs/promises');
-  await unlink(walPath).catch(() => undefined);
+  try {
+    const walPath = resolveSafeTablePath(WAL_FILENAME);
+    const walTmp = resolveSafeTablePath(`${WAL_FILENAME}.${Date.now()}.tmp`);
+    const walPayload: WalEntry = {
+      tx_id: txId,
+      created_at: new Date().toISOString(),
+      files: serialized,
+    };
+    await writeFile(walTmp, serializeValidated(walPayload, WAL_FILENAME), 'utf8');
+    await rename(walTmp, walPath);
+
+    for (const file of serialized) {
+      const target = resolveSafeTablePath(file.filename);
+      const tmp = resolveSafeTablePath(`.${file.filename}.${Date.now()}.${Math.random().toString(16).slice(2)}.tmp`);
+      await writeFile(tmp, file.content, 'utf8');
+      await rename(tmp, target);
+    }
+
+    const { unlink } = await import('node:fs/promises');
+    await unlink(walPath).catch(() => undefined);
+  } catch (err) {
+    if (isReadOnlyFsError(err)) {
+      globalForStorage.__btForcedReadOnly = true;
+      const mem = getEphemeralTables();
+      for (const file of serialized) {
+        mem.set(file.filename, file.content);
+      }
+      return;
+    }
+    throw err;
+  }
 }
 
 export async function recoverWalNow(): Promise<boolean> {
+  if (isReadOnlyRuntime()) return false;
   walRecovered = false;
   const walPath = resolveSafeTablePath(WAL_FILENAME);
   const hadWal = existsSync(walPath);
@@ -195,10 +286,35 @@ export async function recoverWalNow(): Promise<boolean> {
   return hadWal;
 }
 
+function readFromEphemeralOrSeed<T>(safeBase: string, seedFactory: () => T): T {
+  const mem = getEphemeralTables();
+  const cached = mem.get(safeBase);
+  if (cached !== undefined) {
+    try {
+      return JSON.parse(cached) as T;
+    } catch (err) {
+      throw new CorruptedDataError(safeBase, err);
+    }
+  }
+  const initial = seedFactory();
+  const validated = serializeValidated(initial, safeBase);
+  mem.set(safeBase, validated);
+  return JSON.parse(validated) as T;
+}
+
 export async function readJsonTable<T>(filename: string, seedFactory: () => T): Promise<T> {
+  const safeBase = path.basename(filename);
+  if (isReadOnlyRuntime()) {
+    return readFromEphemeralOrSeed(safeBase, seedFactory);
+  }
+
   await ensureWalRecovered();
-  await ensureDir();
-  const target = resolveSafeTablePath(filename);
+  const writable = await ensureDir();
+  if (!writable) {
+    return readFromEphemeralOrSeed(safeBase, seedFactory);
+  }
+
+  const target = resolveSafeTablePath(safeBase);
   let raw: string;
   try {
     raw = await readFile(target, 'utf8');
@@ -207,8 +323,12 @@ export async function readJsonTable<T>(filename: string, seedFactory: () => T): 
     // Only seed when the runtime file truly does not exist yet; preserve existing data on errors.
     if (code === 'ENOENT') {
       const initial = seedFactory();
-      await writeJsonTable(filename, initial);
+      await writeJsonTable(safeBase, initial);
       return initial;
+    }
+    if (isReadOnlyFsError(err)) {
+      globalForStorage.__btForcedReadOnly = true;
+      return readFromEphemeralOrSeed(safeBase, seedFactory);
     }
     throw err;
   }
@@ -216,17 +336,33 @@ export async function readJsonTable<T>(filename: string, seedFactory: () => T): 
     return JSON.parse(raw) as T;
   } catch (err) {
     // NEVER silently overwrite corrupted JSON with seed data.
-    throw new CorruptedDataError(filename, err);
+    throw new CorruptedDataError(safeBase, err);
   }
 }
 
 export async function writeJsonTable<T>(filename: string, data: T): Promise<void> {
-  await ensureDir();
-  const target = resolveSafeTablePath(filename);
-  const validated = serializeValidated(data, filename);
-  const tmp = resolveSafeTablePath(`.${filename}.${Date.now()}.${Math.random().toString(16).slice(2)}.tmp`);
-  await writeFile(tmp, validated, 'utf8');
-  await rename(tmp, target);
+  const safeBase = path.basename(filename);
+  const validated = serializeValidated(data, safeBase);
+
+  const writable = await ensureDir();
+  if (!writable) {
+    getEphemeralTables().set(safeBase, validated);
+    return;
+  }
+
+  try {
+    const target = resolveSafeTablePath(safeBase);
+    const tmp = resolveSafeTablePath(`.${safeBase}.${Date.now()}.${Math.random().toString(16).slice(2)}.tmp`);
+    await writeFile(tmp, validated, 'utf8');
+    await rename(tmp, target);
+  } catch (err) {
+    if (isReadOnlyFsError(err)) {
+      globalForStorage.__btForcedReadOnly = true;
+      getEphemeralTables().set(safeBase, validated);
+      return;
+    }
+    throw err;
+  }
 }
 
 /**

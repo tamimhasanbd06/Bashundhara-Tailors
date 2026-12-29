@@ -1,0 +1,86 @@
+[
+  {
+    "id": "CTG-PANJABI",
+    "slug": "panjabi",
+    "name_bn": "পাঞ্জাবি",
+    "name_en": "Panjabi",
+    "description_bn": "ঈদ, জুমা ও উৎসবের জন্য নিজ মাপে প্রস্তুত পাঞ্জাবি।",
+    "description_en": "Bespoke Panjabi with custom collar, placket, and sleeve craft.",
+    "lead_days": 5,
+    "image_url": "/assets/commerce/rm_panjabi_ivory.webp",
+    "sort_order": 1,
+    "is_active": true
+  },
+  {
+    "id": "CTG-JUBBA",
+    "slug": "jubba",
+    "name_bn": "জুব্বা",
+    "name_en": "Jubba",
+    "description_bn": "শালীন ও আরামদায়ক কাটিংয়ের কাস্টম জুব্বা।",
+    "description_en": "Custom modest Jubba cut for dignified drape and comfort.",
+    "lead_days": 6,
+    "image_url": "/assets/commerce/rm_jubba_navy.webp",
+    "sort_order": 2,
+    "is_active": true
+  },
+  {
+    "id": "CTG-KOTI",
+    "slug": "koti",
+    "name_bn": "কোটি",
+    "name_en": "Koti",
+    "description_bn": "পাঞ্জাবির সাথে লেয়ারিংয়ের জন্য স্ট্রাকচার্ড কোটি।",
+    "description_en": "Tailored Bandi or Nehru Koti with crisp lapel/collar finish.",
+    "lead_days": 6,
+    "image_url": "/assets/commerce/rm_koti_forest.webp",
+    "sort_order": 3,
+    "is_active": true
+  },
+  {
+    "id": "CTG-SHIRT",
+    "slug": "shirt",
+    "name_bn": "ফরমাল শার্ট",
+    "name_en": "Formal Shirt",
+    "description_bn": "অফিস ও দাওয়াতের জন্য ধারালো কলারের বেসপোক শার্ট।",
+    "description_en": "Precision-cut formal shirt tailored to your chest, collar, and sleeve.",
+    "lead_days": 4,
+    "image_url": "/assets/commerce/rm_shirt_oxford.webp",
+    "sort_order": 4,
+    "is_active": true
+  },
+  {
+    "id": "CTG-PANT",
+    "slug": "pant",
+    "name_bn": "প্যান্ট",
+    "name_en": "Pant",
+    "description_bn": "পরিপাটি ক্রিজ ও ব্যালান্সড ট্যাপার যুক্ত ফরমাল প্যান্ট।",
+    "description_en": "Tailored dress trouser with custom waist, rise, and bottom opening.",
+    "lead_days": 4,
+    "image_url": "/assets/commerce/rm_pant_charcoal.webp",
+    "sort_order": 5,
+    "is_active": true
+  },
+  {
+    "id": "CTG-SUIT",
+    "slug": "suit",
+    "name_bn": "স্যুট",
+    "name_en": "Suit",
+    "description_bn": "টু-পিস ফরমাল স্যুট ও ব্লেজার নিখুঁত শোল্ডার ফিনিশসহ।",
+    "description_en": "Full two-piece bespoke suit with hand-finished lining and lapels.",
+    "lead_days": 12,
+    "image_url": "/assets/commerce/rm_suit_forest.webp",
+    "sort_order": 6,
+    "is_active": true
+  },
+  {
+    "id": "CTG-SHERWANI",
+    "slug": "sherwani",
+    "name_bn": "শেরওয়ানি",
+    "name_en": "Sherwani",
+    "description_bn": "বিয়ে ও বিশেষ অনুষ্ঠানের জন্য রাজকীয় শেরওয়ানি।",
+    "description_en": "Ceremonial wedding Sherwani with rich structure and trim.",
+    "lead_days": 14,
+    "image_url": "/assets/commerce/rm_sherwani_ivory.webp",
+    "sort_order": 7,
+    "is_active": true
+  }
+]

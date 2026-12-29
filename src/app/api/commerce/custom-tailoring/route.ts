@@ -4,12 +4,18 @@ import {
   resolveAndPriceCustomConfig,
 } from '../../../../server/commerceCalculations';
 import { loadCustomTailoringContext, readRmColors, readRmImages, readRmProducts, readRmSizes, readRmVariants } from '../../../../server/commerceDb';
-import { CorruptedDataError } from '../../../../server/jsonDb';
+import { CorruptedDataError, getStorageMode } from '../../../../server/jsonDb';
 import type { CommerceQuoteResponse, DirectCheckoutPayload } from '../../../../domain/commerce';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
+  const storageMode = getStorageMode();
+  const cacheControl =
+    storageMode === 'ephemeral_memory_demo'
+      ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=60'
+      : 'no-store';
   try {
     const ctx = await loadCustomTailoringContext();
     const countryFilter = req.nextUrl.searchParams.get('country_id')?.trim();
@@ -42,24 +48,39 @@ export async function GET(req: NextRequest) {
       .filter((g) => g.is_active && (!allowedGarmentIds || allowedGarmentIds.has(g.id)))
       .sort((a, b) => a.sort_order - b.sort_order);
 
-    return NextResponse.json({
-      countries,
-      fabrics,
-      garments,
-      compat: ctx.compat,
-      options: ctx.options.filter((o) => o.is_active).sort((a, b) => a.sort_order - b.sort_order),
-      values: ctx.values.filter((v) => v.is_active).sort((a, b) => a.sort_order - b.sort_order),
-      compat_rules: ctx.compatRules.filter((r) => r.is_active),
-      settings: ctx.settings,
-      templates: ctx.templates,
-      rules: ctx.rules,
-      charges: ctx.charges.filter((c) => c.is_active),
-    });
+    return NextResponse.json(
+      {
+        countries,
+        fabrics,
+        garments,
+        compat: ctx.compat,
+        options: ctx.options.filter((o) => o.is_active).sort((a, b) => a.sort_order - b.sort_order),
+        values: ctx.values.filter((v) => v.is_active).sort((a, b) => a.sort_order - b.sort_order),
+        compat_rules: ctx.compatRules.filter((r) => r.is_active),
+        settings: ctx.settings,
+        templates: ctx.templates,
+        rules: ctx.rules,
+        charges: ctx.charges.filter((c) => c.is_active),
+        storage_mode: storageMode,
+      },
+      {
+        headers: {
+          'Cache-Control': cacheControl,
+          'X-BT-Storage-Mode': storageMode,
+        },
+      },
+    );
   } catch (err) {
     if (err instanceof CorruptedDataError) {
-      return NextResponse.json({ error: 'Storage integrity error' }, { status: 503 });
+      return NextResponse.json(
+        { error: 'Storage integrity error' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
     }
-    return NextResponse.json({ error: 'Failed to load custom tailoring catalog' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to load custom tailoring catalog' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } },
+    );
   }
 }
 

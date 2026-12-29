@@ -131,28 +131,44 @@ function resolveSeedPath(tableName: SeedTableName): string {
 export async function ensureNormalizedSeedFiles(): Promise<{
   created: SeedTableName[];
   skipped: SeedTableName[];
+  readOnly?: boolean;
 }> {
-  if (!existsSync(SEED_DIR)) {
-    await mkdir(SEED_DIR, { recursive: true });
+  if (
+    process.env.VERCEL === '1' ||
+    Boolean(process.env.VERCEL_ENV) ||
+    process.env.BT_STORAGE_MODE === 'memory'
+  ) {
+    return { created: [], skipped: [...SEED_TABLE_NAMES], readOnly: true };
   }
-  const dataset = buildAllSeedTables();
-  const created: SeedTableName[] = [];
-  const skipped: SeedTableName[] = [];
-
-  for (const name of SEED_TABLE_NAMES) {
-    const target = resolveSeedPath(name);
-    if (existsSync(target)) {
-      skipped.push(name);
-      continue;
+  try {
+    if (!existsSync(SEED_DIR)) {
+      await mkdir(SEED_DIR, { recursive: true });
     }
-    const serialized = JSON.stringify(dataset[name], null, 2) + '\n';
-    JSON.parse(serialized);
-    const tmp = path.resolve(SEED_DIR, `.${name}.${Date.now()}.tmp`);
-    await writeFile(tmp, serialized, 'utf8');
-    await rename(tmp, target);
-    created.push(name);
+    const dataset = buildAllSeedTables();
+    const created: SeedTableName[] = [];
+    const skipped: SeedTableName[] = [];
+
+    for (const name of SEED_TABLE_NAMES) {
+      const target = resolveSeedPath(name);
+      if (existsSync(target)) {
+        skipped.push(name);
+        continue;
+      }
+      const serialized = JSON.stringify(dataset[name], null, 2) + '\n';
+      JSON.parse(serialized);
+      const tmp = path.resolve(SEED_DIR, `.${name}.${Date.now()}.tmp`);
+      await writeFile(tmp, serialized, 'utf8');
+      await rename(tmp, target);
+      created.push(name);
+    }
+    return { created, skipped };
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException | undefined)?.code;
+    if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM') {
+      return { created: [], skipped: [...SEED_TABLE_NAMES], readOnly: true };
+    }
+    throw err;
   }
-  return { created, skipped };
 }
 
 /**

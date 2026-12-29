@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://bashundhara-tailors.vercel.app';
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://bashundhara-tailors.vercel.app');
 const BRAND_NAME = 'বসুন্ধরা টেইলার্স';
 
 export interface BuildSeoInput {

@@ -10,6 +10,7 @@ import {
 import { assertRecordVersion, bumpRecordVersion, withDbLock } from '../../../../server/jsonDb';
 import type { CtMeasurementProfile, MeasurementUnit } from '../../../../domain/commerce';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**

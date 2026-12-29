@@ -1,0 +1,98 @@
+[
+  {
+    "fabric_id": "CTF-BD-JAMDANI",
+    "garment_type_id": "CTG-PANJABI"
+  },
+  {
+    "fabric_id": "CTF-BD-JAMDANI",
+    "garment_type_id": "CTG-KOTI"
+  },
+  {
+    "fabric_id": "CTF-BD-KHADI",
+    "garment_type_id": "CTG-PANJABI"
+  },
+  {
+    "fabric_id": "CTF-BD-KHADI",
+    "garment_type_id": "CTG-JUBBA"
+  },
+  {
+    "fabric_id": "CTF-BD-KHADI",
+    "garment_type_id": "CTG-SHIRT"
+  },
+  {
+    "fabric_id": "CTF-EG-GIZA",
+    "garment_type_id": "CTG-SHIRT"
+  },
+  {
+    "fabric_id": "CTF-EG-GIZA",
+    "garment_type_id": "CTG-PANJABI"
+  },
+  {
+    "fabric_id": "CTF-EG-OXFORD",
+    "garment_type_id": "CTG-SHIRT"
+  },
+  {
+    "fabric_id": "CTF-EG-OXFORD",
+    "garment_type_id": "CTG-JUBBA"
+  },
+  {
+    "fabric_id": "CTF-EG-OXFORD",
+    "garment_type_id": "CTG-PANJABI"
+  },
+  {
+    "fabric_id": "CTF-IT-WOOL120",
+    "garment_type_id": "CTG-SUIT"
+  },
+  {
+    "fabric_id": "CTF-IT-WOOL120",
+    "garment_type_id": "CTG-PANT"
+  },
+  {
+    "fabric_id": "CTF-IT-WOOL120",
+    "garment_type_id": "CTG-KOTI"
+  },
+  {
+    "fabric_id": "CTF-IT-TROPICAL",
+    "garment_type_id": "CTG-PANT"
+  },
+  {
+    "fabric_id": "CTF-IT-TROPICAL",
+    "garment_type_id": "CTG-SUIT"
+  },
+  {
+    "fabric_id": "CTF-JP-TWILL",
+    "garment_type_id": "CTG-PANT"
+  },
+  {
+    "fabric_id": "CTF-JP-TWILL",
+    "garment_type_id": "CTG-KOTI"
+  },
+  {
+    "fabric_id": "CTF-JP-FINE",
+    "garment_type_id": "CTG-JUBBA"
+  },
+  {
+    "fabric_id": "CTF-JP-FINE",
+    "garment_type_id": "CTG-PANJABI"
+  },
+  {
+    "fabric_id": "CTF-IN-BROCADE",
+    "garment_type_id": "CTG-SHERWANI"
+  },
+  {
+    "fabric_id": "CTF-IN-BROCADE",
+    "garment_type_id": "CTG-KOTI"
+  },
+  {
+    "fabric_id": "CTF-IN-RAWSILK",
+    "garment_type_id": "CTG-SHERWANI"
+  },
+  {
+    "fabric_id": "CTF-IN-RAWSILK",
+    "garment_type_id": "CTG-KOTI"
+  },
+  {
+    "fabric_id": "CTF-IN-RAWSILK",
+    "garment_type_id": "CTG-PANJABI"
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "RMC-PANJABI",
+    "slug": "panjabi",
+    "name_bn": "পাঞ্জাবি",
+    "name_en": "Panjabi",
+    "description_bn": "উৎসব ও নিত্যব্যবহারের জন্য পরিপাটি রেডিমেড পাঞ্জাবি।",
+    "description_en": "Crisp ready-to-wear Panjabis tailored for festive and daily elegance.",
+    "sort_order": 1,
+    "is_active": true
+  },
+  {
+    "id": "RMC-JUBBA",
+    "slug": "jubba",
+    "name_bn": "জুব্বা",
+    "name_en": "Jubba",
+    "description_bn": "আরামদায়ক ও শালীন কাটিংয়ে প্রস্তুত আরবি ও ক্লাসিক জুব্বা।",
+    "description_en": "Refined, breathable Jubbas with modest structured tailoring.",
+    "sort_order": 2,
+    "is_active": true
+  },
+  {
+    "id": "RMC-KOTI",
+    "slug": "koti",
+    "name_bn": "কোটি",
+    "name_en": "Koti",
+    "description_bn": "পাঞ্জাবি ও ফরমাল পোশাকের সাথে মানানসই প্রিমিয়াম কোটি।",
+    "description_en": "Structured Nehru and festive Kotis crafted to layer over Panjabis.",
+    "sort_order": 3,
+    "is_active": true
+  },
+  {
+    "id": "RMC-SHIRT",
+    "slug": "shirt",
+    "name_bn": "ফরমাল শার্ট",
+    "name_en": "Formal Shirt",
+    "description_bn": "অফিস ও দাওয়াতের জন্য ধারালো কলারের ফরমাল শার্ট।",
+    "description_en": "Sharp-collared bespoke-cut formal shirts in long-staple cotton.",
+    "sort_order": 4,
+    "is_active": true
+  },
+  {
+    "id": "RMC-PANT",
+    "slug": "pant",
+    "name_bn": "প্যান্ট",
+    "name_en": "Pant",
+    "description_bn": "টেইলার্ড ফিট ফরমাল ট্রাউজার ও চিনো প্যান্ট।",
+    "description_en": "Tailored-fit formal trousers with balanced drape and taper.",
+    "sort_order": 5,
+    "is_active": true
+  },
+  {
+    "id": "RMC-SUIT",
+    "slug": "suit",
+    "name_bn": "স্যুট ও ব্লেজার",
+    "name_en": "Suit",
+    "description_bn": "প্রফেশনাল ও ইভনিং ওয়্যারের জন্য টু-পিস স্যুট ও ব্লেজার।",
+    "description_en": "Signature two-piece suits and blazers with refined shoulder structure.",
+    "sort_order": 6,
+    "is_active": true
+  },
+  {
+    "id": "RMC-SHERWANI",
+    "slug": "sherwani",
+    "name_bn": "শেরওয়ানি",
+    "name_en": "Sherwani",
+    "description_bn": "বিয়ে ও বিশেষ অনুষ্ঠানের জন্য রাজকীয় শেরওয়ানি সংগ্রহ।",
+    "description_en": "Ceremonial Sherwanis with heirloom brocade and velvet accents.",
+    "sort_order": 7,
+    "is_active": true
+  }
+]

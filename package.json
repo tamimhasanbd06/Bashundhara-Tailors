@@ -4,11 +4,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "next build",
     "start": "next start -p 3000",
     "clean": "rm -rf .next out",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "data:export": "tsx scripts/data-export.ts",
+    "data:validate": "tsx scripts/data-validate.ts",
+    "data:compare": "tsx scripts/data-compare.ts"
   },
   "dependencies": {
     "lucide-react": "^0.546.0",

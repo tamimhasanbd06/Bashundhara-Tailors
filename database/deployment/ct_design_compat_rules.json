@@ -1,0 +1,30 @@
+[
+  {
+    "id": "CTDCR-001",
+    "garment_type_id": "CTG-SUIT",
+    "reason_bn": "শাল ল্যাপেল সাধারণত সিঙ্গেল-ব্রেস্টেড ইভনিং স্যুটের সাথে মানানসই।",
+    "reason_en": "Shawl lapels are paired exclusively with single-breasted jackets.",
+    "is_active": true
+  },
+  {
+    "id": "CTDCR-002",
+    "garment_type_id": "CTG-PANJABI",
+    "reason_bn": "গোপন প্ল্যাকেটে বোতাম ঢাকা থাকে, তাই অ্যান্টিক ব্রাস দৃশ্যমান হয় না।",
+    "reason_en": "Concealed plackets hide buttons, so antique brass accents are hidden.",
+    "is_active": true
+  },
+  {
+    "id": "CTDCR-003",
+    "garment_type_id": "CTG-SHIRT",
+    "reason_bn": "বাটন-ডাউন ক্যাজুয়াল কলারের সাথে ফরমাল ফ্রেঞ্চ ডাবল কাফ বেমানান।",
+    "reason_en": "Formal French double cuffs are not paired with button-down collars.",
+    "is_active": true
+  },
+  {
+    "id": "CTDCR-004",
+    "garment_type_id": "CTG-KOTI",
+    "reason_bn": "ডেমো নিয়ম: ইউ-কাট ওপেন কোটির জন্য হালকা ভিসকোস লাইনিং সুপারিশকৃত।",
+    "reason_en": "U-Cut open waistcoats are paired with breathable viscose lining.",
+    "is_active": true
+  }
+]

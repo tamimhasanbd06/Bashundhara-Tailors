@@ -1,0 +1,72 @@
+[
+  {
+    "id": "CLR-FOREST",
+    "code": "forest",
+    "name_bn": "ফরেস্ট গ্রিন",
+    "name_en": "Forest Green",
+    "hex": "#0F3D2E"
+  },
+  {
+    "id": "CLR-IVORY",
+    "code": "ivory",
+    "name_bn": "ওয়ার্ম আইভরি",
+    "name_en": "Warm Ivory",
+    "hex": "#EFE7D8"
+  },
+  {
+    "id": "CLR-CHARCOAL",
+    "code": "charcoal",
+    "name_bn": "চারকোল ব্ল্যাক",
+    "name_en": "Charcoal",
+    "hex": "#232629"
+  },
+  {
+    "id": "CLR-NAVY",
+    "code": "navy",
+    "name_bn": "মিডনাইট নেভি",
+    "name_en": "Midnight Navy",
+    "hex": "#1B2A4A"
+  },
+  {
+    "id": "CLR-WHITE",
+    "code": "white",
+    "name_bn": "ক্লাসিক হোয়াইট",
+    "name_en": "Classic White",
+    "hex": "#F7F5F0"
+  },
+  {
+    "id": "CLR-MAROON",
+    "code": "maroon",
+    "name_bn": "রয়্যাল মেরুন",
+    "name_en": "Royal Maroon",
+    "hex": "#5E1B24"
+  },
+  {
+    "id": "CLR-GOLD",
+    "code": "gold",
+    "name_bn": "শ্যাম্পেইন গোল্ড",
+    "name_en": "Champagne Gold",
+    "hex": "#C5A059"
+  },
+  {
+    "id": "CLR-SLATE",
+    "code": "slate",
+    "name_bn": "স্লেট গ্রে",
+    "name_en": "Slate Grey",
+    "hex": "#555E68"
+  },
+  {
+    "id": "CLR-SAND",
+    "code": "sand",
+    "name_bn": "স্যান্ড বেইজ",
+    "name_en": "Sand Beige",
+    "hex": "#C8B496"
+  },
+  {
+    "id": "CLR-SKY",
+    "code": "sky",
+    "name_bn": "অক্সফোর্ড ব্লু",
+    "name_en": "Oxford Blue",
+    "hex": "#7FA3BE"
+  }
+]

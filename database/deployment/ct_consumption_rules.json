@@ -1,0 +1,44 @@
+[
+  {
+    "garment_type_id": "CTG-PANJABI",
+    "base_yards": 2.75,
+    "min_yards": 2.25,
+    "max_yards": 4.5
+  },
+  {
+    "garment_type_id": "CTG-JUBBA",
+    "base_yards": 3.5,
+    "min_yards": 3,
+    "max_yards": 5.5
+  },
+  {
+    "garment_type_id": "CTG-KOTI",
+    "base_yards": 1.5,
+    "min_yards": 1.25,
+    "max_yards": 2.75
+  },
+  {
+    "garment_type_id": "CTG-SHIRT",
+    "base_yards": 1.75,
+    "min_yards": 1.5,
+    "max_yards": 3
+  },
+  {
+    "garment_type_id": "CTG-PANT",
+    "base_yards": 1.5,
+    "min_yards": 1.25,
+    "max_yards": 2.5
+  },
+  {
+    "garment_type_id": "CTG-SUIT",
+    "base_yards": 3.5,
+    "min_yards": 3,
+    "max_yards": 5.5
+  },
+  {
+    "garment_type_id": "CTG-SHERWANI",
+    "base_yards": 3.25,
+    "min_yards": 2.75,
+    "max_yards": 5
+  }
+]

@@ -21,6 +21,7 @@ import {
   bumpRecordVersion,
   checkIdempotency,
   CorruptedDataError,
+  getStorageMode,
   recordIdempotency,
   withDbLock,
   writeAtomicMulti,
@@ -33,6 +34,7 @@ import type {
   DirectCheckoutPayload,
 } from '../../../../domain/commerce';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**
@@ -436,9 +438,27 @@ export async function POST(req: NextRequest) {
     });
 
     if ('error' in result) {
-      return NextResponse.json({ error: result.error }, { status: result.status });
+      return NextResponse.json(
+        { error: result.error },
+        { status: result.status, headers: { 'Cache-Control': 'private, no-store' } },
+      );
     }
-    return NextResponse.json({ ...result.payload, replayed: result.replayed }, { status: result.status });
+    const storageMode = getStorageMode();
+    return NextResponse.json(
+      {
+        ...result.payload,
+        replayed: result.replayed,
+        persistence_mode: storageMode,
+        durable_storage: storageMode === 'local_json_fs',
+      },
+      {
+        status: result.status,
+        headers: {
+          'Cache-Control': 'private, no-store',
+          'X-BT-Storage-Mode': storageMode,
+        },
+      },
+    );
   } catch (err) {
     if (err instanceof CorruptedDataError) {
       return NextResponse.json({ error: 'Storage integrity error' }, { status: 503 });

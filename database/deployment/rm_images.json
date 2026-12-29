@@ -1,0 +1,776 @@
+[
+  {
+    "id": "RMIMG-001",
+    "product_id": "RMP-01",
+    "color_id": "CLR-FOREST",
+    "url": "/assets/tailoring/panjabi-forest-cotton.jpg",
+    "alt_bn": "রয়্যাল ফরেস্ট কটন পাঞ্জাবি",
+    "alt_en": "Royal Forest Cotton Panjabi",
+    "sort_order": 2
+  },
+  {
+    "id": "RMIMG-002",
+    "product_id": "RMP-01",
+    "color_id": "CLR-IVORY",
+    "url": "/assets/commerce/rm_panjabi_ivory.webp",
+    "alt_bn": "রয়্যাল ফরেস্ট কটন পাঞ্জাবি",
+    "alt_en": "Royal Forest Cotton Panjabi",
+    "sort_order": 3
+  },
+  {
+    "id": "RMIMG-003",
+    "product_id": "RMP-01",
+    "color_id": "CLR-MAROON",
+    "url": "/assets/commerce/rm_panjabi_maroon.webp",
+    "alt_bn": "রয়্যাল ফরেস্ট কটন পাঞ্জাবি",
+    "alt_en": "Royal Forest Cotton Panjabi",
+    "sort_order": 4
+  },
+  {
+    "id": "RMIMG-004",
+    "product_id": "RMP-01",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "রয়্যাল ফরেস্ট কটন পাঞ্জাবি — টেইলারিং ফিনিশিং",
+    "alt_en": "Royal Forest Cotton Panjabi — Tailoring finish detail",
+    "sort_order": 5
+  },
+  {
+    "id": "RMIMG-005",
+    "product_id": "RMP-02",
+    "color_id": "CLR-FOREST",
+    "url": "/assets/commerce/fab_bd_jamdani.webp",
+    "alt_bn": "এমেরাল্ড জামদানি উৎসব পাঞ্জাবি",
+    "alt_en": "Emerald Jamdani Festive Panjabi",
+    "sort_order": 6
+  },
+  {
+    "id": "RMIMG-006",
+    "product_id": "RMP-02",
+    "color_id": "CLR-GOLD",
+    "url": "/assets/fabrics/27-editorial-linen-silk.jpg",
+    "alt_bn": "এমেরাল্ড জামদানি উৎসব পাঞ্জাবি",
+    "alt_en": "Emerald Jamdani Festive Panjabi",
+    "sort_order": 7
+  },
+  {
+    "id": "RMIMG-007",
+    "product_id": "RMP-02",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "এমেরাল্ড জামদানি উৎসব পাঞ্জাবি — টেইলারিং ফিনিশিং",
+    "alt_en": "Emerald Jamdani Festive Panjabi — Tailoring finish detail",
+    "sort_order": 8
+  },
+  {
+    "id": "RMIMG-008",
+    "product_id": "RMP-03",
+    "color_id": "CLR-CHARCOAL",
+    "url": "/assets/tailoring/jubba-charcoal-tailored.jpg",
+    "alt_bn": "সিগনেচার চারকোল আরবিক জুব্বা",
+    "alt_en": "Signature Charcoal Arabic Jubba",
+    "sort_order": 9
+  },
+  {
+    "id": "RMIMG-009",
+    "product_id": "RMP-03",
+    "color_id": "CLR-NAVY",
+    "url": "/assets/commerce/rm_jubba_navy.webp",
+    "alt_bn": "সিগনেচার চারকোল আরবিক জুব্বা",
+    "alt_en": "Signature Charcoal Arabic Jubba",
+    "sort_order": 10
+  },
+  {
+    "id": "RMIMG-010",
+    "product_id": "RMP-03",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "সিগনেচার চারকোল আরবিক জুব্বা — টেইলারিং ফিনিশিং",
+    "alt_en": "Signature Charcoal Arabic Jubba — Tailoring finish detail",
+    "sort_order": 11
+  },
+  {
+    "id": "RMIMG-011",
+    "product_id": "RMP-04",
+    "color_id": "CLR-IVORY",
+    "url": "/assets/tailoring/pajama-ivory-linen.jpg",
+    "alt_bn": "ওয়ার্ম আইভরি লিনেন জুব্বা",
+    "alt_en": "Warm Ivory Linen Jubba",
+    "sort_order": 12
+  },
+  {
+    "id": "RMIMG-012",
+    "product_id": "RMP-04",
+    "color_id": "CLR-SAND",
+    "url": "/assets/commerce/rm_jubba_sand.webp",
+    "alt_bn": "ওয়ার্ম আইভরি লিনেন জুব্বা",
+    "alt_en": "Warm Ivory Linen Jubba",
+    "sort_order": 13
+  },
+  {
+    "id": "RMIMG-013",
+    "product_id": "RMP-04",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "ওয়ার্ম আইভরি লিনেন জুব্বা — টেইলারিং ফিনিশিং",
+    "alt_en": "Warm Ivory Linen Jubba — Tailoring finish detail",
+    "sort_order": 14
+  },
+  {
+    "id": "RMIMG-014",
+    "product_id": "RMP-05",
+    "color_id": "CLR-MAROON",
+    "url": "/assets/commerce/rm_koti_brocade.webp",
+    "alt_bn": "ইম্পেরিয়াল ব্রোকেড নেহরু কোটি",
+    "alt_en": "Imperial Brocade Nehru Koti",
+    "sort_order": 15
+  },
+  {
+    "id": "RMIMG-015",
+    "product_id": "RMP-05",
+    "color_id": "CLR-FOREST",
+    "url": "/assets/commerce/rm_koti_forest.webp",
+    "alt_bn": "ইম্পেরিয়াল ব্রোকেড নেহরু কোটি",
+    "alt_en": "Imperial Brocade Nehru Koti",
+    "sort_order": 16
+  },
+  {
+    "id": "RMIMG-016",
+    "product_id": "RMP-05",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "ইম্পেরিয়াল ব্রোকেড নেহরু কোটি — টেইলারিং ফিনিশিং",
+    "alt_en": "Imperial Brocade Nehru Koti — Tailoring finish detail",
+    "sort_order": 17
+  },
+  {
+    "id": "RMIMG-017",
+    "product_id": "RMP-06",
+    "color_id": "CLR-NAVY",
+    "url": "/assets/fabrics/28-editorial-suiting-denim.jpg",
+    "alt_bn": "মিডনাইট ভেলভেট বান্দি কোটি",
+    "alt_en": "Midnight Velvet Bandi Koti",
+    "sort_order": 18
+  },
+  {
+    "id": "RMIMG-018",
+    "product_id": "RMP-06",
+    "color_id": "CLR-MAROON",
+    "url": "/assets/commerce/fab_in_brocade.webp",
+    "alt_bn": "মিডনাইট ভেলভেট বান্দি কোটি",
+    "alt_en": "Midnight Velvet Bandi Koti",
+    "sort_order": 19
+  },
+  {
+    "id": "RMIMG-019",
+    "product_id": "RMP-06",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "মিডনাইট ভেলভেট বান্দি কোটি — টেইলারিং ফিনিশিং",
+    "alt_en": "Midnight Velvet Bandi Koti — Tailoring finish detail",
+    "sort_order": 20
+  },
+  {
+    "id": "RMIMG-020",
+    "product_id": "RMP-07",
+    "color_id": "CLR-WHITE",
+    "url": "/assets/tailoring/shirt-white-bespoke.jpg",
+    "alt_bn": "বেসপোক হোয়াইট গিজা ফরমাল শার্ট",
+    "alt_en": "Bespoke White Giza Formal Shirt",
+    "sort_order": 21
+  },
+  {
+    "id": "RMIMG-021",
+    "product_id": "RMP-07",
+    "color_id": "CLR-IVORY",
+    "url": "/assets/commerce/rm_shirt_ivory.webp",
+    "alt_bn": "বেসপোক হোয়াইট গিজা ফরমাল শার্ট",
+    "alt_en": "Bespoke White Giza Formal Shirt",
+    "sort_order": 22
+  },
+  {
+    "id": "RMIMG-022",
+    "product_id": "RMP-07",
+    "color_id": "CLR-SKY",
+    "url": "/assets/commerce/rm_shirt_oxford.webp",
+    "alt_bn": "বেসপোক হোয়াইট গিজা ফরমাল শার্ট",
+    "alt_en": "Bespoke White Giza Formal Shirt",
+    "sort_order": 23
+  },
+  {
+    "id": "RMIMG-023",
+    "product_id": "RMP-07",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "বেসপোক হোয়াইট গিজা ফরমাল শার্ট — টেইলারিং ফিনিশিং",
+    "alt_en": "Bespoke White Giza Formal Shirt — Tailoring finish detail",
+    "sort_order": 24
+  },
+  {
+    "id": "RMIMG-024",
+    "product_id": "RMP-08",
+    "color_id": "CLR-NAVY",
+    "url": "/assets/commerce/rm_shirt_oxford.webp",
+    "alt_bn": "নেভি অক্সফোর্ড এক্সিকিউটিভ শার্ট",
+    "alt_en": "Navy Oxford Executive Shirt",
+    "sort_order": 25
+  },
+  {
+    "id": "RMIMG-025",
+    "product_id": "RMP-08",
+    "color_id": "CLR-WHITE",
+    "url": "/assets/tailoring/shirt-white-bespoke.jpg",
+    "alt_bn": "নেভি অক্সফোর্ড এক্সিকিউটিভ শার্ট",
+    "alt_en": "Navy Oxford Executive Shirt",
+    "sort_order": 26
+  },
+  {
+    "id": "RMIMG-026",
+    "product_id": "RMP-08",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "নেভি অক্সফোর্ড এক্সিকিউটিভ শার্ট — টেইলারিং ফিনিশিং",
+    "alt_en": "Navy Oxford Executive Shirt — Tailoring finish detail",
+    "sort_order": 27
+  },
+  {
+    "id": "RMIMG-027",
+    "product_id": "RMP-09",
+    "color_id": "CLR-CHARCOAL",
+    "url": "/assets/commerce/rm_pant_charcoal.webp",
+    "alt_bn": "টেইলার্ড চারকোল ফরমাল প্যান্ট",
+    "alt_en": "Tailored Charcoal Formal Pant",
+    "sort_order": 28
+  },
+  {
+    "id": "RMIMG-028",
+    "product_id": "RMP-09",
+    "color_id": "CLR-SAND",
+    "url": "/assets/commerce/rm_pant_sand.webp",
+    "alt_bn": "টেইলার্ড চারকোল ফরমাল প্যান্ট",
+    "alt_en": "Tailored Charcoal Formal Pant",
+    "sort_order": 29
+  },
+  {
+    "id": "RMIMG-029",
+    "product_id": "RMP-09",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "টেইলার্ড চারকোল ফরমাল প্যান্ট — টেইলারিং ফিনিশিং",
+    "alt_en": "Tailored Charcoal Formal Pant — Tailoring finish detail",
+    "sort_order": 30
+  },
+  {
+    "id": "RMIMG-030",
+    "product_id": "RMP-10",
+    "color_id": "CLR-IVORY",
+    "url": "/assets/commerce/rm_pant_sand.webp",
+    "alt_bn": "আইভরি লিনেন ড্রেস ট্রাউজার",
+    "alt_en": "Ivory Linen Dress Trouser",
+    "sort_order": 31
+  },
+  {
+    "id": "RMIMG-031",
+    "product_id": "RMP-10",
+    "color_id": "CLR-SLATE",
+    "url": "/assets/commerce/rm_pant_charcoal.webp",
+    "alt_bn": "আইভরি লিনেন ড্রেস ট্রাউজার",
+    "alt_en": "Ivory Linen Dress Trouser",
+    "sort_order": 32
+  },
+  {
+    "id": "RMIMG-032",
+    "product_id": "RMP-10",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "আইভরি লিনেন ড্রেস ট্রাউজার — টেইলারিং ফিনিশিং",
+    "alt_en": "Ivory Linen Dress Trouser — Tailoring finish detail",
+    "sort_order": 33
+  },
+  {
+    "id": "RMIMG-033",
+    "product_id": "RMP-11",
+    "color_id": "CLR-NAVY",
+    "url": "/assets/tailoring/suit-navy-blazer.jpg",
+    "alt_bn": "স্যাভিল নেভি টু-পিস স্যুট",
+    "alt_en": "Savile Navy Two-Piece Suit",
+    "sort_order": 34
+  },
+  {
+    "id": "RMIMG-034",
+    "product_id": "RMP-11",
+    "color_id": "CLR-CHARCOAL",
+    "url": "/assets/commerce/rm_suit_charcoal.webp",
+    "alt_bn": "স্যাভিল নেভি টু-পিস স্যুট",
+    "alt_en": "Savile Navy Two-Piece Suit",
+    "sort_order": 35
+  },
+  {
+    "id": "RMIMG-035",
+    "product_id": "RMP-11",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "স্যাভিল নেভি টু-পিস স্যুট — টেইলারিং ফিনিশিং",
+    "alt_en": "Savile Navy Two-Piece Suit — Tailoring finish detail",
+    "sort_order": 36
+  },
+  {
+    "id": "RMIMG-036",
+    "product_id": "RMP-12",
+    "color_id": "CLR-CHARCOAL",
+    "url": "/assets/commerce/rm_suit_charcoal.webp",
+    "alt_bn": "চারকোল ইভনিং ব্লেজার স্যুট",
+    "alt_en": "Charcoal Evening Blazer Suit",
+    "sort_order": 37
+  },
+  {
+    "id": "RMIMG-037",
+    "product_id": "RMP-12",
+    "color_id": "CLR-FOREST",
+    "url": "/assets/commerce/rm_suit_forest.webp",
+    "alt_bn": "চারকোল ইভনিং ব্লেজার স্যুট",
+    "alt_en": "Charcoal Evening Blazer Suit",
+    "sort_order": 38
+  },
+  {
+    "id": "RMIMG-038",
+    "product_id": "RMP-12",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "চারকোল ইভনিং ব্লেজার স্যুট — টেইলারিং ফিনিশিং",
+    "alt_en": "Charcoal Evening Blazer Suit — Tailoring finish detail",
+    "sort_order": 39
+  },
+  {
+    "id": "RMIMG-039",
+    "product_id": "RMP-13",
+    "color_id": "CLR-MAROON",
+    "url": "/assets/fabrics/26-editorial-velvet-brocade.jpg",
+    "alt_bn": "রয়্যাল ব্রোকেড শেরওয়ানি",
+    "alt_en": "Royal Brocade Sherwani",
+    "sort_order": 40
+  },
+  {
+    "id": "RMIMG-040",
+    "product_id": "RMP-13",
+    "color_id": "CLR-GOLD",
+    "url": "/assets/commerce/rm_sherwani_ivory.webp",
+    "alt_bn": "রয়্যাল ব্রোকেড শেরওয়ানি",
+    "alt_en": "Royal Brocade Sherwani",
+    "sort_order": 41
+  },
+  {
+    "id": "RMIMG-041",
+    "product_id": "RMP-13",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "রয়্যাল ব্রোকেড শেরওয়ানি — টেইলারিং ফিনিশিং",
+    "alt_en": "Royal Brocade Sherwani — Tailoring finish detail",
+    "sort_order": 42
+  },
+  {
+    "id": "RMIMG-042",
+    "product_id": "RMP-14",
+    "color_id": "CLR-IVORY",
+    "url": "/assets/commerce/rm_sherwani_ivory.webp",
+    "alt_bn": "আইভরি হেরিটেজ গ্রুম শেরওয়ানি",
+    "alt_en": "Ivory Heritage Groom Sherwani",
+    "sort_order": 43
+  },
+  {
+    "id": "RMIMG-043",
+    "product_id": "RMP-14",
+    "color_id": "CLR-FOREST",
+    "url": "/assets/commerce/rm_sherwani_emerald.webp",
+    "alt_bn": "আইভরি হেরিটেজ গ্রুম শেরওয়ানি",
+    "alt_en": "Ivory Heritage Groom Sherwani",
+    "sort_order": 44
+  },
+  {
+    "id": "RMIMG-044",
+    "product_id": "RMP-14",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "আইভরি হেরিটেজ গ্রুম শেরওয়ানি — টেইলারিং ফিনিশিং",
+    "alt_en": "Ivory Heritage Groom Sherwani — Tailoring finish detail",
+    "sort_order": 45
+  },
+  {
+    "id": "RMIMG-045",
+    "product_id": "RMP-15",
+    "color_id": "CLR-IVORY",
+    "url": "/assets/commerce/rm_panjabi_ivory.webp",
+    "alt_bn": "ওয়ার্ম আইভরি এমব্রয়ডারি সিল্ক পাঞ্জাবি",
+    "alt_en": "Warm Ivory Embroidered Silk Panjabi",
+    "sort_order": 46
+  },
+  {
+    "id": "RMIMG-046",
+    "product_id": "RMP-15",
+    "color_id": "CLR-FOREST",
+    "url": "/assets/tailoring/panjabi-forest-cotton.jpg",
+    "alt_bn": "ওয়ার্ম আইভরি এমব্রয়ডারি সিল্ক পাঞ্জাবি",
+    "alt_en": "Warm Ivory Embroidered Silk Panjabi",
+    "sort_order": 47
+  },
+  {
+    "id": "RMIMG-047",
+    "product_id": "RMP-15",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "ওয়ার্ম আইভরি এমব্রয়ডারি সিল্ক পাঞ্জাবি — টেইলারিং ফিনিশিং",
+    "alt_en": "Warm Ivory Embroidered Silk Panjabi — Tailoring finish detail",
+    "sort_order": 48
+  },
+  {
+    "id": "RMIMG-048",
+    "product_id": "RMP-16",
+    "color_id": "CLR-MAROON",
+    "url": "/assets/commerce/rm_panjabi_maroon.webp",
+    "alt_bn": "রয়্যাল মেরুন শ্যাম্পেইন পাইপিং পাঞ্জাবি",
+    "alt_en": "Royal Maroon Champagne Piping Panjabi",
+    "sort_order": 49
+  },
+  {
+    "id": "RMIMG-049",
+    "product_id": "RMP-16",
+    "color_id": "CLR-IVORY",
+    "url": "/assets/commerce/rm_panjabi_ivory.webp",
+    "alt_bn": "রয়্যাল মেরুন শ্যাম্পেইন পাইপিং পাঞ্জাবি",
+    "alt_en": "Royal Maroon Champagne Piping Panjabi",
+    "sort_order": 50
+  },
+  {
+    "id": "RMIMG-050",
+    "product_id": "RMP-16",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "রয়্যাল মেরুন শ্যাম্পেইন পাইপিং পাঞ্জাবি — টেইলারিং ফিনিশিং",
+    "alt_en": "Royal Maroon Champagne Piping Panjabi — Tailoring finish detail",
+    "sort_order": 51
+  },
+  {
+    "id": "RMIMG-051",
+    "product_id": "RMP-17",
+    "color_id": "CLR-NAVY",
+    "url": "/assets/commerce/rm_jubba_navy.webp",
+    "alt_bn": "মিডনাইট নেভি হেরিটেজ জুব্বা",
+    "alt_en": "Midnight Navy Heritage Jubba",
+    "sort_order": 52
+  },
+  {
+    "id": "RMIMG-052",
+    "product_id": "RMP-17",
+    "color_id": "CLR-CHARCOAL",
+    "url": "/assets/tailoring/jubba-charcoal-tailored.jpg",
+    "alt_bn": "মিডনাইট নেভি হেরিটেজ জুব্বা",
+    "alt_en": "Midnight Navy Heritage Jubba",
+    "sort_order": 53
+  },
+  {
+    "id": "RMIMG-053",
+    "product_id": "RMP-17",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "মিডনাইট নেভি হেরিটেজ জুব্বা — টেইলারিং ফিনিশিং",
+    "alt_en": "Midnight Navy Heritage Jubba — Tailoring finish detail",
+    "sort_order": 54
+  },
+  {
+    "id": "RMIMG-054",
+    "product_id": "RMP-18",
+    "color_id": "CLR-SAND",
+    "url": "/assets/commerce/rm_jubba_sand.webp",
+    "alt_bn": "স্যান্ড বেইজ লিনেন ব্রিজ জুব্বা",
+    "alt_en": "Sand Beige Linen Breeze Jubba",
+    "sort_order": 55
+  },
+  {
+    "id": "RMIMG-055",
+    "product_id": "RMP-18",
+    "color_id": "CLR-NAVY",
+    "url": "/assets/commerce/rm_jubba_navy.webp",
+    "alt_bn": "স্যান্ড বেইজ লিনেন ব্রিজ জুব্বা",
+    "alt_en": "Sand Beige Linen Breeze Jubba",
+    "sort_order": 56
+  },
+  {
+    "id": "RMIMG-056",
+    "product_id": "RMP-18",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "স্যান্ড বেইজ লিনেন ব্রিজ জুব্বা — টেইলারিং ফিনিশিং",
+    "alt_en": "Sand Beige Linen Breeze Jubba — Tailoring finish detail",
+    "sort_order": 57
+  },
+  {
+    "id": "RMIMG-057",
+    "product_id": "RMP-19",
+    "color_id": "CLR-FOREST",
+    "url": "/assets/commerce/rm_koti_forest.webp",
+    "alt_bn": "ফরেস্ট গ্রিন নেহরু ব্রাস কোটি",
+    "alt_en": "Forest Green Nehru Brass Koti",
+    "sort_order": 58
+  },
+  {
+    "id": "RMIMG-058",
+    "product_id": "RMP-19",
+    "color_id": "CLR-MAROON",
+    "url": "/assets/commerce/rm_koti_brocade.webp",
+    "alt_bn": "ফরেস্ট গ্রিন নেহরু ব্রাস কোটি",
+    "alt_en": "Forest Green Nehru Brass Koti",
+    "sort_order": 59
+  },
+  {
+    "id": "RMIMG-059",
+    "product_id": "RMP-19",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "ফরেস্ট গ্রিন নেহরু ব্রাস কোটি — টেইলারিং ফিনিশিং",
+    "alt_en": "Forest Green Nehru Brass Koti — Tailoring finish detail",
+    "sort_order": 60
+  },
+  {
+    "id": "RMIMG-060",
+    "product_id": "RMP-20",
+    "color_id": "CLR-MAROON",
+    "url": "/assets/commerce/rm_koti_maroon.webp",
+    "alt_bn": "রয়্যাল মেরুন গোল্ড জ্যাকার্ড কোটি",
+    "alt_en": "Royal Maroon Gold Jacquard Koti",
+    "sort_order": 61
+  },
+  {
+    "id": "RMIMG-061",
+    "product_id": "RMP-20",
+    "color_id": "CLR-GOLD",
+    "url": "/assets/commerce/fab_in_brocade.webp",
+    "alt_bn": "রয়্যাল মেরুন গোল্ড জ্যাকার্ড কোটি",
+    "alt_en": "Royal Maroon Gold Jacquard Koti",
+    "sort_order": 62
+  },
+  {
+    "id": "RMIMG-062",
+    "product_id": "RMP-20",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "রয়্যাল মেরুন গোল্ড জ্যাকার্ড কোটি — টেইলারিং ফিনিশিং",
+    "alt_en": "Royal Maroon Gold Jacquard Koti — Tailoring finish detail",
+    "sort_order": 63
+  },
+  {
+    "id": "RMIMG-063",
+    "product_id": "RMP-21",
+    "color_id": "CLR-SKY",
+    "url": "/assets/commerce/rm_shirt_slate.webp",
+    "alt_bn": "পাউডার স্লেট অক্সফোর্ড ড্রেস শার্ট",
+    "alt_en": "Powder Slate Oxford Dress Shirt",
+    "sort_order": 64
+  },
+  {
+    "id": "RMIMG-064",
+    "product_id": "RMP-21",
+    "color_id": "CLR-IVORY",
+    "url": "/assets/commerce/rm_shirt_ivory.webp",
+    "alt_bn": "পাউডার স্লেট অক্সফোর্ড ড্রেস শার্ট",
+    "alt_en": "Powder Slate Oxford Dress Shirt",
+    "sort_order": 65
+  },
+  {
+    "id": "RMIMG-065",
+    "product_id": "RMP-21",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "পাউডার স্লেট অক্সফোর্ড ড্রেস শার্ট — টেইলারিং ফিনিশিং",
+    "alt_en": "Powder Slate Oxford Dress Shirt — Tailoring finish detail",
+    "sort_order": 66
+  },
+  {
+    "id": "RMIMG-066",
+    "product_id": "RMP-22",
+    "color_id": "CLR-IVORY",
+    "url": "/assets/commerce/rm_shirt_ivory.webp",
+    "alt_bn": "ওয়ার্ম আইভরি ফ্রেঞ্চ-কাফ পপলিন শার্ট",
+    "alt_en": "Warm Ivory French-Cuff Poplin Shirt",
+    "sort_order": 67
+  },
+  {
+    "id": "RMIMG-067",
+    "product_id": "RMP-22",
+    "color_id": "CLR-WHITE",
+    "url": "/assets/commerce/fab_eg_giza.webp",
+    "alt_bn": "ওয়ার্ম আইভরি ফ্রেঞ্চ-কাফ পপলিন শার্ট",
+    "alt_en": "Warm Ivory French-Cuff Poplin Shirt",
+    "sort_order": 68
+  },
+  {
+    "id": "RMIMG-068",
+    "product_id": "RMP-22",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "ওয়ার্ম আইভরি ফ্রেঞ্চ-কাফ পপলিন শার্ট — টেইলারিং ফিনিশিং",
+    "alt_en": "Warm Ivory French-Cuff Poplin Shirt — Tailoring finish detail",
+    "sort_order": 69
+  },
+  {
+    "id": "RMIMG-069",
+    "product_id": "RMP-23",
+    "color_id": "CLR-CHARCOAL",
+    "url": "/assets/commerce/rm_pant_side_adj.webp",
+    "alt_bn": "চারকোল উরস্টেড সাইড-অ্যাডজাস্টার প্যান্ট",
+    "alt_en": "Charcoal Worsted Side-Adjuster Pant",
+    "sort_order": 70
+  },
+  {
+    "id": "RMIMG-070",
+    "product_id": "RMP-23",
+    "color_id": "CLR-NAVY",
+    "url": "/assets/commerce/fab_it_wool120.webp",
+    "alt_bn": "চারকোল উরস্টেড সাইড-অ্যাডজাস্টার প্যান্ট",
+    "alt_en": "Charcoal Worsted Side-Adjuster Pant",
+    "sort_order": 71
+  },
+  {
+    "id": "RMIMG-071",
+    "product_id": "RMP-23",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "চারকোল উরস্টেড সাইড-অ্যাডজাস্টার প্যান্ট — টেইলারিং ফিনিশিং",
+    "alt_en": "Charcoal Worsted Side-Adjuster Pant — Tailoring finish detail",
+    "sort_order": 72
+  },
+  {
+    "id": "RMIMG-072",
+    "product_id": "RMP-24",
+    "color_id": "CLR-SAND",
+    "url": "/assets/commerce/rm_pant_pleated_stone.webp",
+    "alt_bn": "স্টোন বেইজ প্লিটেড লিনেন প্যান্ট",
+    "alt_en": "Stone Beige Pleated Linen Pant",
+    "sort_order": 73
+  },
+  {
+    "id": "RMIMG-073",
+    "product_id": "RMP-24",
+    "color_id": "CLR-CHARCOAL",
+    "url": "/assets/commerce/rm_pant_charcoal.webp",
+    "alt_bn": "স্টোন বেইজ প্লিটেড লিনেন প্যান্ট",
+    "alt_en": "Stone Beige Pleated Linen Pant",
+    "sort_order": 74
+  },
+  {
+    "id": "RMIMG-074",
+    "product_id": "RMP-24",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "স্টোন বেইজ প্লিটেড লিনেন প্যান্ট — টেইলারিং ফিনিশিং",
+    "alt_en": "Stone Beige Pleated Linen Pant — Tailoring finish detail",
+    "sort_order": 75
+  },
+  {
+    "id": "RMIMG-075",
+    "product_id": "RMP-25",
+    "color_id": "CLR-FOREST",
+    "url": "/assets/commerce/rm_suit_forest.webp",
+    "alt_bn": "ডিপ ফরেস্ট পিক-ল্যাপেল টু-পিস স্যুট",
+    "alt_en": "Deep Forest Peak-Lapel Two-Piece Suit",
+    "sort_order": 76
+  },
+  {
+    "id": "RMIMG-076",
+    "product_id": "RMP-25",
+    "color_id": "CLR-CHARCOAL",
+    "url": "/assets/commerce/rm_suit_charcoal.webp",
+    "alt_bn": "ডিপ ফরেস্ট পিক-ল্যাপেল টু-পিস স্যুট",
+    "alt_en": "Deep Forest Peak-Lapel Two-Piece Suit",
+    "sort_order": 77
+  },
+  {
+    "id": "RMIMG-077",
+    "product_id": "RMP-25",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "ডিপ ফরেস্ট পিক-ল্যাপেল টু-পিস স্যুট — টেইলারিং ফিনিশিং",
+    "alt_en": "Deep Forest Peak-Lapel Two-Piece Suit — Tailoring finish detail",
+    "sort_order": 78
+  },
+  {
+    "id": "RMIMG-078",
+    "product_id": "RMP-26",
+    "color_id": "CLR-CHARCOAL",
+    "url": "/assets/commerce/rm_suit_db_charcoal.webp",
+    "alt_bn": "চারকোল ডাবল-ব্রেস্টেড স্যুট",
+    "alt_en": "Charcoal Double-Breasted Suit",
+    "sort_order": 79
+  },
+  {
+    "id": "RMIMG-079",
+    "product_id": "RMP-26",
+    "color_id": "CLR-NAVY",
+    "url": "/assets/tailoring/suit-navy-blazer.jpg",
+    "alt_bn": "চারকোল ডাবল-ব্রেস্টেড স্যুট",
+    "alt_en": "Charcoal Double-Breasted Suit",
+    "sort_order": 80
+  },
+  {
+    "id": "RMIMG-080",
+    "product_id": "RMP-26",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "চারকোল ডাবল-ব্রেস্টেড স্যুট — টেইলারিং ফিনিশিং",
+    "alt_en": "Charcoal Double-Breasted Suit — Tailoring finish detail",
+    "sort_order": 81
+  },
+  {
+    "id": "RMIMG-081",
+    "product_id": "RMP-27",
+    "color_id": "CLR-IVORY",
+    "url": "/assets/commerce/rm_sherwani_ivory_gold.webp",
+    "alt_bn": "আইভরি গোল্ড র-সিল্ক গ্রুম শেরওয়ানি",
+    "alt_en": "Ivory Gold Raw-Silk Groom Sherwani",
+    "sort_order": 82
+  },
+  {
+    "id": "RMIMG-082",
+    "product_id": "RMP-27",
+    "color_id": "CLR-FOREST",
+    "url": "/assets/commerce/rm_sherwani_emerald.webp",
+    "alt_bn": "আইভরি গোল্ড র-সিল্ক গ্রুম শেরওয়ানি",
+    "alt_en": "Ivory Gold Raw-Silk Groom Sherwani",
+    "sort_order": 83
+  },
+  {
+    "id": "RMIMG-083",
+    "product_id": "RMP-27",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "আইভরি গোল্ড র-সিল্ক গ্রুম শেরওয়ানি — টেইলারিং ফিনিশিং",
+    "alt_en": "Ivory Gold Raw-Silk Groom Sherwani — Tailoring finish detail",
+    "sort_order": 84
+  },
+  {
+    "id": "RMIMG-084",
+    "product_id": "RMP-28",
+    "color_id": "CLR-FOREST",
+    "url": "/assets/commerce/rm_sherwani_emerald.webp",
+    "alt_bn": "এমেরাল্ড ভেলভেট রয়্যাল শেরওয়ানি",
+    "alt_en": "Emerald Velvet Royal Sherwani",
+    "sort_order": 85
+  },
+  {
+    "id": "RMIMG-085",
+    "product_id": "RMP-28",
+    "color_id": "CLR-MAROON",
+    "url": "/assets/commerce/fab_in_brocade.webp",
+    "alt_bn": "এমেরাল্ড ভেলভেট রয়্যাল শেরওয়ানি",
+    "alt_en": "Emerald Velvet Royal Sherwani",
+    "sort_order": 86
+  },
+  {
+    "id": "RMIMG-086",
+    "product_id": "RMP-28",
+    "color_id": null,
+    "url": "/assets/tailoring/workshop-cutting-table.jpg",
+    "alt_bn": "এমেরাল্ড ভেলভেট রয়্যাল শেরওয়ানি — টেইলারিং ফিনিশিং",
+    "alt_en": "Emerald Velvet Royal Sherwani — Tailoring finish detail",
+    "sort_order": 87
+  }
+]

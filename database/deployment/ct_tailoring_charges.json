@@ -1,0 +1,37 @@
+[
+  {
+    "garment_type_id": "CTG-PANJABI",
+    "base_charge_bdt": 850,
+    "is_active": true
+  },
+  {
+    "garment_type_id": "CTG-JUBBA",
+    "base_charge_bdt": 1100,
+    "is_active": true
+  },
+  {
+    "garment_type_id": "CTG-KOTI",
+    "base_charge_bdt": 1650,
+    "is_active": true
+  },
+  {
+    "garment_type_id": "CTG-SHIRT",
+    "base_charge_bdt": 650,
+    "is_active": true
+  },
+  {
+    "garment_type_id": "CTG-PANT",
+    "base_charge_bdt": 750,
+    "is_active": true
+  },
+  {
+    "garment_type_id": "CTG-SUIT",
+    "base_charge_bdt": 6500,
+    "is_active": true
+  },
+  {
+    "garment_type_id": "CTG-SHERWANI",
+    "base_charge_bdt": 8500,
+    "is_active": true
+  }
+]

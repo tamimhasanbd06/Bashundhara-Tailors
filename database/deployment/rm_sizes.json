@@ -1,0 +1,37 @@
+[
+  {
+    "id": "SZ-M",
+    "code": "M",
+    "label_bn": "M (৪০)",
+    "label_en": "M (40)",
+    "sort_order": 1
+  },
+  {
+    "id": "SZ-L",
+    "code": "L",
+    "label_bn": "L (৪২)",
+    "label_en": "L (42)",
+    "sort_order": 2
+  },
+  {
+    "id": "SZ-XL",
+    "code": "XL",
+    "label_bn": "XL (৪৪)",
+    "label_en": "XL (44)",
+    "sort_order": 3
+  },
+  {
+    "id": "SZ-XXL",
+    "code": "XXL",
+    "label_bn": "XXL (৪৬)",
+    "label_en": "XXL (46)",
+    "sort_order": 4
+  },
+  {
+    "id": "SZ-XXXL",
+    "code": "XXXL",
+    "label_bn": "XXXL (৪৮)",
+    "label_en": "XXXL (48)",
+    "sort_order": 5
+  }
+]

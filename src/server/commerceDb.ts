@@ -26,86 +26,87 @@ import {
   RmVariant,
 } from '../domain/commerce';
 import {
-  buildCtConsumptionRulesSeed,
-  buildCtCountriesSeed,
-  buildCtDesignCompatRulesSeed,
-  buildCtDesignOptionsAndValuesSeed,
-  buildCtFabricGarmentCompatSeed,
-  buildCtFabricsSeed,
-  buildCtFabricVariantsSeed,
-  buildCtGarmentTypesSeed,
-  buildCtMeasurementTemplatesSeed,
-  buildCtSettingsSeed,
-  buildCtTailoringChargesSeed,
-  buildRmCategoriesSeed,
-  buildRmColorsSeed,
-  buildRmImagesSeed,
-  buildRmProductsSeed,
-  buildRmSizesSeed,
-  buildRmVariantsSeed,
-} from './commerceSeed';
+  getDeploymentCtConsumptionRules,
+  getDeploymentCtCountries,
+  getDeploymentCtDesignCompatRules,
+  getDeploymentCtDesignOptions,
+  getDeploymentCtDesignValues,
+  getDeploymentCtFabricGarmentCompat,
+  getDeploymentCtFabrics,
+  getDeploymentCtFabricVariants,
+  getDeploymentCtGarmentTypes,
+  getDeploymentCtMeasurementTemplates,
+  getDeploymentCtSettings,
+  getDeploymentCtTailoringCharges,
+  getDeploymentRmCategories,
+  getDeploymentRmColors,
+  getDeploymentRmImages,
+  getDeploymentRmProducts,
+  getDeploymentRmSizes,
+  getDeploymentRmVariants,
+} from './deploymentCatalog';
 import { readJsonTable, writeJsonTable } from './jsonDb';
 
 /* ======================== READYMADE TABLES ======================== */
 export const readRmCategories = () =>
-  readJsonTable<RmCategory[]>('rm_categories.json', buildRmCategoriesSeed);
+  readJsonTable<RmCategory[]>('rm_categories.json', getDeploymentRmCategories);
 export const writeRmCategories = (d: RmCategory[]) => writeJsonTable('rm_categories.json', d);
 
 export const readRmColors = () =>
-  readJsonTable<RmColor[]>('rm_colors.json', buildRmColorsSeed);
+  readJsonTable<RmColor[]>('rm_colors.json', getDeploymentRmColors);
 
 export const readRmSizes = () =>
-  readJsonTable<RmSize[]>('rm_sizes.json', buildRmSizesSeed);
+  readJsonTable<RmSize[]>('rm_sizes.json', getDeploymentRmSizes);
 
 export const readRmProducts = () =>
-  readJsonTable<RmProduct[]>('rm_products.json', buildRmProductsSeed);
+  readJsonTable<RmProduct[]>('rm_products.json', getDeploymentRmProducts);
 export const writeRmProducts = (d: RmProduct[]) => writeJsonTable('rm_products.json', d);
 
 export const readRmImages = () =>
-  readJsonTable<RmImage[]>('rm_images.json', buildRmImagesSeed);
+  readJsonTable<RmImage[]>('rm_images.json', getDeploymentRmImages);
 export const writeRmImages = (d: RmImage[]) => writeJsonTable('rm_images.json', d);
 
 export const readRmVariants = () =>
-  readJsonTable<RmVariant[]>('rm_variants.json', buildRmVariantsSeed);
+  readJsonTable<RmVariant[]>('rm_variants.json', getDeploymentRmVariants);
 export const writeRmVariants = (d: RmVariant[]) => writeJsonTable('rm_variants.json', d);
 
 /* ==================== CUSTOM TAILORING TABLES ===================== */
 export const readCtCountries = () =>
-  readJsonTable<CtFabricCountry[]>('ct_fabric_countries.json', buildCtCountriesSeed);
+  readJsonTable<CtFabricCountry[]>('ct_fabric_countries.json', getDeploymentCtCountries);
 export const writeCtCountries = (d: CtFabricCountry[]) =>
   writeJsonTable('ct_fabric_countries.json', d);
 
 export const readCtFabrics = () =>
-  readJsonTable<CtFabric[]>('ct_fabrics.json', buildCtFabricsSeed);
+  readJsonTable<CtFabric[]>('ct_fabrics.json', getDeploymentCtFabrics);
 export const writeCtFabrics = (d: CtFabric[]) => writeJsonTable('ct_fabrics.json', d);
 
 export const readCtFabricVariants = () =>
-  readJsonTable<CtFabricVariant[]>('ct_fabric_variants.json', buildCtFabricVariantsSeed);
+  readJsonTable<CtFabricVariant[]>('ct_fabric_variants.json', getDeploymentCtFabricVariants);
 export const writeCtFabricVariants = (d: CtFabricVariant[]) =>
   writeJsonTable('ct_fabric_variants.json', d);
 
 export const readCtGarmentTypes = () =>
-  readJsonTable<CtGarmentType[]>('ct_garment_types.json', buildCtGarmentTypesSeed);
+  readJsonTable<CtGarmentType[]>('ct_garment_types.json', getDeploymentCtGarmentTypes);
 export const writeCtGarmentTypes = (d: CtGarmentType[]) =>
   writeJsonTable('ct_garment_types.json', d);
 
 export const readCtFabricGarmentCompat = () =>
-  readJsonTable<CtFabricGarmentCompat[]>('ct_fabric_garment_compat.json', buildCtFabricGarmentCompatSeed);
+  readJsonTable<CtFabricGarmentCompat[]>('ct_fabric_garment_compat.json', getDeploymentCtFabricGarmentCompat);
 export const writeCtFabricGarmentCompat = (d: CtFabricGarmentCompat[]) =>
   writeJsonTable('ct_fabric_garment_compat.json', d);
 
 export const readCtDesignOptions = () =>
-  readJsonTable<CtDesignOption[]>('ct_design_options.json', () => buildCtDesignOptionsAndValuesSeed().options);
+  readJsonTable<CtDesignOption[]>('ct_design_options.json', getDeploymentCtDesignOptions);
 export const writeCtDesignOptions = (d: CtDesignOption[]) =>
   writeJsonTable('ct_design_options.json', d);
 
 export const readCtDesignValues = () =>
-  readJsonTable<CtDesignValue[]>('ct_design_values.json', () => buildCtDesignOptionsAndValuesSeed().values);
+  readJsonTable<CtDesignValue[]>('ct_design_values.json', getDeploymentCtDesignValues);
 export const writeCtDesignValues = (d: CtDesignValue[]) =>
   writeJsonTable('ct_design_values.json', d);
 
 export const readCtMeasurementTemplates = () =>
-  readJsonTable<CtMeasurementTemplate[]>('ct_measurement_templates.json', buildCtMeasurementTemplatesSeed);
+  readJsonTable<CtMeasurementTemplate[]>('ct_measurement_templates.json', getDeploymentCtMeasurementTemplates);
 export const writeCtMeasurementTemplates = (d: CtMeasurementTemplate[]) =>
   writeJsonTable('ct_measurement_templates.json', d);
 
@@ -115,22 +116,22 @@ export const writeCtMeasurementProfiles = (d: CtMeasurementProfile[]) =>
   writeJsonTable('ct_measurement_profiles.json', d);
 
 export const readCtConsumptionRules = () =>
-  readJsonTable<CtConsumptionRule[]>('ct_consumption_rules.json', buildCtConsumptionRulesSeed);
+  readJsonTable<CtConsumptionRule[]>('ct_consumption_rules.json', getDeploymentCtConsumptionRules);
 export const writeCtConsumptionRules = (d: CtConsumptionRule[]) =>
   writeJsonTable('ct_consumption_rules.json', d);
 
 export const readCtTailoringCharges = () =>
-  readJsonTable<CtTailoringCharge[]>('ct_tailoring_charges.json', buildCtTailoringChargesSeed);
+  readJsonTable<CtTailoringCharge[]>('ct_tailoring_charges.json', getDeploymentCtTailoringCharges);
 export const writeCtTailoringCharges = (d: CtTailoringCharge[]) =>
   writeJsonTable('ct_tailoring_charges.json', d);
 
 export const readCtDesignCompatRules = () =>
-  readJsonTable<CtDesignCompatRule[]>('ct_design_compat_rules.json', buildCtDesignCompatRulesSeed);
+  readJsonTable<CtDesignCompatRule[]>('ct_design_compat_rules.json', getDeploymentCtDesignCompatRules);
 export const writeCtDesignCompatRules = (d: CtDesignCompatRule[]) =>
   writeJsonTable('ct_design_compat_rules.json', d);
 
 export const readCtSettings = () =>
-  readJsonTable<CtSettings>('ct_settings.json', buildCtSettingsSeed);
+  readJsonTable<CtSettings>('ct_settings.json', getDeploymentCtSettings);
 export const writeCtSettings = (d: CtSettings) =>
   writeJsonTable('ct_settings.json', d);
 

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "CTV-01",
+    "fabric_id": "CTF-BD-JAMDANI",
+    "color_name_bn": "এমেরাল্ড গ্রিন",
+    "color_name_en": "Emerald Green",
+    "sku": "FAB-BD-JMD-EMR",
+    "stock_yards": 22,
+    "image_url": "/assets/commerce/fab_bd_jamdani.webp",
+    "is_active": true
+  },
+  {
+    "id": "CTV-02",
+    "fabric_id": "CTF-BD-JAMDANI",
+    "color_name_bn": "ওয়ার্ম আইভরি",
+    "color_name_en": "Warm Ivory",
+    "sku": "FAB-BD-JMD-IVR",
+    "stock_yards": 20,
+    "image_url": "/assets/fabrics/27-editorial-linen-silk.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-03",
+    "fabric_id": "CTF-BD-KHADI",
+    "color_name_bn": "স্যান্ড বেইজ",
+    "color_name_en": "Sand Beige",
+    "sku": "FAB-BD-KHD-SND",
+    "stock_yards": 35,
+    "image_url": "/assets/fabrics/27-editorial-linen-silk.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-04",
+    "fabric_id": "CTF-BD-KHADI",
+    "color_name_bn": "ফরেস্ট অলিভ",
+    "color_name_en": "Forest Olive",
+    "sku": "FAB-BD-KHD-OLV",
+    "stock_yards": 30,
+    "image_url": "/assets/tailoring/panjabi-forest-cotton.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-05",
+    "fabric_id": "CTF-EG-GIZA",
+    "color_name_bn": "ক্লাসিক হোয়াইট",
+    "color_name_en": "Classic White",
+    "sku": "FAB-EG-GIZ-WHT",
+    "stock_yards": 40,
+    "image_url": "/assets/commerce/fab_eg_giza.webp",
+    "is_active": true
+  },
+  {
+    "id": "CTV-06",
+    "fabric_id": "CTF-EG-GIZA",
+    "color_name_bn": "আইভরি পার্ল",
+    "color_name_en": "Ivory Pearl",
+    "sku": "FAB-EG-GIZ-IVR",
+    "stock_yards": 38,
+    "image_url": "/assets/tailoring/pajama-ivory-linen.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-07",
+    "fabric_id": "CTF-EG-OXFORD",
+    "color_name_bn": "রয়্যাল নেভি",
+    "color_name_en": "Royal Navy",
+    "sku": "FAB-EG-OXF-NVY",
+    "stock_yards": 28,
+    "image_url": "/assets/tailoring/fabric-oxford-navy.svg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-08",
+    "fabric_id": "CTF-EG-OXFORD",
+    "color_name_bn": "হোয়াইট অক্সফোর্ড",
+    "color_name_en": "White Oxford",
+    "sku": "FAB-EG-OXF-WHT",
+    "stock_yards": 26,
+    "image_url": "/assets/tailoring/shirt-white-bespoke.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-09",
+    "fabric_id": "CTF-IT-WOOL120",
+    "color_name_bn": "মিডনাইট নেভি",
+    "color_name_en": "Midnight Navy",
+    "sku": "FAB-IT-W120-NVY",
+    "stock_yards": 18,
+    "image_url": "/assets/commerce/fab_it_wool120.webp",
+    "is_active": true
+  },
+  {
+    "id": "CTV-10",
+    "fabric_id": "CTF-IT-WOOL120",
+    "color_name_bn": "চারকোল গ্রে",
+    "color_name_en": "Charcoal Grey",
+    "sku": "FAB-IT-W120-CHR",
+    "stock_yards": 18,
+    "image_url": "/assets/fabrics/28-editorial-suiting-denim.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-11",
+    "fabric_id": "CTF-IT-TROPICAL",
+    "color_name_bn": "স্লেট নেভি",
+    "color_name_en": "Slate Navy",
+    "sku": "FAB-IT-TRP-SLT",
+    "stock_yards": 26,
+    "image_url": "/assets/fabrics/28-editorial-suiting-denim.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-12",
+    "fabric_id": "CTF-IT-TROPICAL",
+    "color_name_bn": "ডিপ ফরেস্ট",
+    "color_name_en": "Deep Forest",
+    "sku": "FAB-IT-TRP-FRT",
+    "stock_yards": 22,
+    "image_url": "/assets/tailoring/panjabi-forest-cotton.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-13",
+    "fabric_id": "CTF-JP-TWILL",
+    "color_name_bn": "ইন্ডিগো নেভি",
+    "color_name_en": "Indigo Navy",
+    "sku": "FAB-JP-TWL-IND",
+    "stock_yards": 25,
+    "image_url": "/assets/commerce/fab_jp_twill.webp",
+    "is_active": true
+  },
+  {
+    "id": "CTV-14",
+    "fabric_id": "CTF-JP-TWILL",
+    "color_name_bn": "চারকোল স্লেট",
+    "color_name_en": "Charcoal Slate",
+    "sku": "FAB-JP-TWL-CHR",
+    "stock_yards": 25,
+    "image_url": "/assets/tailoring/garment-formal-trouser.svg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-15",
+    "fabric_id": "CTF-JP-FINE",
+    "color_name_bn": "চারকোল ব্ল্যাক",
+    "color_name_en": "Charcoal Black",
+    "sku": "FAB-JP-FIN-BLK",
+    "stock_yards": 32,
+    "image_url": "/assets/tailoring/jubba-charcoal-tailored.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-16",
+    "fabric_id": "CTF-JP-FINE",
+    "color_name_bn": "ডিপ এস্প্রেসো",
+    "color_name_en": "Deep Espresso",
+    "sku": "FAB-JP-FIN-ESP",
+    "stock_yards": 28,
+    "image_url": "/assets/tailoring/jubba-charcoal-tailored.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-17",
+    "fabric_id": "CTF-IN-BROCADE",
+    "color_name_bn": "রয়্যাল মেরুন",
+    "color_name_en": "Royal Maroon",
+    "sku": "FAB-IN-BRC-MRN",
+    "stock_yards": 14,
+    "image_url": "/assets/commerce/fab_in_brocade.webp",
+    "is_active": true
+  },
+  {
+    "id": "CTV-18",
+    "fabric_id": "CTF-IN-BROCADE",
+    "color_name_bn": "শ্যাম্পেইন গোল্ড",
+    "color_name_en": "Champagne Gold",
+    "sku": "FAB-IN-BRC-GLD",
+    "stock_yards": 14,
+    "image_url": "/assets/fabrics/27-editorial-linen-silk.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-19",
+    "fabric_id": "CTF-IN-RAWSILK",
+    "color_name_bn": "ওয়ার্ম আইভরি",
+    "color_name_en": "Warm Ivory",
+    "sku": "FAB-IN-RSK-IVR",
+    "stock_yards": 18,
+    "image_url": "/assets/fabrics/27-editorial-linen-silk.jpg",
+    "is_active": true
+  },
+  {
+    "id": "CTV-20",
+    "fabric_id": "CTF-IN-RAWSILK",
+    "color_name_bn": "ফরেস্ট এমেরাল্ড",
+    "color_name_en": "Forest Emerald",
+    "sku": "FAB-IN-RSK-EMR",
+    "stock_yards": 16,
+    "image_url": "/assets/fabrics/25-editorial-jamdani-emerald.jpg",
+    "is_active": true
+  }
+]

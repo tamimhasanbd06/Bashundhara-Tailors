@@ -40,6 +40,7 @@ import {
 } from '../../../../server/commerceDb';
 import { bumpRecordVersion, withDbLock } from '../../../../server/jsonDb';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**

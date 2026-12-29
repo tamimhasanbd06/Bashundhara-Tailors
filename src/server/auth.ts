@@ -102,8 +102,13 @@ function seedPrivateLoginFile(): PrivateLoginRecord[] {
     };
   };
 
-  // Explicit demo guard: in production, default demo accounts are NOT auto-seeded unless BT_ENABLE_DEMO_SEED=true.
-  if (process.env.NODE_ENV === 'production' && process.env.BT_ENABLE_DEMO_SEED !== 'true') {
+  // Explicit demo guard: in production, default demo accounts are NOT auto-seeded unless
+  // BT_ENABLE_DEMO_SEED=true or APP_MODE=demo is explicitly set.
+  if (
+    process.env.NODE_ENV === 'production' &&
+    process.env.BT_ENABLE_DEMO_SEED !== 'true' &&
+    process.env.APP_MODE !== 'demo'
+  ) {
     return [];
   }
 

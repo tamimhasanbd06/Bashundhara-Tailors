@@ -1,0 +1,42 @@
+[
+  {
+    "id": "CTR-BD",
+    "code": "BD",
+    "name_bn": "বাংলাদেশ",
+    "name_en": "Bangladesh",
+    "sort_order": 1,
+    "is_active": true
+  },
+  {
+    "id": "CTR-EG",
+    "code": "EG",
+    "name_bn": "মিশর",
+    "name_en": "Egypt",
+    "sort_order": 2,
+    "is_active": true
+  },
+  {
+    "id": "CTR-IT",
+    "code": "IT",
+    "name_bn": "ইতালি",
+    "name_en": "Italy",
+    "sort_order": 3,
+    "is_active": true
+  },
+  {
+    "id": "CTR-JP",
+    "code": "JP",
+    "name_bn": "জাপান",
+    "name_en": "Japan",
+    "sort_order": 4,
+    "is_active": true
+  },
+  {
+    "id": "CTR-IN",
+    "code": "IN",
+    "name_bn": "ভারত",
+    "name_en": "India",
+    "sort_order": 5,
+    "is_active": true
+  }
+]
