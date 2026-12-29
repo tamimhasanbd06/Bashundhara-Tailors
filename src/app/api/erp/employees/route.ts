@@ -4,6 +4,9 @@ import { readEmployees, withDbLock, writeEmployees } from '../../../../server/js
 
 const VALID_ROLES = new Set(['owner', 'manager', 'master', 'cutting', 'tailor', 'qc', 'cashier', 'delivery']);
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 export async function POST(req: NextRequest) {
   const admin = await requireAdmin(req);
   if (admin instanceof NextResponse) return admin;

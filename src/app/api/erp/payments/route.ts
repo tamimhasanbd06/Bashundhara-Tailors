@@ -13,6 +13,9 @@ import {
   writeAtomicMulti,
 } from '../../../../server/jsonDb';
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 export async function POST(req: NextRequest) {
   const auth = await requireStaff(req);
   if (auth instanceof NextResponse) return auth;

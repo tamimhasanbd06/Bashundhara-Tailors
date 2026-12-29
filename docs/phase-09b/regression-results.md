@@ -11,6 +11,8 @@
 | Remaining `src/**/*.test.ts` suites | PASS | Field security (6), Homepage (7), Info pages (6), ERP system (5), Part 2 (5), Part 3 seed (3), Part 4 auth/workflow (5), Part 5 E2E (3), Phase 6 commerce, Phase 8 tailoring, Role dashboard (5), Server ERP (8) |
 | `compile_applet` | PASS | Next.js production build succeeded |
 | `lint_applet` (`tsc --noEmit`) | PASS | Zero TypeScript errors |
+| Live HTTP smoke (`127.0.0.1:3000`) | PASS | `200` on `/`, `/readymade`, `/custom-tailoring`, `/commerce-checkout`, `/login*`, `/api/health`, `/api/commerce/readymade`, `/api/commerce/custom-tailoring`, `/api/commerce/payments`; `402` on unpaid `POST /api/commerce/orders` |
+| API route runtime & dynamic flags | PASS | **27/27** routes export `runtime = 'nodejs'` and `dynamic = 'force-dynamic'` (`bun.lock` removed) |
 
 ## Note on Initial Test Run Fix
 During the first test run, `phase09b.test.ts` failed on its showroom measurement test fixture because it passed `garment_id` / `measurement_mode` instead of the exact `DirectCheckoutPayload['custom_config']` fields (`garment_type_id`, `country_id`, `option_selections`, `measurement_method: 'showroom'`, `measurement_unit: 'in'`, `measurements_in: {}`). Updating the test fixture resolved the assertion and the full `phase09b.test.ts` suite passed cleanly.

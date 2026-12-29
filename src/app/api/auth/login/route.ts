@@ -7,6 +7,9 @@ import {
 } from '../../../../server/auth';
 import { checkRateLimit, clearRateLimit } from '../../../../server/rateLimit';
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 export async function POST(req: NextRequest) {
   let body: { identifier?: unknown; password?: unknown; roleGroup?: unknown };
   try {

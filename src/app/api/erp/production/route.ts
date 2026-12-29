@@ -9,6 +9,9 @@ import {
 
 const ALLOWED_STAGES = new Set(['pending_measure', 'cutting', 'stitching', 'qc', 'ready', 'delivered']);
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 export async function PATCH(req: NextRequest) {
   const auth = await requireStaff(req);
   if (auth instanceof NextResponse) return auth;

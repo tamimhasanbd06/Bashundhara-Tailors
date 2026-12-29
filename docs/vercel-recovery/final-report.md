@@ -23,10 +23,13 @@ All 18 public commerce tables match with **0 drift** (`npm run data:compare` & `
 - Custom Tailoring: 5 countries, 10 fabrics, 20 fabric variants, 7 garment types, 24 compat rules, 31 design options, 69 design values, 4 design compat rules, 7 measurement templates, 7 consumption rules, 7 tailoring charges, 1 settings object
 
 ## 4. Verification Status
+- `bun.lock`: Removed cleanly so deployments use npm without lockfile conflict
+- API route declarations: **27/27** routes explicitly export `runtime = 'nodejs'` and `dynamic = 'force-dynamic'`
 - `npm run data:validate`: PASS (all hashes, refs, image assets, and exclusions verified)
 - `npm run data:compare`: PASS (0 drift)
-- Unit, E2E, Seed, Auth, Commerce, Tailoring, and Vercel Parity tests: ALL PASSED
-- Production build & TypeScript (`compile_applet` + `lint_applet`): run as final verification step in this turn
+- Unit, E2E, Seed, Auth, Commerce, Tailoring, Phase 09B, and Vercel Parity tests: **ALL PASSED** (exit code `0`)
+- Live HTTP checks against dev server (`127.0.0.1:3000`): `200` on `/`, `/readymade`, `/custom-tailoring`, `/commerce-checkout`, `/login`, `/login/admin`, `/login/employee`, `/login/customer`, `/api/health`, `/api/commerce/readymade`, `/api/commerce/custom-tailoring`, `/api/commerce/payments`; `402` on unpaid `POST /api/commerce/orders`
+- Production build & TypeScript (`compile_applet` + `lint_applet`): **PASS** (`Build succeeded`, `tsc --noEmit` 0 errors)
 - Vercel Preview live check & Chromium multi-viewport sweep: **Unverified** (no Vercel CLI auth token or Playwright installed in this container)
 - Git branch/SHA: **Unavailable** (no `.git` directory present in workspace)
 

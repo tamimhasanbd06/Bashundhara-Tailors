@@ -19,6 +19,7 @@ import {
   type OrderProductionStage,
 } from '../../../../../domain/commerce';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const PRODUCTION_STAGES_REQUIRING_MEASUREMENTS = new Set<OrderProductionStage>([
