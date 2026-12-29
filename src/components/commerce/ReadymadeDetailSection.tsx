@@ -22,6 +22,7 @@ import type {
 import { addToReadymadeCart, setDirectCheckout } from '../../services/commerceClient';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
+import { ShareButton } from '../pwa/ShareButton';
 
 export function ReadymadeDetailSection({ slug }: { slug: string }) {
   const { locale, navigate, showToast } = useApp();
@@ -274,9 +275,20 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           {t(locale, 'সকল রেডিমেড পোশাক', 'All Readymade Designs')}
         </button>
-        <span className="text-xs text-ink-muted hidden sm:inline">
-          {locale === 'en' ? product.category.name_en : product.category.name_bn}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-ink-muted hidden sm:inline">
+            {locale === 'en' ? product.category.name_en : product.category.name_bn}
+          </span>
+          <ShareButton
+            title={locale === 'en' ? product.name_en : product.name_bn}
+            text={
+              locale === 'en'
+                ? `${product.name_en} — Bashundhara Fabrics & Tailors`
+                : `${product.name_bn} — বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স`
+            }
+            path={`/readymade/${product.slug}`}
+          />
+        </div>
       </div>
 
       <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10">
@@ -669,7 +681,7 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
 
       {/* Responsive Sticky Purchase Bar (shows when main CTA scrolls out) */}
       {showStickyBar && (
-        <div className="fixed bottom-14 md:bottom-0 inset-x-0 z-30 bg-ivory-surface/98 backdrop-blur-md border-t border-gold-border/60 shadow-[0_-4px_20px_-8px_rgba(11,34,26,0.2)] no-print">
+        <div className="fixed bt-sticky-above-nav inset-x-0 z-30 bg-ivory-surface/98 backdrop-blur-md border-t border-gold-border/60 shadow-[0_-4px_20px_-8px_rgba(11,34,26,0.2)] no-print">
           <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs sm:text-sm font-semibold text-ink truncate">

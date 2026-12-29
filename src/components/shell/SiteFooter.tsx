@@ -156,6 +156,15 @@ export function SiteFooter({
                 {getDictText('nav', 'contact', locale)}
               </button>
             </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate('/install')}
+                className="hover:underline inline-flex items-center min-h-[44px] md:min-h-[34px] text-left cursor-pointer text-gold-light"
+              >
+                {t(locale, 'অ্যাপ ইনস্টল করুন', 'Install App')}
+              </button>
+            </li>
           </ul>
         </div>
 
@@ -204,13 +213,13 @@ export function SiteFooter({
               {BRAND_DIRECTORY.primaryNameBn} ({BRAND_DIRECTORY.englishName})
             </p>
             <p className="text-xs text-ivory/85">
-              {t(locale, 'এলাকা:', 'Area:')} {BRAND_DIRECTORY.verifiedAreaBn}
+              {t(locale, `এলাকা: ${BRAND_DIRECTORY.verifiedAreaBn}`, `Area: Madani Nagar, Ward 3, Siddhirganj, Narayanganj`)}
             </p>
             <p className="text-xs text-ivory/80">
-              {BRAND_DIRECTORY.formerOwnerNoteBn}।
+              {t(locale, `${BRAND_DIRECTORY.formerOwnerNoteBn}।`, 'Current ownership pending verification (2021 public record reference).')}
             </p>
             <p className="text-xs text-ivory/80">
-              {BRAND_DIRECTORY.tailoringScopeBn} · {t(locale, BRAND_DIRECTORY.facebookPageNoteBn, 'Official Facebook Page (verification pending)')}:{' '}
+              {t(locale, BRAND_DIRECTORY.tailoringScopeBn, 'Fabrics & custom tailoring (8 garment types: panjabi, jubba, pajama, coat, waist coat, blazer, formal dress, and blazer pant)')} · {t(locale, BRAND_DIRECTORY.facebookPageNoteBn, 'Official Facebook Page (verification pending)')}:{' '}
               <a
                 href={BRAND_DIRECTORY.facebookPageUrl}
                 target="_blank"
@@ -248,7 +257,13 @@ export function SiteFooter({
             ))}
           </div>
 
-          <p className="text-xs text-ivory/75">{BRAND_DIRECTORY.alterationPolicyNoteBn}</p>
+          <p className="text-xs text-ivory/75">
+            {t(
+              locale,
+              BRAND_DIRECTORY.alterationPolicyNoteBn,
+              'Up to 1 year free alteration/replacement policy note (pending owner verification; sample prices and seed unchanged).',
+            )}
+          </p>
         </div>
       </div>
 

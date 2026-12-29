@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { ReactNode } from 'react';
 import { ClientAppShell } from '../components/ClientAppShell';
 import { buildLocalBusinessJsonLd, buildPageMetadata } from '../lib/seo';
@@ -11,16 +11,39 @@ const baseMetadata = buildPageMetadata({
   path: '/',
 });
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#0f3d2e',
+};
+
 export const metadata: Metadata = {
   ...baseMetadata,
+  applicationName: 'Bashundhara Fabrics & Tailors',
   title: {
     default: 'বসুন্ধরা টেইলার্স | কাস্টম পাঞ্জাবি, জুব্বা ও বেসপোক টেইলারিং',
     template: '%s | বসুন্ধরা টেইলার্স',
   },
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Bashundhara',
+  },
+  formatDetection: {
+    telephone: false,
+  },
   icons: {
-    icon: '/assets/brand-logo.webp',
-    shortcut: '/assets/brand-logo.webp',
-    apple: '/assets/brand-logo.webp',
+    icon: [
+      { url: '/icons/icon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icons/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    shortcut: '/icons/icon-96x96.png',
+    apple: [
+      { url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
   },
 };
 
@@ -30,9 +53,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="bn" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/assets/brand-logo.webp" type="image/webp" />
+        <link rel="icon" href="/icons/icon-48x48.png" sizes="48x48" type="image/png" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/assets/brand-logo.webp" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

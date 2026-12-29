@@ -25,10 +25,17 @@ export async function GET(req: NextRequest) {
     const countries = ctx.countries
       .filter((c) => c.is_active)
       .sort((a, b) => a.sort_order - b.sort_order)
-      .map((c) => ({
-        ...c,
-        fabric_count: activeFabrics.filter((f) => f.country_id === c.id).length,
-      }));
+      .map((c) => {
+        const countryFabrics = activeFabrics.filter((f) => f.country_id === c.id);
+        return {
+          ...c,
+          fabric_count: countryFabrics.length,
+          hero_image:
+            c.hero_image ||
+            countryFabrics.find((f) => Boolean(f.image_url))?.image_url ||
+            '/assets/fabrics/25-editorial-jamdani-emerald.jpg',
+        };
+      });
 
     const fabrics = activeFabrics
       .filter((f) => !countryFilter || f.country_id === countryFilter)

@@ -2,6 +2,7 @@
 
 import { ReactNode, Suspense } from 'react';
 import { LayoutShell } from './LayoutShell';
+import { PwaProvider } from './pwa/PwaProvider';
 import { AppProvider } from '../state/AppContext';
 
 export function ClientAppShell({ children }: { children: ReactNode }) {
@@ -14,7 +15,9 @@ export function ClientAppShell({ children }: { children: ReactNode }) {
       }
     >
       <AppProvider>
-        <LayoutShell>{children}</LayoutShell>
+        <PwaProvider>
+          <LayoutShell>{children}</LayoutShell>
+        </PwaProvider>
       </AppProvider>
     </Suspense>
   );

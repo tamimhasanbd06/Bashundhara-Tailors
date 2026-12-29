@@ -1,5 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="14" fill="#184936"/>
-  <rect x="4" y="4" width="56" height="56" rx="10" fill="none" stroke="#b89b63" stroke-width="2"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#ecd69f">ব</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Bashundhara Fabrics & Tailors">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#144d3a"/>
+      <stop offset="100%" stop-color="#0b221a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2e1b3"/>
+      <stop offset="50%" stop-color="#c9a459"/>
+      <stop offset="100%" stop-color="#9e7a34"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="74" fill="none" stroke="url(#gold)" stroke-width="6" opacity="0.88"/>
+  <rect x="46" y="46" width="420" height="420" rx="60" fill="none" stroke="#e5cf9c" stroke-width="2" opacity="0.45"/>
+  <polygon points="256,78 266,92 256,106 246,92" fill="url(#gold)"/>
+  <text x="256" y="330" text-anchor="middle" font-family="'Noto Serif Bengali', 'Nirmala UI', Georgia, serif" font-size="250" font-weight="700" fill="url(#gold)">ব</text>
+  <line x1="176" y1="392" x2="336" y2="392" stroke="url(#gold)" stroke-width="3" opacity="0.72"/>
+  <text x="256" y="428" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="6" fill="#e5cf9c" opacity="0.92">BASHUNDHARA</text>
 </svg>

@@ -1,0 +1,95 @@
+import type { MetadataRoute } from 'next';
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    id: '/',
+    name: 'Bashundhara Fabrics & Tailors',
+    short_name: 'Bashundhara',
+    description:
+      'বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — রেডিমেড পোশাক, ৭-ধাপে কাস্টম টেইলারিং, প্রিমিয়াম কাপড় ও অর্ডার ট্র্যাকিং।',
+    lang: 'bn',
+    dir: 'ltr',
+    start_url: '/',
+    scope: '/',
+    display: 'standalone',
+    display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
+    orientation: 'portrait-primary',
+    theme_color: '#0f3d2e',
+    background_color: '#f5efe6',
+    categories: ['shopping', 'lifestyle', 'business'],
+    icons: [
+      { src: '/icons/icon-48x48.png', sizes: '48x48', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-72x72.png', sizes: '72x72', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-96x96.png', sizes: '96x96', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-128x128.png', sizes: '128x128', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-144x144.png', sizes: '144x144', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-152x152.png', sizes: '152x152', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-180x180.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-256x256.png', sizes: '256x256', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-384x384.png', sizes: '384x384', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      {
+        src: '/icons/maskable-192x192.png',
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'maskable',
+      },
+      {
+        src: '/icons/maskable-512x512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'maskable',
+      },
+      {
+        src: '/icons/monochrome-192x192.png',
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'monochrome',
+      },
+      {
+        src: '/icons/monochrome-512x512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'monochrome',
+      },
+    ],
+    shortcuts: [
+      {
+        name: 'রেডিমেড পোশাক',
+        short_name: 'রেডিমেড',
+        description: 'রেডিমেড পোশাকের সংগ্রহ দেখুন',
+        url: '/readymade',
+        icons: [{ src: '/icons/shortcut-readymade.png', sizes: '96x96', type: 'image/png' }],
+      },
+      {
+        name: 'কাস্টম টেইলারিং',
+        short_name: 'কাস্টম',
+        description: 'নিজ মাপে পোশাক অর্ডার করুন',
+        url: '/custom-tailoring',
+        icons: [{ src: '/icons/shortcut-tailoring.png', sizes: '96x96', type: 'image/png' }],
+      },
+      {
+        name: 'কাপড়ের সংগ্রহ',
+        short_name: 'কাপড়',
+        description: 'প্রিমিয়াম কাপড়ের ক্যাটালগ দেখুন',
+        url: '/fabrics',
+        icons: [{ src: '/icons/shortcut-fabrics.png', sizes: '96x96', type: 'image/png' }],
+      },
+      {
+        name: 'অর্ডার ব্যাগ',
+        short_name: 'ব্যাগ',
+        description: 'আপনার ব্যাগ ও কার্ট দেখুন',
+        url: '/cart',
+        icons: [{ src: '/icons/shortcut-bag.png', sizes: '96x96', type: 'image/png' }],
+      },
+      {
+        name: 'আমার অ্যাকাউন্ট',
+        short_name: 'অ্যাকাউন্ট',
+        description: 'অর্ডার ট্র্যাকিং ও মাপের খাতা',
+        url: '/account',
+        icons: [{ src: '/icons/shortcut-account.png', sizes: '96x96', type: 'image/png' }],
+      },
+    ],
+  };
+}

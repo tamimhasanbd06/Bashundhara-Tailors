@@ -869,7 +869,11 @@ export function CustomTailoringConfigurator() {
                       >
                         <div className="relative h-44 w-full overflow-hidden bg-forest-soft/30">
                           <img
-                            src={c.hero_image}
+                            src={
+                              c.hero_image ||
+                              catalog.fabrics.find((f) => f.country_id === c.id)?.image_url ||
+                              '/assets/fabrics/25-editorial-jamdani-emerald.jpg'
+                            }
                             alt={locale === 'en' ? c.name_en : c.name_bn}
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -1670,7 +1674,7 @@ export function CustomTailoringConfigurator() {
       </div>
 
       {/* Compact Mobile Bottom Action Bar */}
-      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-ivory-surface/95 backdrop-blur border-t border-gold-border/60 px-3 py-2 flex items-center justify-between gap-2 shadow-lg">
+      <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-surface/98 backdrop-blur-md border-t border-gold-border/60 px-3 py-2 bt-safe-bottom flex items-center justify-between gap-2 shadow-[0_-6px_22px_-12px_rgba(11,34,26,0.2)] no-print">
         <button
           type="button"
           disabled={step === 1}

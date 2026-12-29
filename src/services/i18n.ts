@@ -167,7 +167,7 @@ export const I18N_DICT = {
   mobileNav: {
     home: { bn: 'হোম', en: 'Home' },
     readymade: { bn: 'রেডিমেড', en: 'Readymade' },
-    tailoring: { bn: 'পোশাক বানান', en: 'Tailoring' },
+    tailoring: { bn: 'কাস্টম', en: 'Tailoring' },
     bag: { bn: 'ব্যাগ', en: 'Bag' },
     account: { bn: 'অ্যাকাউন্ট', en: 'Account' },
   },

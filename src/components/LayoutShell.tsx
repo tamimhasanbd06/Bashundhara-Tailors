@@ -3,10 +3,14 @@ import { X } from 'lucide-react';
 import { getDictText } from '../services/i18n';
 import { useApp } from '../state/AppContext';
 import { AnnouncementBar } from './shell/AnnouncementBar';
+import { getBottomNavMode } from './shell/bottomNavPolicy';
 import { BrandLogo } from './shell/BrandLogo';
+import { MobileBottomNav } from './shell/MobileBottomNav';
 import { MobileMenu } from './shell/MobileMenu';
 import { SiteFooter } from './shell/SiteFooter';
 import { SiteHeader } from './shell/SiteHeader';
+import { IosInstallGuideModal, PwaInstallBanner } from './pwa/PwaInstallPrompt';
+import { PwaStatusBar } from './pwa/PwaStatusBar';
 
 /**
  * বসুন্ধরা টেইলার্স — ০১-সাইটের-আবরণ শেল র‍্যাপার
@@ -52,6 +56,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
   if (isAuthPage) {
     return (
       <div className="min-h-screen flex flex-col bg-ivory text-ink overflow-x-clip">
+        <PwaStatusBar />
         <AnnouncementBar
           site={site}
           siteError={siteError}
@@ -95,16 +100,13 @@ export function LayoutShell({ children }: { children: ReactNode }) {
     );
   }
 
-  const isTransactionalRoute =
-    route.path === '/commerce-checkout' ||
-    route.path.startsWith('/commerce-checkout/') ||
-    route.path === '/checkout' ||
-    route.path.startsWith('/checkout/');
+  const bottomNavMode = getBottomNavMode(route.path);
+  const isTransactionalRoute = bottomNavMode === 'hidden';
 
   return (
     <div
       className={`min-h-screen flex flex-col bg-ivory text-ink overflow-x-clip ${
-        isTransactionalRoute ? '' : 'bt-pb-bottom-nav'
+        bottomNavMode === 'standard' ? 'bt-pb-bottom-nav' : ''
       }`}
     >
       <a
@@ -114,6 +116,9 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         {getDictText('nav', 'skipToContent', locale)}
       </a>
 
+      {/* PWA সংযোগ ও আপডেট স্ট্যাটাস */}
+      <PwaStatusBar />
+
       {/* উপাদান ০১ • ঘোষণা */}
       <AnnouncementBar
         site={site}
@@ -122,6 +127,9 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         locale={locale}
         onRetry={() => void reloadShellData()}
       />
+
+      {/* PWA ইনস্টল প্রম্পট ব্যানার (হোম স্ক্রিন যোগ) */}
+      <PwaInstallBanner />
 
       {/* উপাদান ০২ • নেভিগেশন */}
       <SiteHeader
@@ -158,6 +166,17 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         onAccountClick={handleAccountClick}
       />
 
+      <MobileBottomNav
+        currentPath={route.path}
+        session={session}
+        cartCount={totalQty}
+        cartLoading={cartLoading}
+        cartError={cartError}
+        locale={locale}
+        mode={bottomNavMode}
+        drawerOpen={drawerOpen}
+      />
+
       {/* মূল অংশ */}
       <main id="bt-main-content" className="flex-1">
         {children}
@@ -186,6 +205,8 @@ export function LayoutShell({ children }: { children: ReactNode }) {
           </button>
         </div>
       )}
+      {/* iOS Safari ইনস্টল নির্দেশিকা মডাল */}
+      <IosInstallGuideModal />
     </div>
   );
 }

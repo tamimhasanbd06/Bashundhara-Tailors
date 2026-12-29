@@ -17,6 +17,8 @@ export const STORAGE_KEYS = {
   tailoringDraft: 'bt.ct.draft.v1',
   tailoringMeasurementsSession: 'bt.ct.meas.session.v1',
   directCheckout: 'bt.direct.checkout.v1',
+  pwaInstallDismissedUntil: 'bt.pwa.install.dismissedUntil.v1',
+  pwaNotifPrefs: 'bt.pwa.notif.prefs.v1',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

@@ -27,6 +27,7 @@ import { CustomInput, CustomSelect, sanitizeTextInput } from '../forms';
 import { AddressManagerSection } from './AddressManagerSection';
 import { CustomerServerPanel } from './CustomerServerPanel';
 import { CustomerCommercePanel } from '../commerce/CustomerCommercePanel';
+import { AppSettingsPanel } from '../pwa/AppSettingsPanel';
 import { MoneyReceiptModal } from './MoneyReceiptModal';
 import { OrderDetailDrawer } from './OrderDetailDrawer';
 import {
@@ -847,6 +848,7 @@ export function AccountPageSection() {
 
         <CustomerServerPanel />
         <CustomerCommercePanel />
+        <AppSettingsPanel />
 
         <DemoNotice />
       </div>
