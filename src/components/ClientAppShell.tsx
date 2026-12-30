@@ -2,6 +2,7 @@
 
 import { ReactNode, Suspense } from 'react';
 import { LayoutShell } from './LayoutShell';
+import { DemoDbProvider } from './demo/DemoDbProvider';
 import { PwaProvider } from './pwa/PwaProvider';
 import { AppProvider } from '../state/AppContext';
 
@@ -16,7 +17,9 @@ export function ClientAppShell({ children }: { children: ReactNode }) {
     >
       <AppProvider>
         <PwaProvider>
-          <LayoutShell>{children}</LayoutShell>
+          <DemoDbProvider>
+            <LayoutShell>{children}</LayoutShell>
+          </DemoDbProvider>
         </PwaProvider>
       </AppProvider>
     </Suspense>

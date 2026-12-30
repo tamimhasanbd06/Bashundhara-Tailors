@@ -19,6 +19,8 @@ export const STORAGE_KEYS = {
   directCheckout: 'bt.direct.checkout.v1',
   pwaInstallDismissedUntil: 'bt.pwa.install.dismissedUntil.v1',
   pwaNotifPrefs: 'bt.pwa.notif.prefs.v1',
+  demoCycleMeta: 'bt.demo.cycle.meta.v1',
+  demoSyncPing: 'bt.demo.sync.ping.v1',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

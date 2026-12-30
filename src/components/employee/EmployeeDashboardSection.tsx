@@ -27,6 +27,7 @@ import { MeasurementVerifyPanel } from '../desk/MeasurementVerifyPanel';
 import { InventoryFormsPanel } from '../desk/InventoryFormsPanel';
 import { getDeskPermissions } from '../desk/deskHelpers';
 import { ErpWorkspace } from '../erp/ErpWorkspace';
+import { EmployeeDemoQueuePanel } from '../demo/EmployeeDemoQueuePanel';
 
 type EmployeeTab = 'tasks' | 'measurements' | 'custody';
 
@@ -213,7 +214,9 @@ export function EmployeeDashboardSection() {
       ) : (
         <>
           {tab === 'tasks' && (
-            <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6">
+            <div className="space-y-6">
+              <EmployeeDemoQueuePanel />
+              <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6">
               <div className="space-y-4">
                 <h2 className="font-display text-xl font-bold text-ink">চলমান পোশাকের তালিকা</h2>
                 {orders.map((ord) => (
@@ -265,6 +268,7 @@ export function EmployeeDashboardSection() {
                   </ul>
                 </div>
               )}
+              </div>
             </div>
           )}
 

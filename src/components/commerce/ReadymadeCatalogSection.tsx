@@ -26,6 +26,7 @@ import {
 } from '../../services/commerceClient';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
+import { useDemoDb } from '../demo/DemoDbProvider';
 import { CustomSelect } from '../forms/CustomSelect';
 
 type SortKey = 'featured' | 'price_asc' | 'price_desc' | 'name_asc';
@@ -44,6 +45,7 @@ export function ReadymadeCatalogSection({
   initialCategory?: string;
 }) {
   const { locale, navigate, showToast } = useApp();
+  const { snapshot: demoSnapshot } = useDemoDb();
   const [categories, setCategories] = useState<RmCategory[]>([]);
   const [products, setProducts] = useState<RmProductCardDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -156,17 +158,84 @@ export function ReadymadeCatalogSection({
     return () => window.removeEventListener('keydown', onKey);
   }, [bagOpen, quickSlug]);
 
+  const effectiveProducts = useMemo<RmProductCardDto[]>(() => {
+    if (!demoSnapshot) return products;
+    const overrideMap = new Map(demoSnapshot.productOverrides.map((o) => [o.product_id, o]));
+    const stockByProduct = new Map<string, number>();
+    for (const v of demoSnapshot.variantStock) {
+      stockByProduct.set(v.product_id, (stockByProduct.get(v.product_id) ?? 0) + Math.max(0, v.stock_qty));
+    }
+
+    const overlaid = products
+      .map((p) => {
+        const ov = overrideMap.get(p.id);
+        if (ov?.archived) return null;
+        const nextMin = ov?.base_price_bdt ?? p.min_price_bdt;
+        const nextMax = ov?.base_price_bdt ? Math.max(ov.base_price_bdt, p.max_price_bdt) : p.max_price_bdt;
+        const demoStockTotal = stockByProduct.get(p.id);
+        return {
+          ...p,
+          name_bn: ov?.name_bn ?? p.name_bn,
+          name_en: ov?.name_en ?? p.name_en,
+          min_price_bdt: nextMin,
+          max_price_bdt: nextMax,
+          featured: ov?.featured ?? p.featured,
+          in_stock: demoStockTotal !== undefined ? demoStockTotal > 0 : p.in_stock,
+        };
+      })
+      .filter((p): p is RmProductCardDto => p !== null);
+
+    const tempProducts: RmProductCardDto[] = demoSnapshot.customProducts
+      .filter((cp) => cp.is_active)
+      .map((cp) => {
+        const cat = categories.find((c) => c.slug === cp.category_slug);
+        return {
+          id: cp.id,
+          slug: cp.slug,
+          category_id: cp.category_id,
+          category_slug: (cat?.slug ?? 'panjabi') as RmProductCardDto['category_slug'],
+          category_name_bn: cat?.name_bn ?? cp.category_slug,
+          category_name_en: cat?.name_en ?? cp.category_slug,
+          name_bn: cp.name_bn,
+          name_en: cp.name_en,
+          short_desc_bn: cp.details_bn || 'অস্থায়ী ডেমো পণ্য (২৪ ঘণ্টা পর রিসেট হবে)',
+          short_desc_en: cp.details_en || 'Temporary demo product (resets after 24h)',
+          badge_bn: 'ডেমো',
+          badge_en: 'Demo',
+          primary_image: cp.image_url || '/assets/aistudio/image_2e2ac560.png',
+          secondary_image: cp.image_url || '/assets/aistudio/image_2e2ac560.png',
+          min_price_bdt: cp.base_price_bdt,
+          max_price_bdt: cp.base_price_bdt,
+          featured: false,
+          total_stock: cp.stock_qty,
+          in_stock: cp.stock_qty > 0,
+          colors: [
+            {
+              id: `demo-color-${cp.id}`,
+              code: 'forest',
+              name_bn: 'ডিপ ফরেস্ট',
+              name_en: 'Deep Forest',
+              hex: '#0D3B2E',
+            },
+          ],
+          sizes: ['M', 'L', 'XL'],
+        };
+      });
+
+    return [...tempProducts, ...overlaid];
+  }, [products, categories, demoSnapshot]);
+
   const categoryCounts = useMemo(() => {
-    const map: Record<string, number> = { all: products.length };
-    for (const p of products) {
+    const map: Record<string, number> = { all: effectiveProducts.length };
+    for (const p of effectiveProducts) {
       map[p.category_slug] = (map[p.category_slug] ?? 0) + 1;
     }
     return map;
-  }, [products]);
+  }, [effectiveProducts]);
 
   const availableColors = useMemo(() => {
     const map = new Map<string, { code: string; name_bn: string; name_en: string; hex: string }>();
-    for (const p of products) {
+    for (const p of effectiveProducts) {
       for (const c of p.colors) {
         if (!map.has(c.code)) {
           map.set(c.code, { code: c.code, name_bn: c.name_bn, name_en: c.name_en, hex: c.hex });
@@ -174,11 +243,11 @@ export function ReadymadeCatalogSection({
       }
     }
     return Array.from(map.values());
-  }, [products]);
+  }, [effectiveProducts]);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = products.filter((p) => {
+    const list = effectiveProducts.filter((p) => {
       if (activeCategory !== 'all' && p.category_slug !== activeCategory) return false;
       if (inStockOnly && !p.in_stock) return false;
       if (selectedSize && !p.sizes.includes(selectedSize as 'M' | 'L' | 'XL' | 'XXL' | 'XXXL')) {
@@ -212,7 +281,7 @@ export function ReadymadeCatalogSection({
     }
     return sorted;
   }, [
-    products,
+    effectiveProducts,
     activeCategory,
     inStockOnly,
     selectedSize,

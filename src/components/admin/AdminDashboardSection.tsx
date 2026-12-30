@@ -46,6 +46,8 @@ import {
 } from '../desk/deskHelpers';
 import { ErpWorkspace } from '../erp/ErpWorkspace';
 import { AdminCommerceTab } from '../commerce/AdminCommerceTab';
+import { DemoDataManagementPanel } from '../demo/DemoDataManagementPanel';
+import { DemoLiveOverviewPanel } from '../demo/DemoLiveOverviewPanel';
 
 type AdminTab = 'overview' | 'commerce' | 'customers' | 'employees' | 'orders' | 'inventory' | 'settings';
 
@@ -365,6 +367,8 @@ export function AdminDashboardSection() {
                   </ul>
                 </div>
               </div>
+
+              <DemoLiveOverviewPanel />
             </div>
           )}
 
@@ -625,6 +629,10 @@ export function AdminDashboardSection() {
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
                   <span>নমুনা তথ্য রিসেট করুন</span>
                 </button>
+              </div>
+
+              <div className="lg:col-span-2">
+                <DemoDataManagementPanel />
               </div>
             </div>
           )}

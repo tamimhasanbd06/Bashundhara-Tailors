@@ -38,6 +38,7 @@ import {
   formatProviderLabel,
   PaymentSelectorPanel,
 } from './PaymentSelectorPanel';
+import { placeDemoOrderFromConfirmation } from '../../lib/demo-db';
 
 type DeliveryMethod = 'pickup' | 'courier_narayanganj' | 'courier_bd';
 
@@ -346,6 +347,85 @@ export function CommerceCheckoutSection() {
         durableStorage: data.durable_storage,
         persistenceMode: data.persistence_mode,
       });
+
+      // Mirror confirmed order into the 24-hour browser-local demo database (non-fatal).
+      // Server-side validation & mandatory 402/409 payment gate remain authoritative.
+      try {
+        const orderObj = data.order as CommerceOrder;
+        const itemList = (data.items ?? []) as CommerceOrderItem[];
+        const isPendingQuote = Boolean(orderObj.measurement_pending);
+        const mappedPaymentStatus = isPendingQuote
+          ? 'unpaid'
+          : orderObj.payment_status === 'SIMULATED_SUCCESS' ||
+              orderObj.payment_status === 'VERIFIED_PAID'
+            ? 'SIMULATED_SUCCESS'
+            : orderObj.payment_status === 'FAILED'
+              ? 'SIMULATED_FAILED'
+              : orderObj.payment_status === 'CANCELLED'
+                ? 'CANCELLED'
+                : 'initiated';
+        const normalizeProvider = (m: CommerceOrder['payment_method']): PaymentProviderId => {
+          if (m === 'cash_on_delivery') return 'cash';
+          if (m === 'bkash_sim') return 'bkash';
+          if (m === 'nagad_sim') return 'nagad';
+          if (m === 'bank_sim') return 'bank_transfer';
+          return m;
+        };
+        await placeDemoOrderFromConfirmation({
+          idempotency_key: idempotencyKeyRef.current,
+          order_no: orderObj.order_no,
+          customer_name: customerName.trim() || orderObj.customer_name,
+          customer_phone: customerPhone.trim() || orderObj.customer_phone,
+          customer_email: customerEmail.trim() || orderObj.customer_email || '',
+          delivery_method: deliveryMethod,
+          delivery_address: deliveryAddress.trim() || orderObj.delivery_address || '',
+          discount_code: orderObj.discount_code ?? null,
+          discount_bdt: Number(orderObj.discount_bdt ?? 0),
+          tax_bdt: 0,
+          delivery_charge_bdt: Number(orderObj.delivery_fee_bdt ?? 0),
+          payment_method: normalizeProvider(orderObj.payment_method),
+          payment_ref: orderObj.transaction_ref ?? orderObj.payment_id ?? null,
+          payment_status: mappedPaymentStatus,
+          payment_amount_bdt: isPendingQuote ? 0 : Number(orderObj.total_bdt ?? 0),
+          measurement_pending: isPendingQuote,
+          notes: notes.trim(),
+          items: itemList.map((it) => {
+            if (it.item_type === 'CUSTOM' && it.custom_snapshot) {
+              const cs = it.custom_snapshot;
+              return {
+                item_type: 'custom_tailoring' as const,
+                fabric_id: cs.fabric_id,
+                fabric_variant_id: cs.fabric_variant_id,
+                garment_type_id: cs.garment_type_id,
+                title_bn: `${cs.garment_name_bn} — ${cs.fabric_name_bn}`,
+                title_en: `${cs.garment_name_en} — ${cs.fabric_name_en}`,
+                color_label: cs.fabric_color_bn,
+                qty: it.qty,
+                unit_price_bdt: it.unit_price_bdt,
+                fabric_cost_bdt: cs.fabric_cost_bdt,
+                tailoring_charge_bdt: cs.tailoring_charge_bdt,
+                customization_charge_bdt: cs.customization_cost_bdt,
+                required_yards: cs.required_yards,
+              };
+            }
+            const rm = it.readymade_snapshot;
+            return {
+              item_type: 'readymade' as const,
+              product_id: rm?.product_id,
+              variant_id: rm?.variant_id,
+              sku: rm?.sku,
+              color_label: rm?.color_name_bn,
+              size_code: rm?.size_code,
+              title_bn: rm?.product_name_bn ?? 'রেডিমেড পোশাক',
+              title_en: rm?.product_name_en ?? 'Readymade Garment',
+              qty: it.qty,
+              unit_price_bdt: it.unit_price_bdt,
+            };
+          }),
+        });
+      } catch {
+        // Non-fatal: never block confirmed server order response
+      }
 
       clearDirectCheckout();
       if (payload.source === 'readymade_cart') {
