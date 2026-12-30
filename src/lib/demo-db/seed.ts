@@ -121,43 +121,52 @@ export async function fetchBaselineCatalogBalances(
   }
 
   try {
-    const rmRes = await fetch('/api/commerce/readymade', { cache: 'no-store' });
+    const rmRes = await fetch('/api/commerce/readymade?include_variants=1', { cache: 'no-store' });
     if (rmRes.ok) {
       const rmData = (await rmRes.json()) as {
         products?: Array<{
           id: string;
           slug: string;
-          base_price_bdt: number;
+          min_price_bdt?: number;
+          base_price_bdt?: number;
+          variants?: Array<Record<string, unknown>>;
         }>;
+        variants?: Array<Record<string, unknown>>;
       };
-      // Seed lightweight per-product variant stock from detail APIs only for top batch,
-      // or use catalog summary variants when present.
       const products = rmData.products ?? [];
-      for (const p of products) {
-        const anyP = p as Record<string, unknown>;
-        if (Array.isArray(anyP.variants)) {
-          for (const v of anyP.variants as Array<Record<string, unknown>>) {
-            const vid = String(v.id ?? '');
-            if (!vid) continue;
-            const qty = Math.max(0, Math.round(Number(v.stock_qty ?? 0)));
-            variantStock.push({
-              id: vid,
-              variant_id: vid,
-              product_id: p.id,
-              sku: String(v.sku ?? vid),
-              color_id: String(v.color_id ?? ''),
-              size_id: String(v.size_id ?? ''),
-              price_bdt: Math.max(0, Math.round(Number(v.price_bdt ?? p.base_price_bdt ?? 0))),
-              stock_qty: qty,
-              baseline_stock_qty: qty,
-              reserved_qty: 0,
-              low_stock_threshold: 3,
-              is_active: v.is_active !== false,
-              updated_at: nowIso,
-              cycle_id: cycleId,
-            });
-          }
-        }
+      const prodPriceMap = new Map(
+        products.map((p) => [p.id, Number(p.min_price_bdt ?? p.base_price_bdt ?? 0)]),
+      );
+      const rawVariants: Array<Record<string, unknown>> =
+        Array.isArray(rmData.variants) && rmData.variants.length > 0
+          ? rmData.variants
+          : products.flatMap((p) =>
+              Array.isArray(p.variants)
+                ? p.variants.map((v): Record<string, unknown> => ({ ...v, product_id: v.product_id ?? p.id }))
+                : [],
+            );
+      for (const v of rawVariants) {
+        const vid = String(v.id ?? '');
+        const pid = String(v.product_id ?? '');
+        if (!vid || !pid) continue;
+        const qty = Math.max(0, Math.round(Number(v.stock_qty ?? 0)));
+        const fallbackPrice = prodPriceMap.get(pid) ?? 0;
+        variantStock.push({
+          id: vid,
+          variant_id: vid,
+          product_id: pid,
+          sku: String(v.sku ?? vid),
+          color_id: String(v.color_id ?? ''),
+          size_id: String(v.size_id ?? ''),
+          price_bdt: Math.max(0, Math.round(Number(v.price_bdt ?? fallbackPrice))),
+          stock_qty: qty,
+          baseline_stock_qty: qty,
+          reserved_qty: 0,
+          low_stock_threshold: Math.max(1, Math.round(Number(v.low_stock_threshold ?? 3))),
+          is_active: v.is_active !== false,
+          updated_at: nowIso,
+          cycle_id: cycleId,
+        });
       }
     }
   } catch {
@@ -168,10 +177,24 @@ export async function fetchBaselineCatalogBalances(
     const ctRes = await fetch('/api/commerce/custom-tailoring', { cache: 'no-store' });
     if (ctRes.ok) {
       const ctData = (await ctRes.json()) as {
+        fabrics?: Array<{
+          id: string;
+          variants?: Array<Record<string, unknown>>;
+        }>;
         fabric_variants?: Array<Record<string, unknown>>;
         fabricVariants?: Array<Record<string, unknown>>;
       };
-      const variants = ctData.fabric_variants ?? ctData.fabricVariants ?? [];
+      const nestedVariants: Array<Record<string, unknown>> = Array.isArray(ctData.fabrics)
+        ? ctData.fabrics.flatMap((f) =>
+            Array.isArray(f.variants)
+              ? f.variants.map((fv): Record<string, unknown> => ({ ...fv, fabric_id: fv.fabric_id ?? f.id }))
+              : [],
+          )
+        : [];
+      const variants: Array<Record<string, unknown>> =
+        nestedVariants.length > 0
+          ? nestedVariants
+          : ctData.fabric_variants ?? ctData.fabricVariants ?? [];
       for (const fv of variants) {
         const id = String(fv.id ?? '');
         if (!id) continue;
@@ -207,24 +230,34 @@ export async function seedBaselineIntoDemoDb(input: {
   preloadCatalog?: CatalogSeedPayload;
 }): Promise<{ customers: number; employees: number; variants: number; fabricVariants: number }> {
   const customers = buildBaselineDemoCustomers(input.workspaceId, input.cycleId, input.nowIso);
-  const catalog =
+  const rawCatalog =
     input.preloadCatalog ?? (await fetchBaselineCatalogBalances(input.cycleId, input.nowIso));
+  const variantStock = rawCatalog.variantStock.map((v) => ({
+    ...v,
+    cycle_id: input.cycleId,
+    updated_at: input.nowIso,
+  }));
+  const fabricStock = rawCatalog.fabricStock.map((f) => ({
+    ...f,
+    cycle_id: input.cycleId,
+    updated_at: input.nowIso,
+  }));
 
   await runAtomicBatch([
     { storeName: DEMO_STORES.CUSTOMERS, records: customers },
     { storeName: DEMO_STORES.EMPLOYEES, records: BASELINE_DEMO_EMPLOYEES },
-    ...(catalog.variantStock.length > 0
-      ? [{ storeName: DEMO_STORES.VARIANT_STOCK, records: catalog.variantStock }]
+    ...(variantStock.length > 0
+      ? [{ storeName: DEMO_STORES.VARIANT_STOCK, records: variantStock }]
       : []),
-    ...(catalog.fabricStock.length > 0
-      ? [{ storeName: DEMO_STORES.FABRIC_STOCK, records: catalog.fabricStock }]
+    ...(fabricStock.length > 0
+      ? [{ storeName: DEMO_STORES.FABRIC_STOCK, records: fabricStock }]
       : []),
   ]);
 
   return {
     customers: customers.length,
     employees: BASELINE_DEMO_EMPLOYEES.length,
-    variants: catalog.variantStock.length,
-    fabricVariants: catalog.fabricStock.length,
+    variants: variantStock.length,
+    fabricVariants: fabricStock.length,
   };
 }

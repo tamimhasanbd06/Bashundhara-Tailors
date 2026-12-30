@@ -9,7 +9,7 @@ import {
 } from '../calculations';
 import { createDemoId, getDemoDbConfig } from '../configuration';
 import { getDemoAdapter, runAtomicBatch } from '../database';
-import { ensureDemoCycleReady } from '../reset';
+import { assertCycleMatches, ensureDemoCycleReady, withDemoMutationLock } from '../reset';
 import { DEMO_STORES } from '../schema';
 import { publishDemoEvent } from '../synchronization';
 import type {
@@ -57,6 +57,7 @@ import {
 
 export interface PlaceDemoOrderInput {
   idempotency_key: string;
+  expected_cycle_id?: string;
   order_no?: string;
   customer_id?: string;
   customer_name: string;
@@ -109,9 +110,11 @@ export async function placeDemoOrderFromConfirmation(
   rawInput: PlaceDemoOrderInput,
 ): Promise<PlaceDemoOrderResult> {
   assertNoSensitiveFields(rawInput);
-  const { meta } = await ensureDemoCycleReady();
-  const adapter = getDemoAdapter();
-  const nowIso = new Date().toISOString();
+  return withDemoMutationLock(async () => {
+    const { meta } = await ensureDemoCycleReady();
+    assertCycleMatches(rawInput.expected_cycle_id, meta.cycle_id);
+    const adapter = getDemoAdapter();
+    const nowIso = new Date().toISOString();
 
   const idemKey = sanitizeText(rawInput.idempotency_key, 120) || createDemoId('IDEM');
 
@@ -182,8 +185,8 @@ export async function placeDemoOrderFromConfirmation(
   const orderItems: DemoOrderItem[] = [];
   const stockMovements: DemoStockMovement[] = [];
   const fabricMovements: DemoFabricMovement[] = [];
-  const touchedVariants: DemoVariantStock[] = [];
-  const touchedFabrics: DemoFabricStock[] = [];
+  const touchedVariantsMap = new Map<string, DemoVariantStock>();
+  const touchedFabricsMap = new Map<string, DemoFabricStock>();
 
   let subtotal = 0;
 
@@ -214,7 +217,7 @@ export async function placeDemoOrderFromConfirmation(
         const before = vRec.stock_qty;
         vRec.stock_qty = Math.max(0, before - qty);
         vRec.updated_at = nowIso;
-        touchedVariants.push(vRec);
+        touchedVariantsMap.set(vRec.id, vRec);
         stockMovements.push({
           id: createDemoId('SMV'),
           variant_id: vRec.id,
@@ -253,7 +256,7 @@ export async function placeDemoOrderFromConfirmation(
         const before = fRec.stock_yards;
         fRec.stock_yards = toNonNegativeYards(before - totalYards);
         fRec.updated_at = nowIso;
-        touchedFabrics.push(fRec);
+        touchedFabricsMap.set(fRec.id, fRec);
         fabricConsumed = true;
         fabricMovements.push({
           id: createDemoId('FMV'),
@@ -467,6 +470,8 @@ export async function placeDemoOrderFromConfirmation(
     { storeName: DEMO_STORES.ACTIVITY_LOGS, records: [activity] },
   );
 
+  const touchedVariants = Array.from(touchedVariantsMap.values());
+  const touchedFabrics = Array.from(touchedFabricsMap.values());
   if (touchedVariants.length > 0) {
     writes.push({ storeName: DEMO_STORES.VARIANT_STOCK, records: touchedVariants });
   }
@@ -513,6 +518,7 @@ export async function placeDemoOrderFromConfirmation(
   if (fabricMovements.length > 0) publishDemoEvent('FABRIC_CONSUMED', meta.cycle_id, orderId);
 
   return { order, items: orderItems, payment: paymentRecord, invoice, duplicate: false };
+  });
 }
 
 export async function recordSimulatedPaymentAttempt(input: {
@@ -521,10 +527,13 @@ export async function recordSimulatedPaymentAttempt(input: {
   amountBdt: number;
   outcome: 'SIMULATED_SUCCESS' | 'SIMULATED_FAILED' | 'CANCELLED';
   idempotencyKey: string;
+  expectedCycleId?: string;
 }): Promise<DemoPaymentRecord> {
-  const { meta } = await ensureDemoCycleReady();
-  const adapter = getDemoAdapter();
-  const nowIso = new Date().toISOString();
+  return withDemoMutationLock(async () => {
+    const { meta } = await ensureDemoCycleReady();
+    assertCycleMatches(input.expectedCycleId, meta.cycle_id);
+    const adapter = getDemoAdapter();
+    const nowIso = new Date().toISOString();
 
   const existingPays = await adapter.getAll<DemoPaymentRecord>(DEMO_STORES.PAYMENTS);
   const dup = existingPays.find((p) => p.idempotency_key === input.idempotencyKey);
@@ -600,6 +609,21 @@ export async function recordSimulatedPaymentAttempt(input: {
     }
   }
 
+  const activity: DemoActivityLog = {
+    id: createDemoId('ACT'),
+    event_type:
+      input.outcome === 'SIMULATED_SUCCESS' ? 'PAYMENT_SIMULATED' : 'PAYMENT_FAILED',
+    entity_type: 'payment',
+    entity_id: record.id,
+    actor_role: 'customer',
+    actor_name: order.customer_name,
+    summary_bn: `পেমেন্ট (${input.provider}) — ${order.order_no}: ${input.outcome} (৳${record.amount_bdt})`,
+    summary_en: `Payment (${input.provider}) — ${order.order_no}: ${input.outcome} (৳${record.amount_bdt})`,
+    created_at: nowIso,
+    cycle_id: meta.cycle_id,
+  };
+  writes.push({ storeName: DEMO_STORES.ACTIVITY_LOGS, records: [activity] });
+
   await runAtomicBatch(writes);
   publishDemoEvent(
     input.outcome === 'SIMULATED_SUCCESS' ? 'PAYMENT_SIMULATED' : 'PAYMENT_FAILED',
@@ -607,6 +631,7 @@ export async function recordSimulatedPaymentAttempt(input: {
     record.id,
   );
   return record;
+  });
 }
 
 export async function cancelDemoOrder(input: {
@@ -614,117 +639,167 @@ export async function cancelDemoOrder(input: {
   actorRole: 'admin' | 'customer';
   actorName: string;
   reason?: string;
+  expectedCycleId?: string;
 }): Promise<DemoOrder> {
-  const { meta } = await ensureDemoCycleReady();
-  const adapter = getDemoAdapter();
-  const nowIso = new Date().toISOString();
+  return withDemoMutationLock(async () => {
+    const { meta } = await ensureDemoCycleReady();
+    assertCycleMatches(input.expectedCycleId, meta.cycle_id);
+    const adapter = getDemoAdapter();
+    const nowIso = new Date().toISOString();
 
-  const order = await adapter.get<DemoOrder>(DEMO_STORES.ORDERS, input.orderId);
-  if (!order) throw new Error('অর্ডার পাওয়া যায়নি।');
-  if (!isAllowedStatusTransition(order.order_type, order.status, 'cancelled')) {
-    throw new Error('এই অবস্থার অর্ডার বাতিল করা যাবে না।');
-  }
+    const order = await adapter.get<DemoOrder>(DEMO_STORES.ORDERS, input.orderId);
+    if (!order) throw new Error('অর্ডার পাওয়া যায়নি।');
+    if (!isAllowedStatusTransition(order.order_type, order.status, 'cancelled')) {
+      throw new Error('এই অবস্থার অর্ডার বাতিল করা যাবে না।');
+    }
 
-  const [allItems, allVariants, allStockMoves, allAssignments] = await Promise.all([
-    adapter.getAll<DemoOrderItem>(DEMO_STORES.ORDER_ITEMS),
-    adapter.getAll<DemoVariantStock>(DEMO_STORES.VARIANT_STOCK),
-    adapter.getAll<DemoStockMovement>(DEMO_STORES.STOCK_MOVEMENTS),
-    adapter.getAll<DemoEmployeeAssignment>(DEMO_STORES.ASSIGNMENTS),
-  ]);
+    const [allVariants, allStockMoves, allAssignments, allInvoices] = await Promise.all([
+      adapter.getAll<DemoVariantStock>(DEMO_STORES.VARIANT_STOCK),
+      adapter.getAll<DemoStockMovement>(DEMO_STORES.STOCK_MOVEMENTS),
+      adapter.getAll<DemoEmployeeAssignment>(DEMO_STORES.ASSIGNMENTS),
+      adapter.getAll<DemoInvoice>(DEMO_STORES.INVOICES),
+    ]);
 
-  const items = allItems.filter((i) => i.order_id === order.id);
-  const alreadyReversed = new Set(
-    allStockMoves
-      .filter((m) => m.order_id === order.id && m.movement_type === 'cancel_reversal')
-      .map((m) => m.variant_id),
-  );
-
-  const variantMap = new Map(allVariants.map((v) => [v.id, { ...v }]));
-  const updatedVariants: DemoVariantStock[] = [];
-  const reversalMoves: DemoStockMovement[] = [];
-
-  for (const item of items) {
-    if (item.item_type === 'readymade' && item.variant_id && !alreadyReversed.has(item.variant_id)) {
-      const deducted = allStockMoves.some(
-        (m) =>
-          m.order_id === order.id &&
-          m.variant_id === item.variant_id &&
-          m.movement_type === 'sale_deduction',
-      );
-      if (deducted) {
-        const vRec = variantMap.get(item.variant_id);
-        if (vRec) {
-          const before = vRec.stock_qty;
-          vRec.stock_qty = before + item.qty;
-          vRec.updated_at = nowIso;
-          updatedVariants.push(vRec);
-          reversalMoves.push({
-            id: createDemoId('SMV'),
-            variant_id: vRec.id,
-            product_id: vRec.product_id,
-            sku: vRec.sku,
-            order_id: order.id,
-            movement_type: 'cancel_reversal',
-            qty_delta: item.qty,
-            stock_before: before,
-            stock_after: vRec.stock_qty,
-            reason: `Cancelled ${order.order_no}`,
-            actor_name: input.actorName,
-            created_at: nowIso,
-            cycle_id: meta.cycle_id,
-          });
-        }
+    // Compute exact net unreversed sale_deduction per variant_id so duplicate lines
+    // for the same variant reverse accurately and never double-reverse.
+    const deductedByVariant = new Map<string, number>();
+    const reversedByVariant = new Map<string, number>();
+    for (const move of allStockMoves) {
+      if (move.order_id !== order.id) continue;
+      if (move.movement_type === 'sale_deduction') {
+        deductedByVariant.set(
+          move.variant_id,
+          (deductedByVariant.get(move.variant_id) ?? 0) + Math.abs(move.qty_delta),
+        );
+      } else if (move.movement_type === 'cancel_reversal') {
+        reversedByVariant.set(
+          move.variant_id,
+          (reversedByVariant.get(move.variant_id) ?? 0) + Math.abs(move.qty_delta),
+        );
       }
     }
-  }
 
-  // Note: Already consumed fabric is NOT automatically restored (per approved business rule)
+    const variantMap = new Map(allVariants.map((v) => [v.id, { ...v }]));
+    const updatedVariants: DemoVariantStock[] = [];
+    const reversalMoves: DemoStockMovement[] = [];
 
-  const refunded = order.paid_bdt;
-  const updatedOrder: DemoOrder = {
-    ...order,
-    status: 'cancelled',
-    payment_status: order.paid_bdt > 0 ? 'refunded' : 'CANCELLED',
-    refunded_bdt: refunded,
-    due_bdt: 0,
-    updated_at: nowIso,
-  };
+    for (const [variantId, totalDeducted] of deductedByVariant.entries()) {
+      const alreadyRev = reversedByVariant.get(variantId) ?? 0;
+      const netToReverse = Math.max(0, totalDeducted - alreadyRev);
+      if (netToReverse <= 0) continue;
+      const vRec = variantMap.get(variantId);
+      if (!vRec) continue;
+      const before = vRec.stock_qty;
+      vRec.stock_qty = before + netToReverse;
+      vRec.updated_at = nowIso;
+      updatedVariants.push(vRec);
+      reversalMoves.push({
+        id: createDemoId('SMV'),
+        variant_id: vRec.id,
+        product_id: vRec.product_id,
+        sku: vRec.sku,
+        order_id: order.id,
+        movement_type: 'cancel_reversal',
+        qty_delta: netToReverse,
+        stock_before: before,
+        stock_after: vRec.stock_qty,
+        reason: `Cancelled ${order.order_no}`,
+        actor_name: input.actorName,
+        created_at: nowIso,
+        cycle_id: meta.cycle_id,
+      });
+    }
 
-  const historyEntry: DemoOrderStatusEntry = {
-    id: createDemoId('OSH'),
-    order_id: order.id,
-    from_status: order.status,
-    to_status: 'cancelled',
-    actor_role: input.actorRole,
-    actor_name: input.actorName,
-    note_bn: input.reason || 'অর্ডার বাতিল করা হয়েছে; অব্যবহৃত রেডিমেড স্টক ফিরিয়ে দেওয়া হয়েছে।',
-    note_en: input.reason || 'Order cancelled; unconsumed readymade stock reversed.',
-    created_at: nowIso,
-    cycle_id: meta.cycle_id,
-  };
+    // Note: Already consumed fabric is NOT automatically restored (per approved business rule)
 
-  const updatedAssigns = allAssignments
-    .filter((a) => a.order_id === order.id && a.status !== 'completed')
-    .map((a) => ({ ...a, status: 'cancelled' as const, updated_at: nowIso }));
+    const refunded = order.paid_bdt;
+    const updatedOrder: DemoOrder = {
+      ...order,
+      status: 'cancelled',
+      payment_status: order.paid_bdt > 0 ? 'refunded' : 'CANCELLED',
+      refunded_bdt: refunded,
+      due_bdt: 0,
+      updated_at: nowIso,
+    };
 
-  const writes: Array<{ storeName: string; records: Array<{ id: string }> }> = [
-    { storeName: DEMO_STORES.ORDERS, records: [updatedOrder] },
-    { storeName: DEMO_STORES.ORDER_STATUS_HISTORY, records: [historyEntry] },
-  ];
-  if (updatedVariants.length > 0) {
-    writes.push({ storeName: DEMO_STORES.VARIANT_STOCK, records: updatedVariants });
-  }
-  if (reversalMoves.length > 0) {
-    writes.push({ storeName: DEMO_STORES.STOCK_MOVEMENTS, records: reversalMoves });
-  }
-  if (updatedAssigns.length > 0) {
-    writes.push({ storeName: DEMO_STORES.ASSIGNMENTS, records: updatedAssigns });
-  }
+    const historyEntry: DemoOrderStatusEntry = {
+      id: createDemoId('OSH'),
+      order_id: order.id,
+      from_status: order.status,
+      to_status: 'cancelled',
+      actor_role: input.actorRole,
+      actor_name: input.actorName,
+      note_bn:
+        input.reason || 'অর্ডার বাতিল করা হয়েছে; অব্যবহৃত রেডিমেড স্টক ফিরিয়ে দেওয়া হয়েছে।',
+      note_en: input.reason || 'Order cancelled; unconsumed readymade stock reversed.',
+      created_at: nowIso,
+      cycle_id: meta.cycle_id,
+    };
 
-  await runAtomicBatch(writes);
-  publishDemoEvent('ORDER_CANCELLED', meta.cycle_id, order.id);
-  if (reversalMoves.length > 0) publishDemoEvent('STOCK_CHANGED', meta.cycle_id, order.id);
-  return updatedOrder;
+    const updatedAssigns = allAssignments
+      .filter((a) => a.order_id === order.id && a.status !== 'completed')
+      .map((a) => ({ ...a, status: 'cancelled' as const, updated_at: nowIso }));
+
+    const matchedInvoice = allInvoices.find((inv) => inv.order_id === order.id);
+    const customerNotif: DemoNotification = {
+      id: createDemoId('NTF'),
+      audience: 'customer',
+      target_id: order.customer_id,
+      title_bn: 'অর্ডার বাতিল হয়েছে',
+      title_en: 'Order Cancelled',
+      body_bn: `অর্ডার ${order.order_no} বাতিল করা হয়েছে${refunded > 0 ? ` (রিফান্ড ৳${refunded})` : ''}।`,
+      body_en: `Order ${order.order_no} was cancelled${refunded > 0 ? ` (refunded ৳${refunded})` : ''}.`,
+      related_order_id: order.id,
+      read: false,
+      created_at: nowIso,
+      cycle_id: meta.cycle_id,
+    };
+    const activity: DemoActivityLog = {
+      id: createDemoId('ACT'),
+      event_type: 'ORDER_CANCELLED',
+      entity_type: 'order',
+      entity_id: order.id,
+      actor_role: input.actorRole,
+      actor_name: input.actorName,
+      summary_bn: `অর্ডার ${order.order_no} বাতিল (${reversalMoves.length}টি ভ্যারিয়েন্ট স্টক ফেরত)`,
+      summary_en: `Order ${order.order_no} cancelled (${reversalMoves.length} variant stock reversed)`,
+      created_at: nowIso,
+      cycle_id: meta.cycle_id,
+    };
+
+    const writes: Array<{ storeName: string; records: Array<{ id: string }> }> = [
+      { storeName: DEMO_STORES.ORDERS, records: [updatedOrder] },
+      { storeName: DEMO_STORES.ORDER_STATUS_HISTORY, records: [historyEntry] },
+      { storeName: DEMO_STORES.NOTIFICATIONS, records: [customerNotif] },
+      { storeName: DEMO_STORES.ACTIVITY_LOGS, records: [activity] },
+    ];
+    if (matchedInvoice) {
+      const updatedInvoice: DemoInvoice = {
+        ...matchedInvoice,
+        payment_status: updatedOrder.payment_status,
+        due_bdt: 0,
+        updated_at: nowIso,
+      };
+      writes.push({
+        storeName: DEMO_STORES.INVOICES,
+        records: [updatedInvoice],
+      });
+    }
+    if (updatedVariants.length > 0) {
+      writes.push({ storeName: DEMO_STORES.VARIANT_STOCK, records: updatedVariants });
+    }
+    if (reversalMoves.length > 0) {
+      writes.push({ storeName: DEMO_STORES.STOCK_MOVEMENTS, records: reversalMoves });
+    }
+    if (updatedAssigns.length > 0) {
+      writes.push({ storeName: DEMO_STORES.ASSIGNMENTS, records: updatedAssigns });
+    }
+
+    await runAtomicBatch(writes);
+    publishDemoEvent('ORDER_CANCELLED', meta.cycle_id, order.id);
+    if (reversalMoves.length > 0) publishDemoEvent('STOCK_CHANGED', meta.cycle_id, order.id);
+    return updatedOrder;
+  });
 }
 
 export async function assignDemoEmployee(input: {
@@ -732,63 +807,81 @@ export async function assignDemoEmployee(input: {
   employeeId: string;
   assignedBy: string;
   notes?: string;
+  expectedCycleId?: string;
 }): Promise<DemoEmployeeAssignment> {
-  const { meta } = await ensureDemoCycleReady();
-  const adapter = getDemoAdapter();
-  const nowIso = new Date().toISOString();
+  return withDemoMutationLock(async () => {
+    const { meta } = await ensureDemoCycleReady();
+    assertCycleMatches(input.expectedCycleId, meta.cycle_id);
+    const adapter = getDemoAdapter();
+    const nowIso = new Date().toISOString();
 
-  const [order, employee] = await Promise.all([
-    adapter.get<DemoOrder>(DEMO_STORES.ORDERS, input.orderId),
-    adapter.get<DemoEmployee>(DEMO_STORES.EMPLOYEES, input.employeeId),
-  ]);
-  if (!order) throw new Error('অর্ডার পাওয়া যায়নি।');
-  if (!employee) throw new Error('কর্মী খুঁজে পাওয়া যায়নি।');
+    const [order, employee] = await Promise.all([
+      adapter.get<DemoOrder>(DEMO_STORES.ORDERS, input.orderId),
+      adapter.get<DemoEmployee>(DEMO_STORES.EMPLOYEES, input.employeeId),
+    ]);
+    if (!order) throw new Error('অর্ডার পাওয়া যায়নি।');
+    if (!employee) throw new Error('কর্মী খুঁজে পাওয়া যায়নি।');
 
-  const assignment: DemoEmployeeAssignment = {
-    id: createDemoId('ASN'),
-    order_id: order.id,
-    order_no: order.order_no,
-    employee_id: employee.id,
-    employee_name: employee.name_bn,
-    stage: order.status,
-    status: 'assigned',
-    notes: sanitizeText(input.notes, 240),
-    assigned_by: sanitizeText(input.assignedBy, 80) || 'Admin',
-    assigned_at: nowIso,
-    updated_at: nowIso,
-    completed_at: null,
-    cycle_id: meta.cycle_id,
-  };
+    const assignment: DemoEmployeeAssignment = {
+      id: createDemoId('ASN'),
+      order_id: order.id,
+      order_no: order.order_no,
+      employee_id: employee.id,
+      employee_name: employee.name_bn,
+      stage: order.status,
+      status: 'assigned',
+      notes: sanitizeText(input.notes, 240),
+      assigned_by: sanitizeText(input.assignedBy, 80) || 'Admin',
+      assigned_at: nowIso,
+      updated_at: nowIso,
+      completed_at: null,
+      cycle_id: meta.cycle_id,
+    };
 
-  const updatedOrder: DemoOrder = {
-    ...order,
-    assigned_employee_id: employee.id,
-    assigned_employee_name: employee.name_bn,
-    updated_at: nowIso,
-  };
+    const updatedOrder: DemoOrder = {
+      ...order,
+      assigned_employee_id: employee.id,
+      assigned_employee_name: employee.name_bn,
+      updated_at: nowIso,
+    };
 
-  const notif: DemoNotification = {
-    id: createDemoId('NTF'),
-    audience: 'employee',
-    target_id: employee.id,
-    title_bn: 'নতুন কাজ নির্ধারিত হয়েছে',
-    title_en: 'New Task Assigned',
-    body_bn: `অর্ডার ${order.order_no} আপনার কিউতে যুক্ত হয়েছে।`,
-    body_en: `Order ${order.order_no} has been assigned to you.`,
-    related_order_id: order.id,
-    read: false,
-    created_at: nowIso,
-    cycle_id: meta.cycle_id,
-  };
+    const notif: DemoNotification = {
+      id: createDemoId('NTF'),
+      audience: 'employee',
+      target_id: employee.id,
+      title_bn: 'নতুন কাজ নির্ধারিত হয়েছে',
+      title_en: 'New Task Assigned',
+      body_bn: `অর্ডার ${order.order_no} আপনার কিউতে যুক্ত হয়েছে।`,
+      body_en: `Order ${order.order_no} has been assigned to you.`,
+      related_order_id: order.id,
+      read: false,
+      created_at: nowIso,
+      cycle_id: meta.cycle_id,
+    };
 
-  await runAtomicBatch([
-    { storeName: DEMO_STORES.ASSIGNMENTS, records: [assignment] },
-    { storeName: DEMO_STORES.ORDERS, records: [updatedOrder] },
-    { storeName: DEMO_STORES.NOTIFICATIONS, records: [notif] },
-  ]);
+    const activity: DemoActivityLog = {
+      id: createDemoId('ACT'),
+      event_type: 'EMPLOYEE_ASSIGNED',
+      entity_type: 'assignment',
+      entity_id: assignment.id,
+      actor_role: 'admin',
+      actor_name: assignment.assigned_by,
+      summary_bn: `অর্ডার ${order.order_no} → ${employee.name_bn}`,
+      summary_en: `Order ${order.order_no} assigned to ${employee.name_en || employee.name_bn}`,
+      created_at: nowIso,
+      cycle_id: meta.cycle_id,
+    };
 
-  publishDemoEvent('EMPLOYEE_ASSIGNED', meta.cycle_id, assignment.id);
-  return assignment;
+    await runAtomicBatch([
+      { storeName: DEMO_STORES.ASSIGNMENTS, records: [assignment] },
+      { storeName: DEMO_STORES.ORDERS, records: [updatedOrder] },
+      { storeName: DEMO_STORES.NOTIFICATIONS, records: [notif] },
+      { storeName: DEMO_STORES.ACTIVITY_LOGS, records: [activity] },
+    ]);
+
+    publishDemoEvent('EMPLOYEE_ASSIGNED', meta.cycle_id, assignment.id);
+    return assignment;
+  });
 }
 
 export async function updateDemoProductionStage(input: {
@@ -797,114 +890,228 @@ export async function updateDemoProductionStage(input: {
   actorRole: 'admin' | 'employee';
   actorName: string;
   note?: string;
+  expectedCycleId?: string;
 }): Promise<DemoOrder> {
-  const { meta } = await ensureDemoCycleReady();
-  const adapter = getDemoAdapter();
-  const nowIso = new Date().toISOString();
+  return withDemoMutationLock(async () => {
+    const { meta } = await ensureDemoCycleReady();
+    assertCycleMatches(input.expectedCycleId, meta.cycle_id);
+    const adapter = getDemoAdapter();
+    const nowIso = new Date().toISOString();
 
-  const order = await adapter.get<DemoOrder>(DEMO_STORES.ORDERS, input.orderId);
-  if (!order) throw new Error('অর্ডার পাওয়া যায়নি।');
-  if (!isAllowedStatusTransition(order.order_type, order.status, input.nextStatus)) {
-    throw new Error(`ধাপ পরিবর্তন অনুমোদিত নয়: ${order.status} → ${input.nextStatus}`);
-  }
+    const order = await adapter.get<DemoOrder>(DEMO_STORES.ORDERS, input.orderId);
+    if (!order) throw new Error('অর্ডার পাওয়া যায়নি।');
+    if (!isAllowedStatusTransition(order.order_type, order.status, input.nextStatus)) {
+      throw new Error(`ধাপ পরিবর্তন অনুমোদিত নয়: ${order.status} → ${input.nextStatus}`);
+    }
 
-  const updatedOrder: DemoOrder = {
-    ...order,
-    status: input.nextStatus,
-    updated_at: nowIso,
-  };
-
-  const history: DemoOrderStatusEntry = {
-    id: createDemoId('OSH'),
-    order_id: order.id,
-    from_status: order.status,
-    to_status: input.nextStatus,
-    actor_role: input.actorRole,
-    actor_name: input.actorName,
-    note_bn: sanitizeText(input.note, 200) || `অবস্থা পরিবর্তিত: ${input.nextStatus}`,
-    note_en: sanitizeText(input.note, 200) || `Stage updated to ${input.nextStatus}`,
-    created_at: nowIso,
-    cycle_id: meta.cycle_id,
-  };
-
-  const allAssigns = await adapter.getAll<DemoEmployeeAssignment>(DEMO_STORES.ASSIGNMENTS);
-  const updatedAssigns = allAssigns
-    .filter((a) => a.order_id === order.id && a.status !== 'cancelled')
-    .map((a) => ({
-      ...a,
-      stage: input.nextStatus,
-      status:
-        input.nextStatus === 'delivered' || input.nextStatus === 'ready'
-          ? ('completed' as const)
-          : ('in_progress' as const),
-      completed_at:
-        input.nextStatus === 'delivered' || input.nextStatus === 'ready' ? nowIso : a.completed_at,
+    const updatedOrder: DemoOrder = {
+      ...order,
+      status: input.nextStatus,
       updated_at: nowIso,
-    }));
+    };
 
-  const writes: Array<{ storeName: string; records: Array<{ id: string }> }> = [
-    { storeName: DEMO_STORES.ORDERS, records: [updatedOrder] },
-    { storeName: DEMO_STORES.ORDER_STATUS_HISTORY, records: [history] },
-  ];
-  if (updatedAssigns.length > 0) {
-    writes.push({ storeName: DEMO_STORES.ASSIGNMENTS, records: updatedAssigns });
-  }
+    const history: DemoOrderStatusEntry = {
+      id: createDemoId('OSH'),
+      order_id: order.id,
+      from_status: order.status,
+      to_status: input.nextStatus,
+      actor_role: input.actorRole,
+      actor_name: input.actorName,
+      note_bn: sanitizeText(input.note, 200) || `অবস্থা পরিবর্তিত: ${input.nextStatus}`,
+      note_en: sanitizeText(input.note, 200) || `Stage updated to ${input.nextStatus}`,
+      created_at: nowIso,
+      cycle_id: meta.cycle_id,
+    };
 
-  await runAtomicBatch(writes);
-  publishDemoEvent(
-    input.nextStatus === 'delivered' ? 'ORDER_DELIVERED' : 'PRODUCTION_UPDATED',
-    meta.cycle_id,
-    order.id,
-  );
-  return updatedOrder;
+    const allAssigns = await adapter.getAll<DemoEmployeeAssignment>(DEMO_STORES.ASSIGNMENTS);
+    const updatedAssigns = allAssigns
+      .filter((a) => a.order_id === order.id && a.status !== 'cancelled')
+      .map((a) => ({
+        ...a,
+        stage: input.nextStatus,
+        status:
+          input.nextStatus === 'delivered' || input.nextStatus === 'ready'
+            ? ('completed' as const)
+            : ('in_progress' as const),
+        completed_at:
+          input.nextStatus === 'delivered' || input.nextStatus === 'ready'
+            ? nowIso
+            : a.completed_at,
+        updated_at: nowIso,
+      }));
+
+    const customerNotif: DemoNotification = {
+      id: createDemoId('NTF'),
+      audience: 'customer',
+      target_id: order.customer_id,
+      title_bn:
+        input.nextStatus === 'delivered'
+          ? 'অর্ডার ডেলিভারি সম্পন্ন'
+          : input.nextStatus === 'ready'
+            ? 'অর্ডার প্রস্তুত হয়েছে'
+            : 'উৎপাদন ধাপ হালনাগাদ',
+      title_en:
+        input.nextStatus === 'delivered'
+          ? 'Order Delivered'
+          : input.nextStatus === 'ready'
+            ? 'Order Ready'
+            : 'Production Stage Updated',
+      body_bn: `অর্ডার ${order.order_no}: ${order.status} → ${input.nextStatus}`,
+      body_en: `Order ${order.order_no}: ${order.status} → ${input.nextStatus}`,
+      related_order_id: order.id,
+      read: false,
+      created_at: nowIso,
+      cycle_id: meta.cycle_id,
+    };
+
+    const activity: DemoActivityLog = {
+      id: createDemoId('ACT'),
+      event_type:
+        input.nextStatus === 'delivered' ? 'ORDER_DELIVERED' : 'PRODUCTION_UPDATED',
+      entity_type: 'order',
+      entity_id: order.id,
+      actor_role: input.actorRole,
+      actor_name: input.actorName,
+      summary_bn: `অর্ডার ${order.order_no}: ${order.status} → ${input.nextStatus}`,
+      summary_en: `Order ${order.order_no}: ${order.status} → ${input.nextStatus}`,
+      created_at: nowIso,
+      cycle_id: meta.cycle_id,
+    };
+
+    const writes: Array<{ storeName: string; records: Array<{ id: string }> }> = [
+      { storeName: DEMO_STORES.ORDERS, records: [updatedOrder] },
+      { storeName: DEMO_STORES.ORDER_STATUS_HISTORY, records: [history] },
+      { storeName: DEMO_STORES.NOTIFICATIONS, records: [customerNotif] },
+      { storeName: DEMO_STORES.ACTIVITY_LOGS, records: [activity] },
+    ];
+    if (updatedAssigns.length > 0) {
+      writes.push({ storeName: DEMO_STORES.ASSIGNMENTS, records: updatedAssigns });
+    }
+
+    await runAtomicBatch(writes);
+    publishDemoEvent(
+      input.nextStatus === 'delivered' ? 'ORDER_DELIVERED' : 'PRODUCTION_UPDATED',
+      meta.cycle_id,
+      order.id,
+    );
+    return updatedOrder;
+  });
 }
 
 export async function approveDemoMeasurementQuotation(input: {
   quotationId: string;
   approvedPriceBdt: number;
   reviewedBy: string;
+  expectedCycleId?: string;
 }): Promise<DemoMeasurementQuotation> {
-  const { meta } = await ensureDemoCycleReady();
-  const adapter = getDemoAdapter();
-  const nowIso = new Date().toISOString();
+  return withDemoMutationLock(async () => {
+    const { meta } = await ensureDemoCycleReady();
+    assertCycleMatches(input.expectedCycleId, meta.cycle_id);
+    const adapter = getDemoAdapter();
+    const nowIso = new Date().toISOString();
 
-  const quote = await adapter.get<DemoMeasurementQuotation>(
-    DEMO_STORES.MEASUREMENT_QUOTATIONS,
-    input.quotationId,
-  );
-  if (!quote) throw new Error('মাপ কোটেশন পাওয়া যায়নি।');
+    const quote = await adapter.get<DemoMeasurementQuotation>(
+      DEMO_STORES.MEASUREMENT_QUOTATIONS,
+      input.quotationId,
+    );
+    if (!quote) throw new Error('মাপ কোটেশন পাওয়া যায়নি।');
 
-  const updatedQuote: DemoMeasurementQuotation = {
-    ...quote,
-    approved_price_bdt: safeBdt(input.approvedPriceBdt),
-    status: 'approved',
-    reviewed_by: sanitizeText(input.reviewedBy, 80) || 'Admin',
-    reviewed_at: nowIso,
-  };
-
-  const writes: Array<{ storeName: string; records: Array<{ id: string }> }> = [
-    { storeName: DEMO_STORES.MEASUREMENT_QUOTATIONS, records: [updatedQuote] },
-  ];
-
-  const order = await adapter.get<DemoOrder>(DEMO_STORES.ORDERS, quote.order_id);
-  if (order) {
-    const updatedOrder: DemoOrder = {
-      ...order,
-      total_bdt: safeBdt(input.approvedPriceBdt),
-      due_bdt: Math.max(0, safeBdt(input.approvedPriceBdt) - order.paid_bdt),
-      status: 'pending_payment',
-      measurement_pending: false,
-      updated_at: nowIso,
+    const approvedTotal = safeBdt(input.approvedPriceBdt);
+    const updatedQuote: DemoMeasurementQuotation = {
+      ...quote,
+      approved_price_bdt: approvedTotal,
+      status: 'approved',
+      reviewed_by: sanitizeText(input.reviewedBy, 80) || 'Admin',
+      reviewed_at: nowIso,
     };
-    writes.push({
-      storeName: DEMO_STORES.ORDERS,
-      records: [updatedOrder],
-    });
-  }
 
-  await runAtomicBatch(writes);
-  publishDemoEvent('MEASUREMENT_APPROVED', meta.cycle_id, quote.id);
-  return updatedQuote;
+    const writes: Array<{ storeName: string; records: Array<{ id: string }> }> = [
+      { storeName: DEMO_STORES.MEASUREMENT_QUOTATIONS, records: [updatedQuote] },
+    ];
+
+    const order = await adapter.get<DemoOrder>(DEMO_STORES.ORDERS, quote.order_id);
+    if (order) {
+      const nextDue = Math.max(0, approvedTotal - order.paid_bdt);
+      const adjustedSubtotal =
+        approvedTotal + order.discount_bdt - order.delivery_charge_bdt - order.tax_bdt;
+      const keepBreakdown = adjustedSubtotal >= 0;
+      const nextSubtotal = keepBreakdown ? adjustedSubtotal : approvedTotal;
+      const nextDiscount = keepBreakdown ? order.discount_bdt : 0;
+      const nextDelivery = keepBreakdown ? order.delivery_charge_bdt : 0;
+      const nextTax = keepBreakdown ? order.tax_bdt : 0;
+
+      const updatedOrder: DemoOrder = {
+        ...order,
+        subtotal_bdt: nextSubtotal,
+        discount_bdt: nextDiscount,
+        delivery_charge_bdt: nextDelivery,
+        tax_bdt: nextTax,
+        total_bdt: approvedTotal,
+        due_bdt: nextDue,
+        status: 'pending_payment',
+        measurement_pending: false,
+        updated_at: nowIso,
+      };
+      writes.push({
+        storeName: DEMO_STORES.ORDERS,
+        records: [updatedOrder],
+      });
+
+      const inv = (await adapter.getAll<DemoInvoice>(DEMO_STORES.INVOICES)).find(
+        (i) => i.order_id === order.id,
+      );
+      if (inv) {
+        const updatedInvoice: DemoInvoice = {
+          ...inv,
+          subtotal_bdt: nextSubtotal,
+          discount_bdt: nextDiscount,
+          delivery_charge_bdt: nextDelivery,
+          tax_bdt: nextTax,
+          total_bdt: approvedTotal,
+          due_bdt: nextDue,
+          updated_at: nowIso,
+        };
+        writes.push({
+          storeName: DEMO_STORES.INVOICES,
+          records: [updatedInvoice],
+        });
+      }
+
+      const notif: DemoNotification = {
+        id: createDemoId('NTF'),
+        audience: 'customer',
+        target_id: order.customer_id,
+        title_bn: 'মাপ কোটেশন অনুমোদিত হয়েছে',
+        title_en: 'Measurement Quotation Approved',
+        body_bn: `অর্ডার ${order.order_no}: অনুমোদিত মূল্য ৳${approvedTotal}। এখন পেমেন্ট সম্পন্ন করা যাবে।`,
+        body_en: `Order ${order.order_no}: approved total ৳${approvedTotal}. Ready for payment.`,
+        related_order_id: order.id,
+        read: false,
+        created_at: nowIso,
+        cycle_id: meta.cycle_id,
+      };
+      const activity: DemoActivityLog = {
+        id: createDemoId('ACT'),
+        event_type: 'MEASUREMENT_APPROVED',
+        entity_type: 'quotation',
+        entity_id: quote.id,
+        actor_role: 'admin',
+        actor_name: updatedQuote.reviewed_by || 'Admin',
+        summary_bn: `মাপ কোটেশন অনুমোদিত (${order.order_no}): ৳${approvedTotal}`,
+        summary_en: `Measurement quotation approved (${order.order_no}): ৳${approvedTotal}`,
+        created_at: nowIso,
+        cycle_id: meta.cycle_id,
+      };
+      writes.push(
+        { storeName: DEMO_STORES.NOTIFICATIONS, records: [notif] },
+        { storeName: DEMO_STORES.ACTIVITY_LOGS, records: [activity] },
+      );
+    }
+
+    await runAtomicBatch(writes);
+    publishDemoEvent('MEASUREMENT_APPROVED', meta.cycle_id, quote.id);
+    return updatedQuote;
+  });
 }
 
 export async function upsertDemoProductOverride(input: {
@@ -1007,51 +1214,58 @@ export async function adjustDemoVariantStock(input: {
   priceBdt?: number;
   actorName: string;
   reason?: string;
+  expectedCycleId?: string;
 }): Promise<DemoVariantStock> {
-  const { meta } = await ensureDemoCycleReady();
-  const adapter = getDemoAdapter();
-  const nowIso = new Date().toISOString();
+  return withDemoMutationLock(async () => {
+    const { meta } = await ensureDemoCycleReady();
+    assertCycleMatches(input.expectedCycleId, meta.cycle_id);
+    const adapter = getDemoAdapter();
+    const nowIso = new Date().toISOString();
 
-  const existing = await adapter.get<DemoVariantStock>(DEMO_STORES.VARIANT_STOCK, input.variantId);
-  const safeNew = toPositiveInt(input.newQty);
-  const before = existing?.stock_qty ?? safeNew;
-  const rec: DemoVariantStock = {
-    id: input.variantId,
-    variant_id: input.variantId,
-    product_id: input.productId,
-    sku: input.sku,
-    color_id: existing?.color_id ?? '',
-    size_id: existing?.size_id ?? '',
-    price_bdt: input.priceBdt !== undefined ? safeBdt(input.priceBdt) : existing?.price_bdt ?? 0,
-    stock_qty: safeNew,
-    baseline_stock_qty: existing?.baseline_stock_qty ?? safeNew,
-    reserved_qty: existing?.reserved_qty ?? 0,
-    low_stock_threshold: existing?.low_stock_threshold ?? 3,
-    is_active: true,
-    updated_at: nowIso,
-    cycle_id: meta.cycle_id,
-  };
-  const move: DemoStockMovement = {
-    id: createDemoId('SMV'),
-    variant_id: rec.id,
-    product_id: rec.product_id,
-    sku: rec.sku,
-    order_id: null,
-    movement_type: 'admin_adjustment',
-    qty_delta: safeNew - before,
-    stock_before: before,
-    stock_after: safeNew,
-    reason: sanitizeText(input.reason, 160) || 'Admin stock adjustment',
-    actor_name: sanitizeText(input.actorName, 80) || 'Admin',
-    created_at: nowIso,
-    cycle_id: meta.cycle_id,
-  };
-  await runAtomicBatch([
-    { storeName: DEMO_STORES.VARIANT_STOCK, records: [rec] },
-    { storeName: DEMO_STORES.STOCK_MOVEMENTS, records: [move] },
-  ]);
-  publishDemoEvent('STOCK_CHANGED', meta.cycle_id, rec.id);
-  return rec;
+    const existing = await adapter.get<DemoVariantStock>(
+      DEMO_STORES.VARIANT_STOCK,
+      input.variantId,
+    );
+    const safeNew = toPositiveInt(input.newQty);
+    const before = existing?.stock_qty ?? safeNew;
+    const rec: DemoVariantStock = {
+      id: input.variantId,
+      variant_id: input.variantId,
+      product_id: input.productId,
+      sku: input.sku,
+      color_id: existing?.color_id ?? '',
+      size_id: existing?.size_id ?? '',
+      price_bdt: input.priceBdt !== undefined ? safeBdt(input.priceBdt) : existing?.price_bdt ?? 0,
+      stock_qty: safeNew,
+      baseline_stock_qty: existing?.baseline_stock_qty ?? safeNew,
+      reserved_qty: existing?.reserved_qty ?? 0,
+      low_stock_threshold: existing?.low_stock_threshold ?? 3,
+      is_active: true,
+      updated_at: nowIso,
+      cycle_id: meta.cycle_id,
+    };
+    const move: DemoStockMovement = {
+      id: createDemoId('SMV'),
+      variant_id: rec.id,
+      product_id: rec.product_id,
+      sku: rec.sku,
+      order_id: null,
+      movement_type: 'admin_adjustment',
+      qty_delta: safeNew - before,
+      stock_before: before,
+      stock_after: safeNew,
+      reason: sanitizeText(input.reason, 160) || 'Admin stock adjustment',
+      actor_name: sanitizeText(input.actorName, 80) || 'Admin',
+      created_at: nowIso,
+      cycle_id: meta.cycle_id,
+    };
+    await runAtomicBatch([
+      { storeName: DEMO_STORES.VARIANT_STOCK, records: [rec] },
+      { storeName: DEMO_STORES.STOCK_MOVEMENTS, records: [move] },
+    ]);
+    publishDemoEvent('STOCK_CHANGED', meta.cycle_id, rec.id);
+    return rec;
+  });
 }
 
 export async function upsertDemoFabricOverride(input: {
@@ -1288,32 +1502,153 @@ export async function validateDemoIntegrity(): Promise<DemoValidationReport> {
   const snap = await getDemoDashboardSnapshot();
   const issues: string[] = [];
 
-  const orderIds = new Set(snap.orders.map((o) => o.id));
+  const orderMap = new Map(snap.orders.map((o) => [o.id, o]));
   const customerIds = new Set(snap.customers.map((c) => c.id));
+  const employeeIds = new Set(snap.employees.map((e) => e.id));
+  const activeCycleId = snap.meta.cycle_id;
+
+  const seenOrderNos = new Set<string>();
+  const seenIdemKeys = new Set<string>();
+  const seenTxRefs = new Set<string>();
 
   for (const ord of snap.orders) {
     if (!customerIds.has(ord.customer_id)) {
       issues.push(`Orphan order ${ord.order_no}: missing customer ${ord.customer_id}`);
     }
+    if (seenOrderNos.has(ord.order_no)) {
+      issues.push(`Duplicate order_no ${ord.order_no}`);
+    }
+    seenOrderNos.add(ord.order_no);
+    if (seenIdemKeys.has(ord.idempotency_key)) {
+      issues.push(`Duplicate idempotency_key ${ord.idempotency_key} on order ${ord.order_no}`);
+    }
+    seenIdemKeys.add(ord.idempotency_key);
+    if (ord.cycle_id !== activeCycleId) {
+      issues.push(`Cross-cycle order ${ord.order_no}: ${ord.cycle_id} !== ${activeCycleId}`);
+    }
     if (ord.total_bdt < 0 || ord.paid_bdt < 0 || ord.due_bdt < 0) {
       issues.push(`Negative monetary value on order ${ord.order_no}`);
     }
+    if (!ord.measurement_pending) {
+      const expectedTotal = Math.max(
+        0,
+        ord.subtotal_bdt - ord.discount_bdt + ord.delivery_charge_bdt + ord.tax_bdt,
+      );
+      if (expectedTotal !== ord.total_bdt) {
+        issues.push(
+          `Order total mismatch on ${ord.order_no}: formula ${expectedTotal} !== stored ${ord.total_bdt}`,
+        );
+      }
+    }
   }
+
   for (const item of snap.items) {
-    if (!orderIds.has(item.order_id)) {
+    if (!orderMap.has(item.order_id)) {
       issues.push(`Orphan order item ${item.id}: missing order ${item.order_id}`);
     }
-  }
-  for (const pay of snap.payments) {
-    if (!orderIds.has(pay.order_id)) {
-      issues.push(`Orphan payment ${pay.tx_ref}: missing order ${pay.order_id}`);
+    if (item.cycle_id !== activeCycleId) {
+      issues.push(`Cross-cycle order item ${item.id}`);
     }
   }
+
+  for (const pay of snap.payments) {
+    if (!orderMap.has(pay.order_id)) {
+      issues.push(`Orphan payment ${pay.tx_ref}: missing order ${pay.order_id}`);
+    }
+    if (seenTxRefs.has(pay.tx_ref)) {
+      issues.push(`Duplicate payment tx_ref ${pay.tx_ref}`);
+    }
+    seenTxRefs.add(pay.tx_ref);
+    if (pay.cycle_id !== activeCycleId) {
+      issues.push(`Cross-cycle payment ${pay.tx_ref}`);
+    }
+  }
+
+  for (const inv of snap.invoices) {
+    const ord = orderMap.get(inv.order_id);
+    if (!ord) {
+      issues.push(`Orphan invoice ${inv.invoice_no}: missing order ${inv.order_id}`);
+      continue;
+    }
+    if (inv.cycle_id !== activeCycleId) {
+      issues.push(`Cross-cycle invoice ${inv.invoice_no}`);
+    }
+    if (inv.total_bdt !== ord.total_bdt) {
+      issues.push(
+        `Invoice total mismatch on ${inv.invoice_no}: ${inv.total_bdt} !== order ${ord.total_bdt}`,
+      );
+    }
+    if (inv.due_bdt !== ord.due_bdt) {
+      issues.push(
+        `Invoice due mismatch on ${inv.invoice_no}: ${inv.due_bdt} !== order ${ord.due_bdt}`,
+      );
+    }
+    if (inv.payment_status !== ord.payment_status) {
+      issues.push(
+        `Invoice payment_status mismatch on ${inv.invoice_no}: ${inv.payment_status} !== order ${ord.payment_status}`,
+      );
+    }
+  }
+
+  for (const asn of snap.assignments) {
+    if (!orderMap.has(asn.order_id)) {
+      issues.push(`Orphan assignment ${asn.id}: missing order ${asn.order_id}`);
+    }
+    if (!employeeIds.has(asn.employee_id)) {
+      issues.push(`Orphan assignment ${asn.id}: missing employee ${asn.employee_id}`);
+    }
+    if (asn.cycle_id !== activeCycleId) {
+      issues.push(`Cross-cycle assignment ${asn.id}`);
+    }
+  }
+
+  for (const sm of snap.stockMovements) {
+    if (sm.order_id && !orderMap.has(sm.order_id)) {
+      issues.push(`Orphan stock movement ${sm.id}: missing order ${sm.order_id}`);
+    }
+    if (sm.cycle_id !== activeCycleId) {
+      issues.push(`Cross-cycle stock movement ${sm.id}`);
+    }
+  }
+
+  for (const fm of snap.fabricMovements) {
+    if (fm.order_id && !orderMap.has(fm.order_id)) {
+      issues.push(`Orphan fabric movement ${fm.id}: missing order ${fm.order_id}`);
+    }
+    if (fm.cycle_id !== activeCycleId) {
+      issues.push(`Cross-cycle fabric movement ${fm.id}`);
+    }
+  }
+
+  for (const h of snap.history) {
+    if (!orderMap.has(h.order_id)) {
+      issues.push(`Orphan status history ${h.id}: missing order ${h.order_id}`);
+    }
+    if (h.cycle_id !== activeCycleId) {
+      issues.push(`Cross-cycle status history ${h.id}`);
+    }
+  }
+
+  for (const q of snap.quotations) {
+    if (!orderMap.has(q.order_id)) {
+      issues.push(`Orphan measurement quotation ${q.id}: missing order ${q.order_id}`);
+    }
+    if (q.cycle_id !== activeCycleId) {
+      issues.push(`Cross-cycle measurement quotation ${q.id}`);
+    }
+  }
+
   for (const v of snap.variantStock) {
     if (v.stock_qty < 0) issues.push(`Negative stock on variant ${v.sku}`);
+    if (v.cycle_id !== activeCycleId) {
+      issues.push(`Cross-cycle variant stock ${v.sku}`);
+    }
   }
   for (const f of snap.fabricStock) {
     if (f.stock_yards < 0) issues.push(`Negative yards on fabric variant ${f.id}`);
+    if (f.cycle_id !== activeCycleId) {
+      issues.push(`Cross-cycle fabric stock ${f.id}`);
+    }
   }
 
   return {

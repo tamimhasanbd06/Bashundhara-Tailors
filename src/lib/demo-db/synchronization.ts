@@ -40,7 +40,9 @@ export function initDemoTabSync(): () => void {
     try {
       channel = new BroadcastChannel(CHANNEL_NAME);
       channel.onmessage = (e) => {
-        handleIncomingEvent(e.data as DemoDomainEvent);
+        const incoming = e.data as DemoDomainEvent | null | undefined;
+        if (incoming?.originTabId === getTabId()) return;
+        handleIncomingEvent(incoming);
       };
     } catch {
       channel = null;

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getReadymadeProductCards } from '../../../../server/commerceDb';
+import { getReadymadeProductCards, readRmVariants } from '../../../../server/commerceDb';
 import { CorruptedDataError, getStorageMode } from '../../../../server/jsonDb';
 
 export const runtime = 'nodejs';
@@ -14,11 +14,16 @@ export async function GET(req: NextRequest) {
   try {
     const category = req.nextUrl.searchParams.get('category') ?? undefined;
     const q = req.nextUrl.searchParams.get('q') ?? undefined;
-    const data = await getReadymadeProductCards({ category, q });
+    const includeVariants = req.nextUrl.searchParams.get('include_variants') === '1';
+    const [data, variants] = await Promise.all([
+      getReadymadeProductCards({ category, q }),
+      includeVariants ? readRmVariants() : Promise.resolve(undefined),
+    ]);
     return NextResponse.json(
       {
         categories: data.categories,
         products: data.products,
+        ...(variants ? { variants: variants.filter((v) => v.is_active) } : {}),
         total: data.products.length,
         storage_mode: storageMode,
       },

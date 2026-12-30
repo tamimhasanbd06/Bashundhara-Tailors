@@ -210,6 +210,7 @@ export function computeDemoFinancialSummary(input: {
 
   let grossSales = 0;
   let refunds = 0;
+  let activeRefunds = 0;
   let discounts = 0;
   let delivery = 0;
   let tax = 0;
@@ -239,6 +240,7 @@ export function computeDemoFinancialSummary(input: {
     if (ord.status !== 'cancelled') {
       activeCount += 1;
       activeOrderIds.add(ord.id);
+      activeRefunds += safeBdt(ord.refunded_bdt);
       grossSales += safeBdt(ord.total_bdt);
       discounts += safeBdt(ord.discount_bdt);
       delivery += safeBdt(ord.delivery_charge_bdt);
@@ -343,7 +345,7 @@ export function computeDemoFinancialSummary(input: {
     processing_orders: processingCount,
     pending_measurements: statusDist.measurement_pending,
     gross_sales_bdt: grossSales,
-    net_sales_bdt: Math.max(0, grossSales - refunds),
+    net_sales_bdt: Math.max(0, grossSales - activeRefunds),
     total_discounts_bdt: discounts,
     total_delivery_bdt: delivery,
     total_tax_bdt: tax,

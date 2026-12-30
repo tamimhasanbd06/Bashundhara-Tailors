@@ -83,6 +83,54 @@ export function readCachedCycleMetaHint(): Partial<DemoCycleMeta> | null {
   return readStorageJson<Partial<DemoCycleMeta> | null>(STORAGE_KEYS.demoCycleMeta, null);
 }
 
+export class DemoCycleExpiredError extends Error {
+  readonly code = 'DEMO_CYCLE_EXPIRED';
+  constructor(expectedCycleId: string, activeCycleId: string) {
+    super(
+      `Demo cycle expired (expected ${expectedCycleId}, active ${activeCycleId}). Please refresh and retry.`,
+    );
+    this.name = 'DemoCycleExpiredError';
+  }
+}
+
+export function assertCycleMatches(
+  expectedCycleId: string | undefined,
+  activeCycleId: string,
+): void {
+  if (expectedCycleId && expectedCycleId !== activeCycleId) {
+    throw new DemoCycleExpiredError(expectedCycleId, activeCycleId);
+  }
+}
+
+let mutationQueue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Serializes read-check-write demo transactions both within the current tab
+ * (FIFO promise mutex) and across simultaneous browser tabs (Web Locks API).
+ * Prevents double-selling the last unit during concurrent purchases.
+ */
+export async function withDemoMutationLock<T>(fn: () => Promise<T>): Promise<T> {
+  const run = async (): Promise<T> => {
+    if (
+      typeof navigator !== 'undefined' &&
+      'locks' in navigator &&
+      typeof navigator.locks?.request === 'function'
+    ) {
+      return navigator.locks.request('bt-demo-db-mutation-lock', { mode: 'exclusive' }, async () =>
+        fn(),
+      );
+    }
+    return fn();
+  };
+
+  const next = mutationQueue.then(run, run);
+  mutationQueue = next.then(
+    () => undefined,
+    () => undefined,
+  );
+  return next;
+}
+
 async function withCrossTabResetLock<T>(fn: () => Promise<T>): Promise<T> {
   if (
     typeof navigator !== 'undefined' &&
