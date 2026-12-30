@@ -100,6 +100,7 @@ export async function POST(req: NextRequest) {
       payment_id?: string;
       provider?: string;
       bank_code?: string;
+      submitted_tx_ref?: string;
       outcome?: 'success' | 'failed' | 'cancelled';
       idempotency_key?: string;
       delivery_method?: 'pickup' | 'courier_narayanganj' | 'courier_bd';
@@ -126,8 +127,12 @@ export async function POST(req: NextRequest) {
       if (!paymentId) return NextResponse.json({ error: 'payment_id is required' }, { status: 400 });
       const outcome =
         body.outcome === 'failed' || body.outcome === 'cancelled' ? body.outcome : 'success';
+      const submittedTxRef =
+        typeof body.submitted_tx_ref === 'string'
+          ? body.submitted_tx_ref.trim().slice(0, 64)
+          : undefined;
       const adapter = getPaymentAdapter(isValidPaymentProvider(body.provider) ? body.provider : 'sslcommerz');
-      const payment = await adapter.verifyPayment(paymentId, outcome);
+      const payment = await adapter.verifyPayment(paymentId, outcome, submittedTxRef);
       return NextResponse.json(
         {
           payment,
@@ -250,6 +255,10 @@ export async function POST(req: NextRequest) {
       idempotency_key: idempotencyKey,
       payload_fingerprint: fingerprint,
       bank_code: body.bank_code,
+      submitted_tx_ref:
+        typeof body.submitted_tx_ref === 'string'
+          ? body.submitted_tx_ref.trim().slice(0, 64)
+          : undefined,
     });
 
     return NextResponse.json(

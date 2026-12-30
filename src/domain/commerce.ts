@@ -485,10 +485,12 @@ export type PaymentLifecycleStatus =
   | 'PAYMENT_PENDING'
   | 'PROCESSING'
   | 'SIMULATED_SUCCESS'
+  | 'PAYMENT_PENDING_VERIFICATION'
+  | 'VERIFIED_PAID'
+  | 'REJECTED'
   | 'FAILED'
   | 'CANCELLED'
   | 'EXPIRED'
-  | 'VERIFIED_PAID'
   | 'REFUNDED';
 
 export interface CommercePaymentRecord {
@@ -498,13 +500,14 @@ export interface CommercePaymentRecord {
   provider: PaymentProviderId;
   payment_method: PaymentProviderId;
   bank_code?: string;
+  submitted_tx_ref?: string;
   amount_bdt: number;
   currency: 'BDT';
   payment_mode: 'simulation' | 'live';
   status: PaymentLifecycleStatus;
   transaction_ref: string;
   idempotency_key: string;
-  verification_status: 'simulated' | 'unverified' | 'verified';
+  verification_status: 'simulated' | 'pending_verification' | 'unverified' | 'verified';
   payload_fingerprint: string;
   failure_reason?: string;
   created_at: string;

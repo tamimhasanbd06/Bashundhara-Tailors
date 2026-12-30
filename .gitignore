@@ -15,3 +15,12 @@ coverage/
 # Private runtime JSON data & credentials
 server-data/
 database/runtime/
+
+# Temporary QA / verification artifacts (do not ignore legitimate app images)
+.qa-artifacts/
+.qa-tmp-*
+playwright-report/
+test-results/
+*.trace.zip
+lighthouse-*.json
+lighthouse-*.html

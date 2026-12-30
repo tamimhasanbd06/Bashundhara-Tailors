@@ -24,8 +24,8 @@
   --color-danger-soft: #f7ecec;
   --color-warn: #6e4f12;
   --color-warn-soft: #f6eed9;
-  --font-sans: "Hind Siliguri", "Noto Sans Bengali", "Inter", "Manrope", "Nirmala UI", system-ui, sans-serif;
-  --font-serif: "Noto Serif Bengali", "Manrope", "Noto Sans Bengali", "Nirmala UI", Georgia, serif;
+  --font-sans: "Hind Siliguri", "Inter", "Nirmala UI", system-ui, sans-serif;
+  --font-serif: "Noto Serif Bengali", "Inter", "Nirmala UI", Georgia, serif;
 }
 
 /* বসুন্ধরা টেইলার্স • ০৫-অ্যাসেট/ব্র্যান্ড.css */
@@ -139,7 +139,7 @@
   .bt {
     background: var(--paper);
     color: var(--body);
-    font: 1rem/1.65 "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+    font: 1rem/1.65 "Hind Siliguri", "Inter", sans-serif;
   }
 
   .bt .wrap {
@@ -534,7 +534,7 @@
   .receipt {
     page: small;
     width: 71mm;
-    font: 11pt/1.45 "Noto Sans Bengali", sans-serif;
+    font: 11pt/1.45 "Hind Siliguri", "Nirmala UI", sans-serif;
   }
   .invoice {
     page: sheet;

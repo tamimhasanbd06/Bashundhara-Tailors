@@ -75,11 +75,11 @@ export function buildPageMetadata({
     },
     icons: {
       icon: [
-        { url: '/assets/brand-logo.webp', type: 'image/webp' },
+        { url: '/assets/brand/logo.svg', type: 'image/svg+xml' },
         { url: '/icon.svg', type: 'image/svg+xml' },
       ],
-      shortcut: ['/assets/brand-logo.webp'],
-      apple: ['/assets/brand-logo.webp'],
+      shortcut: ['/icons/icon-96x96.png'],
+      apple: ['/icons/apple-touch-icon.png'],
     },
   };
 }

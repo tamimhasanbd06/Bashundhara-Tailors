@@ -1,4 +1,0 @@
-/* প্রিন্ট সাইজ নির্বাচন করে নথির মূল অংশে class দিন */
-@page small { size:80mm 210mm;margin:4mm }
-@page sheet { size:A4;margin:12mm }
-@media print{nav,aside,button,.no-print{display:none!important}.receipt{page:small;width:71mm;font:11pt/1.45 "Noto Sans Bengali",sans-serif}.invoice{page:sheet;width:100%}tr,.total{break-inside:avoid}thead{display:table-header-group}td{overflow-wrap:anywhere}.money{text-align:right;white-space:nowrap}.demo:before{content:"নমুনা • বাস্তব লেনদেন নয়";display:block;text-align:center}}

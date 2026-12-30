@@ -1,26 +1,30 @@
 import { useState } from 'react';
 
 /**
- * ০৫-অ্যাসেট/লোগোর-দৃশ্য.html অনুযায়ী অনুমোদিত ক্রপ (aspect-ratio: 408/206)।
- * ছবি লোড না হলে নিরাপদ টেক্সট ফলব্যাক দেখাবে (কোনো ভাঙা ছবির ফ্রেম থাকবে না)।
+ * অনুমোদিত ভেক্টর SVG ব্র্যান্ড লোগো (`public/assets/brand/logo.svg`, aspect-ratio: 367.7 / 179.7)।
+ * ছবি লোড না হলে নিরাপদ টেক্সট ফলব্যাক দেখাবে এবং ডার্ক ব্যাকগ্রাউন্ডে `tone="light"` সমর্থন করে।
  */
 export function BrandLogo({
   width,
   brandName = 'বসুন্ধরা টেইলার্স',
   className = '',
   fluid = false,
+  tone = 'dark',
 }: {
   width: 130 | 112 | number;
   brandName?: string;
   className?: string;
   fluid?: boolean;
+  tone?: 'dark' | 'light';
 }) {
   const [failed, setFailed] = useState(false);
 
   if (failed) {
     return (
       <span
-        className={`inline-block font-display font-bold leading-tight text-ink whitespace-nowrap truncate max-w-[140px] sm:max-w-none ${className}`}
+        className={`inline-block font-display font-bold leading-tight whitespace-nowrap truncate max-w-[140px] sm:max-w-none ${
+          tone === 'light' ? 'text-ivory' : 'text-ink'
+        } ${className}`}
         style={fluid ? undefined : { width }}
       >
         {brandName}
@@ -30,20 +34,19 @@ export function BrandLogo({
 
   return (
     <span
-      className={`relative block overflow-hidden shrink-0 ${className}`}
-      style={fluid ? { aspectRatio: '408 / 206' } : { width, aspectRatio: '408 / 206' }}
+      className={`relative block shrink-0 ${className}`}
+      style={fluid ? { aspectRatio: '367.7 / 179.7' } : { width, aspectRatio: '367.7 / 179.7' }}
     >
       <img
-        src="/assets/brand-logo.webp"
+        src="/assets/brand/logo.svg"
         alt={brandName}
-        referrerPolicy="no-referrer"
+        width={368}
+        height={180}
+        decoding="async"
         onError={() => setFailed(true)}
-        className="absolute max-w-none pointer-events-none select-none"
-        style={{
-          width: '176.470588%',
-          left: '-39.215686%',
-          top: '-264.07767%',
-        }}
+        className={`w-full h-full object-contain pointer-events-none select-none ${
+          tone === 'light' ? 'brightness-0 invert' : ''
+        }`}
       />
     </span>
   );

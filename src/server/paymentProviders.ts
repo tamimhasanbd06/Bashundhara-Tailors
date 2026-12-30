@@ -83,11 +83,13 @@ export interface PaymentProviderAdapter {
     idempotency_key: string;
     payload_fingerprint: string;
     bank_code?: string;
+    submitted_tx_ref?: string;
   }): Promise<CommercePaymentRecord>;
   initiatePayment(paymentId: string): Promise<CommercePaymentRecord>;
   verifyPayment(
     paymentId: string,
     outcome?: 'success' | 'failed' | 'cancelled',
+    submittedTxRef?: string,
   ): Promise<CommercePaymentRecord>;
   getPaymentStatus(paymentId: string): Promise<CommercePaymentRecord | null>;
   handleCallback(payload: Record<string, unknown>): Promise<{ ok: boolean; status: string; error?: string }>;
@@ -132,6 +134,7 @@ function createSimulationAdapter(providerId: PaymentProviderId): PaymentProvider
           provider: input.provider,
           payment_method: input.provider,
           bank_code: input.bank_code ? input.bank_code.slice(0, 40) : undefined,
+          submitted_tx_ref: input.submitted_tx_ref ? input.submitted_tx_ref.slice(0, 64) : undefined,
           amount_bdt: input.amount_bdt,
           currency: 'BDT',
           payment_mode: 'simulation',
@@ -154,14 +157,24 @@ function createSimulationAdapter(providerId: PaymentProviderId): PaymentProvider
       return transitionPaymentStatus(paymentId, 'PROCESSING');
     },
 
-    async verifyPayment(paymentId, outcome = 'success') {
+    async verifyPayment(paymentId, outcome = 'success', submittedTxRef) {
       if (outcome === 'failed') {
-        return transitionPaymentStatus(paymentId, 'FAILED', 'Simulated payment failure requested');
+        return transitionPaymentStatus(
+          paymentId,
+          'FAILED',
+          'Simulated payment failure requested',
+          submittedTxRef,
+        );
       }
       if (outcome === 'cancelled') {
-        return transitionPaymentStatus(paymentId, 'CANCELLED', 'Cancelled by customer in simulation');
+        return transitionPaymentStatus(
+          paymentId,
+          'CANCELLED',
+          'Cancelled by customer in simulation',
+          submittedTxRef,
+        );
       }
-      return transitionPaymentStatus(paymentId, 'SIMULATED_SUCCESS');
+      return transitionPaymentStatus(paymentId, 'SIMULATED_SUCCESS', undefined, submittedTxRef);
     },
 
     async getPaymentStatus(paymentId) {
@@ -226,6 +239,7 @@ async function transitionPaymentStatus(
   paymentId: string,
   nextStatus: PaymentLifecycleStatus,
   failureReason?: string,
+  submittedTxRef?: string,
 ): Promise<CommercePaymentRecord> {
   return withDbLock('commerce_payments', async () => {
     const list = await readCommercePayments();
@@ -246,12 +260,15 @@ async function transitionPaymentStatus(
     const updated: CommercePaymentRecord = {
       ...current,
       status: nextStatus,
+      submitted_tx_ref: submittedTxRef ? submittedTxRef.slice(0, 64) : current.submitted_tx_ref,
       verification_status:
         nextStatus === 'SIMULATED_SUCCESS'
           ? 'simulated'
           : nextStatus === 'VERIFIED_PAID'
             ? 'verified'
-            : current.verification_status,
+            : nextStatus === 'PAYMENT_PENDING_VERIFICATION'
+              ? 'pending_verification'
+              : current.verification_status,
       failure_reason: failureReason,
       updated_at: new Date().toISOString(),
       _version: (current._version ?? 1) + 1,

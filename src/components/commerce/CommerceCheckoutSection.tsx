@@ -299,6 +299,101 @@ export function CommerceCheckoutSection() {
     }
   };
 
+  const handleQrPaymentSubmit = async (
+    submittedTxRef: string,
+    outcome: 'success' | 'failed',
+  ) => {
+    if (!payload || !quote || hasEstimate || paymentBusy) return;
+    setError(null);
+    setPaymentBusy(true);
+
+    try {
+      const attemptKey =
+        paymentRecord?.status === 'FAILED' || paymentRecord?.status === 'CANCELLED'
+          ? `pay-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+          : paymentKeyRef.current;
+      paymentKeyRef.current = attemptKey;
+
+      const createRes = await fetch('/api/commerce/payments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'bt-web',
+          'X-Idempotency-Key': attemptKey,
+        },
+        body: JSON.stringify({
+          action: 'create',
+          provider: selectedProvider,
+          submitted_tx_ref: submittedTxRef,
+          idempotency_key: attemptKey,
+          delivery_method: deliveryMethod,
+          discount_code: appliedCoupon || undefined,
+          readymade_items: payload.readymade_items,
+          custom_config: payload.custom_config,
+        }),
+      });
+      const createData = await createRes.json();
+      if (!createRes.ok || !createData.payment) {
+        setError(localizeApiError(createData.error, locale));
+        return;
+      }
+
+      const initRes = await fetch('/api/commerce/payments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'bt-web',
+        },
+        body: JSON.stringify({
+          action: 'initiate',
+          payment_id: createData.payment.payment_id,
+          provider: selectedProvider,
+        }),
+      });
+      const initData = await initRes.json();
+      if (!initRes.ok || !initData.payment) {
+        setError(localizeApiError(initData.error, locale));
+        return;
+      }
+
+      const verifyRes = await fetch('/api/commerce/payments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'bt-web',
+        },
+        body: JSON.stringify({
+          action: 'verify',
+          payment_id: initData.payment.payment_id,
+          provider: selectedProvider,
+          outcome,
+          submitted_tx_ref: submittedTxRef,
+        }),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok || !verifyData.payment) {
+        setError(localizeApiError(verifyData.error, locale));
+        return;
+      }
+
+      const next = verifyData.payment as CommercePaymentRecord;
+      setPaymentRecord(next);
+      if (next.status === 'SIMULATED_SUCCESS' || next.status === 'VERIFIED_PAID') {
+        showToast(
+          t(
+            locale,
+            'QR ডেমো পেমেন্ট সম্পন্ন হয়েছে। এখন অর্ডার নিশ্চিত করুন।',
+            'Demo QR payment completed. You may now confirm your order.',
+          ),
+        );
+      }
+    } catch {
+      setError(getDictText('notifications', 'networkError', locale));
+    } finally {
+      setPaymentBusy(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!payload || !quote || submitting) return;
@@ -758,6 +853,8 @@ export function CommerceCheckoutSection() {
                 }}
                 onStartPayment={() => void handleStartPayment()}
                 onSimulateOutcome={(outcome) => void handleSimulateOutcome(outcome)}
+                onSubmitQrPayment={(txRef) => void handleQrPaymentSubmit(txRef, 'success')}
+                onSimulateQrFailure={(txRef) => void handleQrPaymentSubmit(txRef, 'failed')}
                 onResetPayment={() => resetPaymentIntent(true)}
               />
             )}

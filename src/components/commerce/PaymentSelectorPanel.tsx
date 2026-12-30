@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import {
   AlertTriangle,
   Banknote,
@@ -12,6 +13,10 @@ import {
   Smartphone,
   XCircle,
 } from 'lucide-react';
+import {
+  isMobileBankingQrProvider,
+  MOBILE_BANKING_QR_LIST,
+} from '../../config/mobileBankingQr';
 import type {
   CommercePaymentRecord,
   PaymentProviderId,
@@ -24,17 +29,19 @@ import {
 } from '../../services/i18n';
 import { CustomSelect } from '../forms';
 
-const MFS_PROVIDERS: ReadonlyArray<{
-  id: PaymentProviderId;
-  nameBn: string;
-  nameEn: string;
-  accentClass: string;
-}> = [
-  { id: 'bkash', nameBn: 'বিকাশ (bKash)', nameEn: 'bKash', accentClass: 'border-[#E2136E]/40 text-[#9B0E4C]' },
-  { id: 'nagad', nameBn: 'নগদ (Nagad)', nameEn: 'Nagad', accentClass: 'border-[#F7941D]/50 text-[#8F4D00]' },
-  { id: 'rocket', nameBn: 'রকেট (Rocket)', nameEn: 'Rocket', accentClass: 'border-[#8C3494]/40 text-[#5C1D63]' },
-  { id: 'upay', nameBn: 'উপায় (Upay)', nameEn: 'Upay', accentClass: 'border-[#0066B3]/40 text-[#004478]' },
-];
+// Lazy-load QR UI so zero QR code logic or PNG assets load until a user selects bKash/Nagad/Rocket/Upay
+const MobileBankingQRPayment = dynamic(
+  () => import('./MobileBankingQRPayment').then((m) => m.MobileBankingQRPayment),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="rounded-[14px] border border-line bg-ivory-surface p-6 text-center text-xs text-ink-muted">
+        <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-forest" aria-hidden="true" />
+        <span>Loading QR payment panel…</span>
+      </div>
+    ),
+  },
+);
 
 const DEMO_BANK_OPTIONS = [
   {
@@ -92,6 +99,8 @@ export function PaymentSelectorPanel({
   onChangeBankCode,
   onStartPayment,
   onSimulateOutcome,
+  onSubmitQrPayment,
+  onSimulateQrFailure,
   onResetPayment,
 }: {
   locale: AppLocale;
@@ -105,6 +114,8 @@ export function PaymentSelectorPanel({
   onChangeBankCode: (code: string) => void;
   onStartPayment: () => void;
   onSimulateOutcome: (outcome: 'success' | 'failed' | 'cancelled') => void;
+  onSubmitQrPayment: (submittedTxRef: string) => void;
+  onSimulateQrFailure: (submittedTxRef: string) => void;
   onResetPayment: () => void;
 }) {
   const isCompleted =
@@ -113,6 +124,7 @@ export function PaymentSelectorPanel({
   const isProcessing = paymentRecord?.status === 'PROCESSING';
   const isFailed = paymentRecord?.status === 'FAILED';
   const isCancelled = paymentRecord?.status === 'CANCELLED';
+  const isQrSelected = isMobileBankingQrProvider(selectedProvider);
 
   const groupLocked = Boolean(busy || disabled || isCompleted || isProcessing);
 
@@ -165,6 +177,12 @@ export function PaymentSelectorPanel({
               </strong>
             </div>
           </div>
+          {paymentRecord.submitted_tx_ref && (
+            <p className="text-xs text-ink-muted">
+              {t(locale, 'নমুনা রেফারেন্স:', 'Sample Ref:')}{' '}
+              <strong className="font-mono text-ink">{paymentRecord.submitted_tx_ref}</strong>
+            </p>
+          )}
           <button
             type="button"
             disabled={busy}
@@ -176,7 +194,7 @@ export function PaymentSelectorPanel({
         </div>
       )}
 
-      {/* Provider selector groups (hidden while completed so flow feels focused) */}
+      {/* Provider selector groups */}
       {!isCompleted && (
         <div className="space-y-4">
           {/* 1. SSLCOMMERZ */}
@@ -206,21 +224,31 @@ export function PaymentSelectorPanel({
             </div>
           </button>
 
-          {/* 2. Mobile Banking (MFS) */}
+          {/* 2. Mobile Banking — Simplified Demo QR System */}
           <div className="rounded-[12px] border border-line bg-ivory p-4 space-y-3">
-            <div className="flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-forest shrink-0" aria-hidden="true" />
-              <div>
-                <p className="font-semibold text-sm text-ink leading-tight">
-                  {getDictText('payment', 'groupMfs', locale)}
-                </p>
-                <p className="text-xs text-ink-muted">
-                  {getDictText('payment', 'mfsDesc', locale)}
-                </p>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Smartphone className="w-4 h-4 text-forest shrink-0" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold text-sm text-ink leading-tight">
+                    {getDictText('payment', 'groupMfs', locale)}
+                  </p>
+                  <p className="text-xs text-ink-muted">
+                    {t(
+                      locale,
+                      'সহজ QR কোড পেমেন্ট (ডেমো মোড — কোনো গেটওয়ে রিডাইরেক্ট নেই)',
+                      'Simple QR code payment (demo mode — no gateway redirects)',
+                    )}
+                  </p>
+                </div>
               </div>
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-forest-soft text-forest shrink-0">
+                QR
+              </span>
             </div>
+
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {MFS_PROVIDERS.map((mfs) => {
+              {MOBILE_BANKING_QR_LIST.map((mfs) => {
                 const active = selectedProvider === mfs.id;
                 return (
                   <button
@@ -232,7 +260,7 @@ export function PaymentSelectorPanel({
                     className={`min-h-[48px] px-3 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-all cursor-pointer disabled:opacity-70 active:scale-[0.98] ${
                       active
                         ? 'border-forest bg-forest text-ivory shadow-sm'
-                        : `bg-ivory-surface hover:border-forest ${mfs.accentClass}`
+                        : `bg-ivory-surface hover:border-forest ${mfs.softBorderClass} ${mfs.badgeTextClass}`
                     }`}
                   >
                     {locale === 'en' ? mfs.nameEn : mfs.nameBn}
@@ -240,6 +268,23 @@ export function PaymentSelectorPanel({
                 );
               })}
             </div>
+
+            {/* Render ONLY the selected provider QR payment component */}
+            {isQrSelected && (
+              <div className="pt-1">
+                <MobileBankingQRPayment
+                  providerId={selectedProvider}
+                  locale={locale}
+                  amountBdt={amountBdt}
+                  paymentRecord={paymentRecord}
+                  busy={busy}
+                  disabled={disabled}
+                  onSubmitQrPayment={onSubmitQrPayment}
+                  onSimulateFailure={onSimulateQrFailure}
+                  onChangeMethod={() => onSelectProvider('sslcommerz')}
+                />
+              </div>
+            )}
           </div>
 
           {/* 3. Direct Bank Transfer */}
@@ -282,7 +327,7 @@ export function PaymentSelectorPanel({
             )}
           </div>
 
-          {/* 4. Direct Cash Payment (explicitly NOT Cash on Delivery) */}
+          {/* 4. Direct Cash Payment */}
           <button
             type="button"
             disabled={groupLocked}
@@ -304,100 +349,107 @@ export function PaymentSelectorPanel({
             </div>
           </button>
 
-          {/* Action / Simulation Panel */}
-          {(isFailed || isCancelled) && paymentRecord && (
-            <div className="rounded-[12px] border border-danger/35 bg-danger-soft p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-danger">
-              {isFailed ? (
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-              ) : (
-                <XCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-              )}
-              <div className="flex-1 space-y-2">
-                <p className="font-semibold">
-                  {isFailed
-                    ? getDictText('payment', 'statusFailed', locale)
-                    : getDictText('payment', 'statusCancelled', locale)}
-                </p>
-                <p className="text-xs text-ink-muted font-mono">
-                  {paymentRecord.payment_id} · {paymentRecord.transaction_ref}
-                </p>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={onStartPayment}
-                  className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-[10px] bg-forest text-ivory text-xs font-semibold cursor-pointer hover:bg-forest-hover"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  {getDictText('payment', 'retryPayment', locale)}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {isProcessing && paymentRecord && (
-            <div className="rounded-[14px] border border-gold-border bg-ivory p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-                  <Loader2 className="w-4 h-4 text-forest animate-spin" aria-hidden="true" />
-                  <span>
-                    {formatProviderLabel(paymentRecord.provider, locale)} ·{' '}
-                    {getDictText('payment', 'statusProcessing', locale)}
-                  </span>
+          {/* Standard Simulation Controls (ONLY for SSLCOMMERZ, Bank Transfer, and Cash) */}
+          {!isQrSelected && (
+            <>
+              {(isFailed || isCancelled) && paymentRecord && (
+                <div className="rounded-[12px] border border-danger/35 bg-danger-soft p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-danger">
+                  {isFailed ? (
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  ) : (
+                    <XCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  )}
+                  <div className="flex-1 space-y-2">
+                    <p className="font-semibold">
+                      {isFailed
+                        ? getDictText('payment', 'statusFailed', locale)
+                        : getDictText('payment', 'statusCancelled', locale)}
+                    </p>
+                    <p className="text-xs text-ink-muted font-mono">
+                      {paymentRecord.payment_id} · {paymentRecord.transaction_ref}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={onStartPayment}
+                      className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-[10px] bg-forest text-ivory text-xs font-semibold cursor-pointer hover:bg-forest-hover"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                      {getDictText('payment', 'retryPayment', locale)}
+                    </button>
+                  </div>
                 </div>
-                <span className="font-mono text-xs text-ink-muted">{paymentRecord.transaction_ref}</span>
-              </div>
-              <p className="text-xs text-ink-muted">
-                {t(
-                  locale,
-                  `যাচাইকৃত পরিমাণ: ${formatMoneyLocale(paymentRecord.amount_bdt, locale)}। কোনো আসল PIN/OTP লাগবে না — নিচের যেকোনো ফলাফল নির্বাচন করুন।`,
-                  `Verified amount: ${formatMoneyLocale(paymentRecord.amount_bdt, locale)}. No real PIN/OTP needed — choose a simulated outcome below.`,
-                )}
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onSimulateOutcome('success')}
-                  className="min-h-[46px] px-3 rounded-[10px] bg-forest hover:bg-forest-hover text-ivory text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
-                >
-                  {getDictText('payment', 'simulateSuccess', locale)}
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onSimulateOutcome('failed')}
-                  className="min-h-[46px] px-3 rounded-[10px] border border-danger/45 text-danger hover:bg-danger-soft text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
-                >
-                  {getDictText('payment', 'simulateFailure', locale)}
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onSimulateOutcome('cancelled')}
-                  className="min-h-[46px] px-3 rounded-[10px] border border-line-strong text-ink-muted hover:text-ink hover:bg-ivory-surface text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
-                >
-                  {getDictText('payment', 'simulateCancel', locale)}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {!isProcessing && !isFailed && !isCancelled && (
-            <button
-              type="button"
-              disabled={busy || disabled || amountBdt <= 0}
-              onClick={onStartPayment}
-              className="w-full min-h-[48px] rounded-[12px] bg-forest hover:bg-forest-hover text-ivory text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 transition-colors active:scale-[0.99]"
-            >
-              {busy ? (
-                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <ShieldCheck className="w-4 h-4 text-gold-light" aria-hidden="true" />
               )}
-              <span>
-                {getDictText('payment', 'startPayment', locale)} · {formatMoneyLocale(amountBdt, locale)}
-              </span>
-            </button>
+
+              {isProcessing && paymentRecord && (
+                <div className="rounded-[14px] border border-gold-border bg-ivory p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
+                      <Loader2 className="w-4 h-4 text-forest animate-spin" aria-hidden="true" />
+                      <span>
+                        {formatProviderLabel(paymentRecord.provider, locale)} ·{' '}
+                        {getDictText('payment', 'statusProcessing', locale)}
+                      </span>
+                    </div>
+                    <span className="font-mono text-xs text-ink-muted">
+                      {paymentRecord.transaction_ref}
+                    </span>
+                  </div>
+                  <p className="text-xs text-ink-muted">
+                    {t(
+                      locale,
+                      `যাচাইকৃত পরিমাণ: ${formatMoneyLocale(paymentRecord.amount_bdt, locale)}। কোনো আসল PIN/OTP লাগবে না — নিচের যেকোনো ফলাফল নির্বাচন করুন।`,
+                      `Verified amount: ${formatMoneyLocale(paymentRecord.amount_bdt, locale)}. No real PIN/OTP needed — choose a simulated outcome below.`,
+                    )}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onSimulateOutcome('success')}
+                      className="min-h-[46px] px-3 rounded-[10px] bg-forest hover:bg-forest-hover text-ivory text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+                    >
+                      {getDictText('payment', 'simulateSuccess', locale)}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onSimulateOutcome('failed')}
+                      className="min-h-[46px] px-3 rounded-[10px] border border-danger/45 text-danger hover:bg-danger-soft text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+                    >
+                      {getDictText('payment', 'simulateFailure', locale)}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onSimulateOutcome('cancelled')}
+                      className="min-h-[46px] px-3 rounded-[10px] border border-line-strong text-ink-muted hover:text-ink hover:bg-ivory-surface text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+                    >
+                      {getDictText('payment', 'simulateCancel', locale)}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!isProcessing && !isFailed && !isCancelled && (
+                <button
+                  type="button"
+                  disabled={busy || disabled || amountBdt <= 0}
+                  onClick={onStartPayment}
+                  className="w-full min-h-[48px] rounded-[12px] bg-forest hover:bg-forest-hover text-ivory text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 transition-colors active:scale-[0.99]"
+                >
+                  {busy ? (
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <ShieldCheck className="w-4 h-4 text-gold-light" aria-hidden="true" />
+                  )}
+                  <span>
+                    {getDictText('payment', 'startPayment', locale)} ·{' '}
+                    {formatMoneyLocale(amountBdt, locale)}
+                  </span>
+                </button>
+              )}
+            </>
           )}
         </div>
       )}
