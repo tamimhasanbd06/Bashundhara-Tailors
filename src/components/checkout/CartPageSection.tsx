@@ -134,9 +134,9 @@ export function CartPageSection() {
           </button>
         </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* ০১ • পোশাকের সারি */}
-        <section aria-label="ব্যাগের পোশাকসমূহ" className="lg:col-span-2 space-y-4">
+        <section aria-label="ব্যাগের পোশাকসমূহ" className="md:col-span-7 xl:col-span-8 space-y-4">
           {cart.map((line) => {
             const lineTotal = computeCartLineTotalMinor(line);
             const designList = Object.values(line.design).filter(Boolean);
@@ -197,7 +197,7 @@ export function CartPageSection() {
         {/* ০২ • সারাংশ */}
         <aside
           aria-label="খরচের সারাংশ"
-          className="lg:sticky lg:top-24 border border-line rounded-[14px] bg-ivory-surface p-6 space-y-4"
+          className="md:col-span-5 xl:col-span-4 md:sticky md:top-20 xl:top-24 border border-line rounded-[14px] bg-ivory-surface p-5 sm:p-6 space-y-4"
         >
           <h2 className="font-display text-xl font-bold text-ink">সারাংশ</h2>
 

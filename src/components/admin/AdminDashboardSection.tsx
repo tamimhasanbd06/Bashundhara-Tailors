@@ -283,7 +283,7 @@ export function AdminDashboardSection() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-busy="true">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" aria-busy="true">
           {[1, 2, 3, 4].map((n) => (
             <div key={n} className="h-28 rounded-[14px] bg-forest-soft/50 border border-line animate-pulse" />
           ))}
@@ -293,7 +293,7 @@ export function AdminDashboardSection() {
           {/* সারাংশ ট্যাব */}
           {tab === 'overview' && (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                 <div className="bt-card-hover border border-line rounded-[14px] bg-ivory-surface p-5 space-y-1">
                   <div className="text-xs text-ink-muted">মোট বিক্রি (নমুনা)</div>
                   <div className="text-2xl font-bold text-ink">
@@ -332,7 +332,7 @@ export function AdminDashboardSection() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
                 <div className="border border-line rounded-[14px] bg-ivory-surface p-5 space-y-3">
                   <h2 className="font-display text-lg font-bold text-ink">শাখাভিত্তিক লক্ষ্যমাত্রা</h2>
                   <div className="space-y-3">
@@ -556,7 +556,7 @@ export function AdminDashboardSection() {
                 </table>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="border border-line rounded-[14px] bg-ivory-surface p-5 space-y-3">
                   <h2 className="font-display text-lg font-bold text-ink">ক্রেতার হেফাজত কাপড় (custody)</h2>
                   {custody.map((cu) => (
@@ -588,7 +588,7 @@ export function AdminDashboardSection() {
 
           {/* রিপোর্ট ও সেটিংস ট্যাব */}
           {tab === 'settings' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
               <div className="border border-line rounded-[14px] bg-ivory-surface p-5 space-y-4">
                 <h2 className="font-display text-lg font-bold text-ink">রিপোর্ট প্রিসেট (নমুনা)</h2>
                 <div className="space-y-3">

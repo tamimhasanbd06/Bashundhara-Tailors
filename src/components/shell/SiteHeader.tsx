@@ -143,8 +143,8 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-40 bg-ivory-surface/96 backdrop-blur-md border-b border-gold-border/55 shadow-[0_1px_12px_-6px_rgba(11,34,26,0.14)] no-print">
-      <div className="max-w-[var(--container-max-width)] mx-auto px-3 sm:px-6 lg:px-10 min-h-[56px] lg:min-h-[var(--header-height)] py-1 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
-        {/* বাঁয়ে: মোবাইল মেনু বোতাম + রেসপন্সিভ লোগো */}
+      <div className="max-w-[var(--container-max-width)] mx-auto px-3 sm:px-6 xl:px-10 min-h-[56px] md:min-h-[60px] xl:min-h-[var(--header-height)] py-1 flex items-center justify-between gap-2 sm:gap-3 xl:gap-4">
+        {/* বাঁয়ে: মোবাইল/ট্যাবলেট মেনু বোতাম + রেসপন্সিভ লোগো */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
           <button
             ref={menuBtnRef}
@@ -153,7 +153,7 @@ export function SiteHeader({
             aria-label={t(locale, 'মেনু খুলুন', 'Open menu')}
             aria-expanded={drawerOpen}
             aria-controls="bt-mobile-drawer"
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 text-ink border border-line rounded-[10px] hover:bg-forest-soft cursor-pointer transition-colors shrink-0"
+            className="xl:hidden inline-flex items-center justify-center w-11 h-11 text-ink border border-line rounded-[10px] hover:bg-forest-soft cursor-pointer transition-colors shrink-0"
           >
             <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -168,15 +168,15 @@ export function SiteHeader({
               width={118}
               brandName={brandName}
               fluid
-              className="w-[86px] sm:w-[104px] md:w-[112px] lg:w-[118px]"
+              className="w-[86px] sm:w-[104px] md:w-[108px] xl:w-[118px]"
             />
           </button>
         </div>
 
-        {/* মাঝে: প্রধান নেভিগেশন লিংক (Readymade ও Custom Tailoring প্রোমোটেড) + overflow-safe "আরও / More" ড্রপডাউন */}
+        {/* মাঝে: প্রধান নেভিগেশন লিংক (শুধুমাত্র xl+ ডেস্কটপে; ট্যাবলেটে বাঁয়ের রেল ব্যবহার হয়) */}
         <nav
           aria-label={t(locale, 'প্রধান মেনু', 'Main navigation')}
-          className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-[13px] xl:text-sm font-medium min-w-0"
+          className="hidden xl:flex items-center gap-5 text-sm font-medium min-w-0"
         >
           {primaryDesktopLinks.map((item) => {
             const active = isRouteActive(currentPath, item.path);
@@ -186,9 +186,7 @@ export function SiteHeader({
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(item.path)}
-                className={`bt-nav-link min-h-[44px] px-1 py-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  item.xlOnly ? 'hidden xl:inline-flex xl:items-center' : 'inline-flex items-center'
-                } ${
+                className={`bt-nav-link min-h-[44px] px-1 py-2 inline-flex items-center whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   active
                     ? 'text-forest font-semibold'
                     : 'text-ink-muted hover:text-ink'

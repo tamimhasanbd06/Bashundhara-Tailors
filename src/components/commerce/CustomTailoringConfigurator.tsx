@@ -749,7 +749,7 @@ export function CustomTailoringConfigurator() {
       </section>
 
       {/* Progress Stepper — compact Screen 03 gold bar on mobile (<sm), full stepper on sm+ */}
-      <div className="bg-ivory-surface border-b border-line sticky top-[56px] lg:top-[var(--header-height)] z-30">
+      <div className="bg-ivory-surface border-b border-line sticky top-[56px] md:top-[60px] xl:top-[var(--header-height)] z-30">
         <div className="sm:hidden px-3.5 py-2.5 space-y-1.5">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[#103d30] tabular-nums">
@@ -854,9 +854,9 @@ export function CustomTailoringConfigurator() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-7 xl:gap-8 items-start">
           {/* Active Step Panel */}
-          <div key={step} className="lg:col-span-8 space-y-6 bt-fade-in">
+          <div key={step} className="md:order-2 xl:order-1 md:col-span-7 xl:col-span-8 space-y-6 bt-fade-in">
             {/* STEP 1: COUNTRY */}
             {step === 1 && (
               <section className="space-y-4">
@@ -1178,7 +1178,7 @@ export function CustomTailoringConfigurator() {
                 </div>
 
                 {/* Mobile Inline Preview */}
-                <div className="lg:hidden">
+                <div className="md:hidden">
                   <GarmentVisualPreview
                     garmentSlug={selectedGarment?.slug}
                     garmentName={locale === 'en' ? selectedGarment?.name_en : selectedGarment?.name_bn}
@@ -1507,8 +1507,8 @@ export function CustomTailoringConfigurator() {
           </div>
 
           {/* Sticky Visual Preview + Live Order Summary */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-[136px] space-y-4">
-            <div className="hidden lg:block">
+          <aside className="md:order-1 xl:order-2 md:col-span-5 xl:col-span-4 md:sticky md:top-[128px] xl:top-[136px] space-y-4">
+            <div className="hidden md:block">
               <GarmentVisualPreview
                 garmentSlug={selectedGarment?.slug}
                 garmentName={locale === 'en' ? selectedGarment?.name_en : selectedGarment?.name_bn}

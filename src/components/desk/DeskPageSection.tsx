@@ -450,7 +450,7 @@ export function DeskPageSection() {
             </button>
           </div>
         ) : loading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-busy="true">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" aria-busy="true">
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
@@ -462,7 +462,7 @@ export function DeskPageSection() {
           <div id={`desk-panel-${tab}`} role="tabpanel" aria-labelledby={`desk-tab-${tab}`}>
             {tab === 'summary' && summary && (
               <div className="space-y-8">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                   <div className="border border-line rounded-[14px] bg-ivory-surface p-5">
                     <div className="text-xs text-ink-muted">মোট বিক্রি (অর্ডার)</div>
                     <div className="font-display text-2xl font-bold text-ink mt-2">
@@ -529,8 +529,8 @@ export function DeskPageSection() {
             )}
 
             {tab === 'orders' && (
-              <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-                <div className="xl:col-span-2 space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-start">
+                <div className="md:col-span-7 xl:col-span-8 space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-ivory-surface border border-line rounded-[14px] p-4 items-end">
                     <div className="sm:col-span-2">
                       <CustomInput
@@ -671,7 +671,7 @@ export function DeskPageSection() {
                   <form
                     onSubmit={(e) => void handleRecordPayment(e)}
                     noValidate
-                    className="border border-line rounded-[14px] bg-ivory-surface p-5 space-y-4 xl:sticky xl:top-20"
+                    className="md:col-span-5 xl:col-span-4 border border-line rounded-[14px] bg-ivory-surface p-5 space-y-4 md:sticky md:top-20"
                   >
                     <h2 className="font-display text-xl font-semibold text-ink">টাকা গ্রহণ ও রসিদ</h2>
                     <p className="text-xs text-ink-muted">

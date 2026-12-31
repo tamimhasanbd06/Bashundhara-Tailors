@@ -730,7 +730,7 @@ export function ReadymadeCatalogSection({
       {/* Catalog Grid */}
       <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-20">
         {loading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 xl:gap-6">
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
@@ -770,7 +770,7 @@ export function ReadymadeCatalogSection({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 xl:gap-6">
             {filtered.map((item) => {
               const priceText =
                 item.min_price_bdt === item.max_price_bdt

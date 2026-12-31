@@ -162,8 +162,8 @@ export function CheckoutPageSection() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div className="md:col-span-7 xl:col-span-8 space-y-6">
           {/* ০১ • যোগাযোগ ও ডেলিভারি */}
           <section
             aria-label="যোগাযোগ ও ডেলিভারি"
@@ -363,7 +363,7 @@ export function CheckoutPageSection() {
         {/* ০৩ • দাম (কোটেশন) */}
         <aside
           aria-label="খরচের বিবরণ"
-          className="lg:sticky lg:top-24 border border-line rounded-[14px] bg-ivory-surface p-6 text-sm space-y-4"
+          className="md:col-span-5 xl:col-span-4 md:sticky md:top-20 xl:top-24 border border-line rounded-[14px] bg-ivory-surface p-5 sm:p-6 text-sm space-y-4"
         >
           <div>
             <h2 className="font-display text-xl font-bold text-ink">খরচের বিবরণ</h2>

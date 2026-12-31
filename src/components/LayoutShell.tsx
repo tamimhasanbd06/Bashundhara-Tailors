@@ -9,6 +9,7 @@ import { MobileBottomNav } from './shell/MobileBottomNav';
 import { MobileMenu } from './shell/MobileMenu';
 import { SiteFooter } from './shell/SiteFooter';
 import { SiteHeader } from './shell/SiteHeader';
+import { TabletNavRail } from './shell/TabletNavRail';
 import { IosInstallGuideModal, PwaInstallBanner } from './pwa/PwaInstallPrompt';
 import { PwaStatusBar } from './pwa/PwaStatusBar';
 
@@ -177,10 +178,21 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         drawerOpen={drawerOpen}
       />
 
-      {/* মূল অংশ */}
-      <main id="bt-main-content" className="flex-1">
-        {children}
-      </main>
+      {/* ট্যাবলেট বাম রেল + মূল অংশ */}
+      <div className="flex-1 flex min-w-0">
+        <TabletNavRail
+          currentPath={route.path}
+          session={session}
+          cartCount={totalQty}
+          cartLoading={cartLoading}
+          cartError={cartError}
+          locale={locale}
+          mode={bottomNavMode}
+        />
+        <main id="bt-main-content" className="flex-1 min-w-0">
+          {children}
+        </main>
+      </div>
 
       {/* উপাদান ০৪ • ফুটার (মোবাইলে চেকআউট ও কাস্টম ধাপে লুকানো) */}
       <div className={isTransactionalRoute || bottomNavMode === 'custom_steps' ? 'hidden md:block' : undefined}>

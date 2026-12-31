@@ -235,7 +235,7 @@ export function GalleryPageSection({ onNavigate }: { onNavigate: (to: string) =>
 
       {/* গ্যালারি গ্রিড */}
       <section aria-label="নমুনা তালিকা">
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 lg:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 xl:gap-6">
           {visibleAssets.map((asset) => (
             <article
               key={asset.id}

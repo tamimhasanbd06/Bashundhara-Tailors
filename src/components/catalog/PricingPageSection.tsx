@@ -155,7 +155,7 @@ export function PricingPageSection() {
       {!loading && !error && products.length > 0 && (
         <section
           aria-label="আনুমানিক সেলাই হিসাব"
-          className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 items-start"
+          className="grid grid-cols-1 md:grid-cols-[1.15fr_1fr] xl:grid-cols-[1.2fr_1fr] gap-6 items-start"
         >
           <div className="border border-line rounded-[14px] bg-ivory-surface p-6 md:p-8 space-y-5">
             <div>

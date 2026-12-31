@@ -329,7 +329,7 @@ export function AccountPageSection() {
             </button>
           </div>
         ) : loading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-busy="true">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" aria-busy="true">
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
@@ -341,7 +341,7 @@ export function AccountPageSection() {
           <div id={`account-panel-${tab}`} role="tabpanel" aria-labelledby={`account-tab-${tab}`}>
             {tab === 'summary' && (
               <div className="space-y-8">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                   <div className="border border-line rounded-[14px] bg-ivory-surface p-3.5 sm:p-5">
                     <div className="text-xs text-ink-muted">মোট অর্ডার</div>
                     <div className="font-display text-2xl sm:text-3xl font-bold text-ink mt-1 tabular-nums">
@@ -587,8 +587,8 @@ export function AccountPageSection() {
             )}
 
             {tab === 'wearers' && (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                <div className="lg:col-span-2 space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-start">
+                <div className="md:col-span-7 xl:col-span-8 space-y-3">
                   <h2 className="font-display text-xl font-semibold text-ink">সদস্যদের তালিকা</h2>
                   <div className="border border-line rounded-[14px] bg-ivory-surface divide-y divide-line">
                     {wearers.length === 0 ? (
@@ -616,7 +616,7 @@ export function AccountPageSection() {
                 <form
                   onSubmit={(e) => void handleAddWearer(e)}
                   noValidate
-                  className="border border-line rounded-[14px] bg-ivory-surface p-5 space-y-4"
+                  className="md:col-span-5 xl:col-span-4 border border-line rounded-[14px] bg-ivory-surface p-5 space-y-4"
                 >
                   <h2 className="font-display text-lg font-semibold text-ink flex items-center gap-2">
                     <Plus className="w-4 h-4 text-forest" aria-hidden="true" />

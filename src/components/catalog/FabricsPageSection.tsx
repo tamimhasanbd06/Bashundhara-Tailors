@@ -191,7 +191,7 @@ export function FabricsPageSection() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 xl:gap-6">
             {fabrics.map((fab) => {
               const spriteCell = getCatalogFabricSpriteCell(fab);
               const available = isFabricAvailable(fab);

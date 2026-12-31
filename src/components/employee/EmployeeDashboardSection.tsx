@@ -216,7 +216,7 @@ export function EmployeeDashboardSection() {
           {tab === 'tasks' && (
             <div className="space-y-6">
               <EmployeeDemoQueuePanel />
-              <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-[1.2fr_1fr] lg:grid-cols-[1.4fr_1fr] gap-5 lg:gap-6">
               <div className="space-y-4">
                 <h2 className="font-display text-xl font-bold text-ink">চলমান পোশাকের তালিকা</h2>
                 {orders.map((ord) => (

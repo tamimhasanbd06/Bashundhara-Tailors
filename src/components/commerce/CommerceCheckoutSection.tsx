@@ -726,9 +726,9 @@ export function CommerceCheckoutSection() {
           </div>
         )}
 
-        <form id="bt-commerce-checkout-form" onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <form id="bt-commerce-checkout-form" onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-8 items-start">
           {/* Customer, Delivery & Payment Details */}
-          <div className="lg:col-span-7 space-y-5">
+          <div className="md:col-span-7 space-y-5">
             <div className="rounded-[16px] border border-line bg-ivory-surface p-5 sm:p-6 space-y-4">
               <h2 className="font-serif text-xl font-semibold text-ink">
                 {t(locale, 'গ্রাহকের তথ্য', 'Customer Details')}
@@ -861,7 +861,7 @@ export function CommerceCheckoutSection() {
           </div>
 
           {/* Verified Order Summary */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-[92px] rounded-[16px] border border-gold-border/70 bg-ivory-surface shadow-[var(--shadow-card)] overflow-hidden">
+          <aside className="md:col-span-5 md:sticky md:top-[84px] xl:top-[92px] rounded-[16px] border border-gold-border/70 bg-ivory-surface shadow-[var(--shadow-card)] overflow-hidden">
             <div className="bg-midnight text-ivory px-5 py-4">
               <p className="text-xs uppercase tracking-[0.12em] text-gold-light font-semibold">
                 {t(locale, 'সার্ভার-যাচাইকৃত সারাংশ', 'VERIFIED ORDER SUMMARY')}
@@ -968,7 +968,7 @@ export function CommerceCheckoutSection() {
                   <button
                     type="submit"
                     disabled={!canSubmitOrder}
-                    className="hidden lg:inline-flex w-full min-h-[52px] rounded-[12px] bg-midnight hover:bg-forest text-ivory text-sm font-semibold items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                    className="hidden md:inline-flex w-full min-h-[52px] rounded-[12px] bg-midnight hover:bg-forest text-ivory text-sm font-semibold items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
                   >
                     <Sparkles className="w-4 h-4 text-gold-light" aria-hidden="true" />
                     {submitting
@@ -997,7 +997,7 @@ export function CommerceCheckoutSection() {
 
       {/* Single sticky mobile action bar (global bottom nav is hidden on /commerce-checkout) */}
       {quote && (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-surface border-t border-gold-border/75 px-4 pt-3 pb-3 bt-safe-bottom shadow-[0_-6px_22px_-12px_rgba(11,34,26,0.22)] no-print">
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-surface border-t border-gold-border/75 px-4 pt-3 pb-3 bt-safe-bottom shadow-[0_-6px_22px_-12px_rgba(11,34,26,0.22)] no-print">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[11px] text-ink-muted leading-none">
