@@ -8,6 +8,7 @@ import {
   Search,
   ShoppingBag,
   SlidersHorizontal,
+  Trash2,
   X,
   Zap,
 } from 'lucide-react';
@@ -411,11 +412,11 @@ export function ReadymadeCatalogSection({
               </p>
             </div>
 
-            <div className="hidden sm:flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => navigate('/custom-tailoring')}
-                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[10px] border border-gold-light/60 text-gold-light hover:bg-gold-light hover:text-midnight text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="hidden sm:inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[10px] border border-gold-light/60 text-gold-light hover:bg-gold-light hover:text-midnight text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 {t(locale, 'কাস্টম টেইলারিং', 'Custom Tailoring')}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -423,12 +424,13 @@ export function ReadymadeCatalogSection({
 
               <button
                 type="button"
+                data-testid="rm-bag-trigger"
                 onClick={() => setBagOpen(true)}
-                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-[10px] bg-gold text-midnight hover:bg-gold-light text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[46px] px-4 sm:px-5 rounded-[10px] bg-gold text-midnight hover:bg-gold-light text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                 <span className="tabular-nums">
-                  {t(locale, `ব্যাগ (${bagCount})`, `Bag (${bagCount})`)}
+                  {t(locale, `ব্যাগ (${toBnDigits(bagCount)})`, `Bag (${bagCount})`)}
                 </span>
               </button>
             </div>
@@ -1081,8 +1083,8 @@ export function ReadymadeCatalogSection({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-5 py-4 border-b border-line flex items-center justify-between">
-              <h2 className="font-serif text-xl font-semibold text-ink">
-                {t(locale, `রেডিমেড ব্যাগ (${bagCount})`, `Readymade Bag (${bagCount})`)}
+              <h2 className="font-serif text-xl font-semibold text-ink tabular-nums">
+                {t(locale, `রেডিমেড ব্যাগ (${toBnDigits(bagCount)})`, `Readymade Bag (${bagCount})`)}
               </h2>
               <button
                 type="button"
@@ -1124,26 +1126,41 @@ export function ReadymadeCatalogSection({
                       <p className="text-xs font-semibold text-forest mt-1 tabular-nums">
                         {formatMoneyLocale(item.unit_price_bdt * item.qty, locale)}
                       </p>
-                      <div className="mt-2 flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => updateReadymadeCartQty(item.variant_id, item.qty - 1)}
-                          className="w-8 h-8 rounded-[6px] border border-line bg-ivory-surface text-sm font-bold cursor-pointer"
-                          aria-label={t(locale, 'পরিমাণ কমান', 'Decrease quantity')}
-                        >
-                          −
-                        </button>
-                        <span className="text-xs font-semibold tabular-nums w-6 text-center">{item.qty}</span>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => updateReadymadeCartQty(item.variant_id, item.qty - 1)}
+                            className="w-9 h-9 rounded-[8px] border border-line bg-ivory-surface text-sm font-bold cursor-pointer active:scale-95 transition-transform"
+                            aria-label={t(locale, 'পরিমাণ কমান', 'Decrease quantity')}
+                          >
+                            −
+                          </button>
+                          <span className="text-xs font-semibold tabular-nums w-6 text-center">
+                            {locale === 'en' ? item.qty : toBnDigits(item.qty)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateReadymadeCartQty(item.variant_id, item.qty + 1);
+                              showToast(t(locale, 'পরিমাণ আপডেট হয়েছে।', 'Quantity updated.'));
+                            }}
+                            className="w-9 h-9 rounded-[8px] border border-line bg-ivory-surface text-sm font-bold cursor-pointer active:scale-95 transition-transform"
+                            aria-label={t(locale, 'পরিমাণ বাড়ান', 'Increase quantity')}
+                          >
+                            +
+                          </button>
+                        </div>
                         <button
                           type="button"
                           onClick={() => {
-                            updateReadymadeCartQty(item.variant_id, item.qty + 1);
-                            showToast(t(locale, 'পরিমাণ আপডেট হয়েছে।', 'Quantity updated.'));
+                            updateReadymadeCartQty(item.variant_id, 0);
+                            showToast(t(locale, 'পোশাকটি ব্যাগ থেকে সরানো হয়েছে।', 'Item removed from bag.'));
                           }}
-                          className="w-8 h-8 rounded-[6px] border border-line bg-ivory-surface text-sm font-bold cursor-pointer"
-                          aria-label={t(locale, 'পরিমাণ বাড়ান', 'Increase quantity')}
+                          aria-label={t(locale, 'ব্যাগ থেকে মুছুন', 'Remove item')}
+                          className="w-9 h-9 inline-flex items-center justify-center rounded-[8px] border border-line/80 text-ink-muted hover:text-danger hover:border-danger/40 hover:bg-danger-soft/50 cursor-pointer transition-colors"
                         >
-                          +
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -1153,7 +1170,7 @@ export function ReadymadeCatalogSection({
             </div>
 
             {bagItems.length > 0 && (
-              <div className="p-5 border-t border-line bg-ivory space-y-3">
+              <div className="p-5 pb-6 bt-safe-bottom border-t border-line bg-ivory space-y-3">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-ink-muted">{t(locale, 'উপমোট', 'Subtotal')}</span>
                   <span className="font-bold text-ink tabular-nums">

@@ -17,6 +17,7 @@ server-data/
 database/runtime/
 
 # Temporary QA / verification artifacts (do not ignore legitimate app images)
+design-reference/
 .qa-artifacts/
 .qa-tmp-*
 playwright-report/
