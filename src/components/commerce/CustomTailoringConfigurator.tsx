@@ -703,21 +703,21 @@ export function CustomTailoringConfigurator() {
     <div className="bg-ivory min-h-[80vh] pb-24 lg:pb-20">
       {/* Header Band (hidden on <sm so Screen 03 opens directly on the gold step bar) */}
       <section className="hidden sm:block bg-midnight text-ivory border-b border-gold-border/35">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12">
-          <p className="text-xs font-semibold tracking-[0.18em] uppercase text-gold-light inline-flex items-center gap-2 mb-3">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-7 xl:py-12">
+          <p className="text-xs font-semibold tracking-[0.18em] uppercase text-gold-light inline-flex items-center gap-2 mb-2 xl:mb-3">
             <Scissors className="w-3.5 h-3.5" aria-hidden="true" />
             {t(locale, '৭ ধাপে ভিজ্যুয়াল কাস্টম টেইলারিং', '7-STEP VISUAL BESPOKE ATELIER')}
           </p>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 xl:gap-4">
             <div className="max-w-2xl">
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-ivory leading-tight">
+              <h1 className="font-serif text-3xl md:text-3xl xl:text-5xl font-semibold text-ivory leading-tight">
                 {t(
                   locale,
                   'নিজের পছন্দে ও মাপে পোশাক তৈরি করুন',
                   'Craft Your Custom Tailored Garment',
                 )}
               </h1>
-              <p className="mt-3 text-sm sm:text-base text-ivory/80 leading-relaxed">
+              <p className="mt-2 xl:mt-3 text-sm xl:text-base text-ivory/80 leading-relaxed">
                 {t(
                   locale,
                   'কাপড়ের দেশ, রঙ, ডিজাইন অপশন ও ব্যক্তিগত মাপ বা শোরুম মাপ — প্রতিটি পরিবর্তন সাথে সাথেই লাইভ স্কেচ ও সারাংশে আপডেট হয়।',

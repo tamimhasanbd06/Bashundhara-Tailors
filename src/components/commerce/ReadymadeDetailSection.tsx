@@ -20,6 +20,7 @@ import type {
   RmVariant,
 } from '../../domain/commerce';
 import { addToReadymadeCart, setDirectCheckout } from '../../services/commerceClient';
+import { toBnDigits } from '../../domain/format';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
 import { ShareButton } from '../pwa/ShareButton';
@@ -311,11 +312,11 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
       </div>
 
       <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-7 xl:gap-12 items-start">
           {/* Gallery Column with Touch Swipe */}
-          <div className="lg:col-span-6 space-y-4 lg:sticky lg:top-[88px]">
+          <div className="md:col-span-5 xl:col-span-6 space-y-3 md:space-y-4 md:sticky md:top-[84px]">
             <div
-              className="relative aspect-[3/4] rounded-[16px] overflow-hidden border border-gold-border/50 bg-sand/30 shadow-[var(--shadow-card)] group select-none"
+              className="relative aspect-[3/4] md:aspect-[4/5] xl:aspect-[3/4] rounded-[16px] overflow-hidden border border-gold-border/50 bg-sand/30 shadow-[var(--shadow-card)] group select-none"
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
             >
@@ -397,7 +398,7 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
           </div>
 
           {/* Contiguous Purchase Module */}
-          <div className="lg:col-span-6 space-y-6">
+          <div className="md:col-span-7 xl:col-span-6 space-y-5 xl:space-y-6">
             <div>
               <p className="text-xs font-medium text-ink-muted">
                 {locale === 'en' ? product.category.name_en : product.category.name_bn}
@@ -444,9 +445,9 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
                   }`}
                 >
                   {stockQty > 3
-                    ? t(locale, `স্টকে আছে (${stockQty}টি)`, `In Stock (${stockQty} pcs)`)
+                    ? t(locale, `স্টকে আছে (${toBnDigits(stockQty)}টি)`, `In Stock (${stockQty} pcs)`)
                     : stockQty > 0
-                      ? t(locale, `সীমিত স্টক (${stockQty}টি বাকি)`, `Low Stock (${stockQty} left)`)
+                      ? t(locale, `সীমিত স্টক (${toBnDigits(stockQty)}টি বাকি)`, `Low Stock (${stockQty} left)`)
                       : t(locale, 'এই কম্বিনেশন স্টকে নেই', 'Out of Stock')}
                 </p>
               </div>
@@ -554,7 +555,9 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
                   >
                     −
                   </button>
-                  <span className="w-12 text-center text-sm font-semibold tabular-nums">{qty}</span>
+                  <span className="w-12 text-center text-sm font-semibold tabular-nums">
+                    {locale === 'en' ? qty : toBnDigits(qty)}
+                  </span>
                   <button
                     type="button"
                     disabled={stockQty <= qty}

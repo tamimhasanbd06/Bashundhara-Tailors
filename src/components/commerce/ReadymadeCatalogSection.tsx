@@ -390,7 +390,7 @@ export function ReadymadeCatalogSection({
     <div className="bg-ivory min-h-[75vh]">
       {/* Editorial Header Band */}
       <section className="bg-midnight text-ivory border-b border-gold-border/35">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-16">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-10 xl:py-16">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 md:gap-6">
             <div className="max-w-2xl">
               <p className="text-xs font-medium tracking-[0.14em] text-gold-light mb-2 md:mb-3">
@@ -443,7 +443,7 @@ export function ReadymadeCatalogSection({
         <div
           role="tablist"
           aria-label={t(locale, 'পোশাকের ধরন', 'Garment categories')}
-          className="bt-mobile-scroll-x flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-2 pb-3 border-b border-line"
+          className="bt-mobile-scroll-x flex flex-nowrap overflow-x-auto lg:flex-wrap items-center gap-2 pb-3 border-b border-line"
         >
           <button
             type="button"
@@ -956,7 +956,11 @@ export function ReadymadeCatalogSection({
                     <p className="text-xs text-ink-muted font-mono mt-0.5">
                       SKU: {quickVariant?.sku ?? '—'} ·{' '}
                       {quickVariant && quickVariant.stock_qty > 0
-                        ? t(locale, `স্টক: ${quickVariant.stock_qty}টি`, `${quickVariant.stock_qty} in stock`)
+                        ? t(
+                            locale,
+                            `স্টক: ${toBnDigits(quickVariant.stock_qty)}টি`,
+                            `${quickVariant.stock_qty} in stock`,
+                          )
                         : t(locale, 'স্টকে নেই', 'Out of stock')}
                     </p>
                   </div>

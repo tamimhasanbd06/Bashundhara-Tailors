@@ -351,19 +351,19 @@ export function HomePage() {
         <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <article className="group rounded-[16px] border border-gold-border/60 bg-ivory overflow-hidden shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] transition-all grid grid-cols-1 sm:grid-cols-12">
-              <div className="sm:col-span-5 aspect-[4/3] sm:aspect-auto overflow-hidden bg-forest-soft/30">
+              <div className="sm:col-span-5 md:col-span-4 lg:col-span-5 aspect-[4/3] sm:aspect-auto overflow-hidden bg-forest-soft/30">
                 <img
                   src="/assets/tailoring/panjabi-forest-cotton.jpg"
                   alt={t(locale, 'রেডিমেড পোশাক সংগ্রহ', 'Readymade Dress Collection')}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
-              <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-4">
+              <div className="sm:col-span-7 md:col-span-8 lg:col-span-7 p-5 lg:p-6 flex flex-col justify-between gap-3.5 lg:gap-4">
                 <div>
                   <p className="text-xs font-semibold tracking-[0.14em] uppercase text-forest">
                     {t(locale, 'তাৎক্ষণিক ক্রয়', 'READY TO WEAR')}
                   </p>
-                  <h2 className="mt-1 font-serif text-2xl font-semibold text-ink">
+                  <h2 className="mt-1 font-serif text-xl lg:text-2xl font-semibold text-ink">
                     {t(locale, 'রেডিমেড পোশাক', 'Readymade Dress')}
                   </h2>
                   <p className="mt-2 text-xs sm:text-sm text-ink-muted leading-relaxed">
@@ -386,19 +386,19 @@ export function HomePage() {
             </article>
 
             <article className="group rounded-[16px] border border-gold-border/60 bg-midnight text-ivory overflow-hidden shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] transition-all grid grid-cols-1 sm:grid-cols-12">
-              <div className="sm:col-span-5 aspect-[4/3] sm:aspect-auto overflow-hidden bg-forest/40">
+              <div className="sm:col-span-5 md:col-span-4 lg:col-span-5 aspect-[4/3] sm:aspect-auto overflow-hidden bg-forest/40">
                 <img
                   src="/assets/tailoring/workshop-cutting-table.jpg"
                   alt={t(locale, 'কাস্টম টেইলারিং', 'Custom Tailoring')}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
-              <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-4">
+              <div className="sm:col-span-7 md:col-span-8 lg:col-span-7 p-5 lg:p-6 flex flex-col justify-between gap-3.5 lg:gap-4">
                 <div>
                   <p className="text-xs font-semibold tracking-[0.14em] uppercase text-gold-light">
                     {t(locale, '৭ ধাপে নিজ মাপে', '7-STEP BESPOKE')}
                   </p>
-                  <h2 className="mt-1 font-serif text-2xl font-semibold text-ivory">
+                  <h2 className="mt-1 font-serif text-xl lg:text-2xl font-semibold text-ivory">
                     {t(locale, 'কাস্টম টেইলারিং', 'Custom Tailoring')}
                   </h2>
                   <p className="mt-2 text-xs sm:text-sm text-ivory/80 leading-relaxed">
