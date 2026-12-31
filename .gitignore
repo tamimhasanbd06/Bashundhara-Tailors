@@ -18,6 +18,7 @@ database/runtime/
 
 # Temporary QA / verification artifacts (do not ignore legitimate app images)
 design-reference/
+review-download/
 .qa-artifacts/
 .qa-tmp-*
 playwright-report/
