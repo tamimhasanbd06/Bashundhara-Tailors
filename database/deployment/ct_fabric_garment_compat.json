@@ -1,98 +1,146 @@
 [
   {
+    "id": "CFGC-001",
     "fabric_id": "CTF-BD-JAMDANI",
-    "garment_type_id": "CTG-PANJABI"
+    "garment_type_id": "CTG-PANJABI",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-002",
     "fabric_id": "CTF-BD-JAMDANI",
-    "garment_type_id": "CTG-KOTI"
+    "garment_type_id": "CTG-KOTI",
+    "is_recommended": false
   },
   {
+    "id": "CFGC-003",
     "fabric_id": "CTF-BD-KHADI",
-    "garment_type_id": "CTG-PANJABI"
+    "garment_type_id": "CTG-PANJABI",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-004",
     "fabric_id": "CTF-BD-KHADI",
-    "garment_type_id": "CTG-JUBBA"
+    "garment_type_id": "CTG-JUBBA",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-005",
     "fabric_id": "CTF-BD-KHADI",
-    "garment_type_id": "CTG-SHIRT"
+    "garment_type_id": "CTG-SHIRT",
+    "is_recommended": false
   },
   {
+    "id": "CFGC-006",
     "fabric_id": "CTF-EG-GIZA",
-    "garment_type_id": "CTG-SHIRT"
+    "garment_type_id": "CTG-SHIRT",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-007",
     "fabric_id": "CTF-EG-GIZA",
-    "garment_type_id": "CTG-PANJABI"
+    "garment_type_id": "CTG-PANJABI",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-008",
     "fabric_id": "CTF-EG-OXFORD",
-    "garment_type_id": "CTG-SHIRT"
+    "garment_type_id": "CTG-SHIRT",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-009",
     "fabric_id": "CTF-EG-OXFORD",
-    "garment_type_id": "CTG-JUBBA"
+    "garment_type_id": "CTG-JUBBA",
+    "is_recommended": false
   },
   {
+    "id": "CFGC-010",
     "fabric_id": "CTF-EG-OXFORD",
-    "garment_type_id": "CTG-PANJABI"
+    "garment_type_id": "CTG-PANJABI",
+    "is_recommended": false
   },
   {
+    "id": "CFGC-011",
     "fabric_id": "CTF-IT-WOOL120",
-    "garment_type_id": "CTG-SUIT"
+    "garment_type_id": "CTG-SUIT",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-012",
     "fabric_id": "CTF-IT-WOOL120",
-    "garment_type_id": "CTG-PANT"
+    "garment_type_id": "CTG-PANT",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-013",
     "fabric_id": "CTF-IT-WOOL120",
-    "garment_type_id": "CTG-KOTI"
+    "garment_type_id": "CTG-KOTI",
+    "is_recommended": false
   },
   {
+    "id": "CFGC-014",
     "fabric_id": "CTF-IT-TROPICAL",
-    "garment_type_id": "CTG-PANT"
+    "garment_type_id": "CTG-PANT",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-015",
     "fabric_id": "CTF-IT-TROPICAL",
-    "garment_type_id": "CTG-SUIT"
+    "garment_type_id": "CTG-SUIT",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-016",
     "fabric_id": "CTF-JP-TWILL",
-    "garment_type_id": "CTG-PANT"
+    "garment_type_id": "CTG-PANT",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-017",
     "fabric_id": "CTF-JP-TWILL",
-    "garment_type_id": "CTG-KOTI"
+    "garment_type_id": "CTG-KOTI",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-018",
     "fabric_id": "CTF-JP-FINE",
-    "garment_type_id": "CTG-JUBBA"
+    "garment_type_id": "CTG-JUBBA",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-019",
     "fabric_id": "CTF-JP-FINE",
-    "garment_type_id": "CTG-PANJABI"
+    "garment_type_id": "CTG-PANJABI",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-020",
     "fabric_id": "CTF-IN-BROCADE",
-    "garment_type_id": "CTG-SHERWANI"
+    "garment_type_id": "CTG-SHERWANI",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-021",
     "fabric_id": "CTF-IN-BROCADE",
-    "garment_type_id": "CTG-KOTI"
+    "garment_type_id": "CTG-KOTI",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-022",
     "fabric_id": "CTF-IN-RAWSILK",
-    "garment_type_id": "CTG-SHERWANI"
+    "garment_type_id": "CTG-SHERWANI",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-023",
     "fabric_id": "CTF-IN-RAWSILK",
-    "garment_type_id": "CTG-KOTI"
+    "garment_type_id": "CTG-KOTI",
+    "is_recommended": true
   },
   {
+    "id": "CFGC-024",
     "fabric_id": "CTF-IN-RAWSILK",
-    "garment_type_id": "CTG-PANJABI"
+    "garment_type_id": "CTG-PANJABI",
+    "is_recommended": false
   }
 ]

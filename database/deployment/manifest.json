@@ -28,8 +28,8 @@
       "source": "server-data",
       "kind": "array",
       "record_count": 7,
-      "sha256": "e1eeb9bb55217001d37a3cf372e1d59b24a406d8d2b10416c7ac29c822648b85",
-      "bytes": 2947
+      "sha256": "c43105aed42ee5218621ed836e4e3b58fb91bb2a265bc909fb2be416ddee08de",
+      "bytes": 8827
     },
     {
       "filename": "rm_colors.json",
@@ -52,8 +52,8 @@
       "source": "server-data",
       "kind": "array",
       "record_count": 28,
-      "sha256": "b4be9f6712f1ff79d72d915c2214889c66762867ad68c2129e2c8addd1969b52",
-      "bytes": 25611
+      "sha256": "0b764ba0b76fe454fd20e3465e77652c06c6e037221641b292cef3e0cfc543af",
+      "bytes": 39265
     },
     {
       "filename": "rm_images.json",
@@ -73,31 +73,31 @@
     },
     {
       "filename": "ct_fabric_countries.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "array",
       "record_count": 5,
-      "sha256": "6bad3216934aa9a40c6886d8b25f8ca6b04fba0f2a6483ce02b5278de0ce3a9b",
-      "bytes": 751
+      "sha256": "c5e219f6f957525fafe18854ca540f011c2b74f5feebe58b9a1f8f5c837ed9d8",
+      "bytes": 4024
     },
     {
       "filename": "ct_fabrics.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "array",
       "record_count": 10,
-      "sha256": "eb5b599f6c3336da36573690a854f6c5f864bede5d46cb9a1e4021f78c4ac356",
-      "bytes": 8219
+      "sha256": "507d34eb58aa7086db37598b502cd01c8cf17d33c0f03c45610fc760c69edcf4",
+      "bytes": 13272
     },
     {
       "filename": "ct_fabric_variants.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "array",
       "record_count": 20,
-      "sha256": "cc8127b8a6ebcade80974bcf347cf4360da9c6b47900b0ac7841a20ab23b0c05",
-      "bytes": 5943
+      "sha256": "aba1519c6eccf07ecea16caacb88f4a2fb684b406c09f8ec312540c7461f513e",
+      "bytes": 6383
     },
     {
       "filename": "ct_garment_types.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "array",
       "record_count": 7,
       "sha256": "fac483452e3d4d92f3fea48c5f26b60051322d58c1256ce5f1c76403c29c7281",
@@ -105,63 +105,63 @@
     },
     {
       "filename": "ct_fabric_garment_compat.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "array",
       "record_count": 24,
-      "sha256": "23e394b9b4f7caffdfaa1e9f6b09028fb8d5e39af0966b7d12e048a7111d193b",
-      "bytes": 1884
+      "sha256": "d80dd1101d081bbd4b80dba52ce65cab32f6a47e5d0d7ff9edec86b063f783f8",
+      "bytes": 3090
     },
     {
       "filename": "ct_design_options.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "array",
       "record_count": 31,
-      "sha256": "27e54e004fb1630a38180db08969d8f5317257e5adca2e249fdf429faf757892",
-      "bytes": 6915
+      "sha256": "bbb42d5cc1e71ac3bd45b4439b61cc06babb59ae941a6408ad44ac37bb82808e",
+      "bytes": 7745
     },
     {
       "filename": "ct_design_values.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "array",
       "record_count": 69,
-      "sha256": "4c0e6d3211663b1578b212985da08151fe7cd5703589e7e494908fe2c1f489e4",
-      "bytes": 21132
+      "sha256": "3d9e98416846b0d3355127a6cb48935be48dac7e0e0e422f3c6f0c21f6b6464f",
+      "bytes": 33079
     },
     {
       "filename": "ct_design_compat_rules.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "array",
       "record_count": 4,
-      "sha256": "904d9cb485a92e2dd10f9ca4ab5bb96fc11a0046f50b90b921cec2dc825a9836",
-      "bytes": 1501
+      "sha256": "cf6502f80af09eedacc36e4d179031c3f6453928d66419b8b711062c1807da99",
+      "bytes": 1813
     },
     {
       "filename": "ct_measurement_templates.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "array",
       "record_count": 7,
-      "sha256": "14a5ba31cbfcd8c2c9883a6ff28b45b441b277d2abc7d657fa889901c8b8536f",
-      "bytes": 17432
+      "sha256": "c789ac86f263a82f375fc3541f42fd599e25d9a7e0441cae0a549fb5830fa7d5",
+      "bytes": 17595
     },
     {
       "filename": "ct_consumption_rules.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "array",
       "record_count": 7,
-      "sha256": "6c0003bdb244694cb150979019cc013a4f8251bfc08e292ca6b56c7545f30bd6",
-      "bytes": 782
+      "sha256": "9fd85c432a8df3ca516da95a98696be906df5a465ffad8898551dc63e25be33b",
+      "bytes": 5119
     },
     {
       "filename": "ct_tailoring_charges.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "array",
       "record_count": 7,
-      "sha256": "ce3a84431fe50ee82d46270cbf6b6849bdd2cfd2c5b93a23f190e17a6a1acf15",
-      "bytes": 674
+      "sha256": "06980e172f68e07346d11ef9cb08211ac8e310b19dcc95e0456990ef6f2ec9ee",
+      "bytes": 1224
     },
     {
       "filename": "ct_settings.json",
-      "source": "commerceSeed",
+      "source": "server-data",
       "kind": "object",
       "record_count": 1,
       "sha256": "878cfe2d6a6d70d4e6537c628d9148b12534721bdaf2b72cda3279088bc57ab1",

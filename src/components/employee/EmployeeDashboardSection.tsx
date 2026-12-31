@@ -107,7 +107,7 @@ export function EmployeeDashboardSection() {
           <ShieldAlert className="w-10 h-10 text-danger mx-auto" aria-hidden="true" />
           <h1 className="font-display text-2xl font-bold text-ink">এমপ্লয়ি অনুমতি প্রয়োজন</h1>
           <p className="text-sm text-ink-muted">
-            এই পাতাটি কেবল বসুন্ধরা টেইলার্সের কর্মীদের জন্য (`employee@gmail.com` / পিন `1234`)।
+            এই পাতাটি কেবল বসুন্ধরা টেইলার্সের কর্মীদের জন্য (<span className="font-mono text-ink">employee@gmail.com</span> / পিন <span className="font-mono text-ink">1234</span>)।
           </p>
           <button
             type="button"

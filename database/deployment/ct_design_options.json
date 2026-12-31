@@ -2,6 +2,7 @@
   {
     "id": "CTOPT-001",
     "garment_type_id": "CTG-PANJABI",
+    "group_key": "collar",
     "label_bn": "কলার স্টাইল",
     "label_en": "Collar Style",
     "required": true,
@@ -11,6 +12,7 @@
   {
     "id": "CTOPT-002",
     "garment_type_id": "CTG-PANJABI",
+    "group_key": "sleeve",
     "label_bn": "হাতা / স্লিভ",
     "label_en": "Sleeve Finish",
     "required": true,
@@ -20,6 +22,7 @@
   {
     "id": "CTOPT-003",
     "garment_type_id": "CTG-PANJABI",
+    "group_key": "placket",
     "label_bn": "প্ল্যাকেট / বোতাম প্লেট",
     "label_en": "Placket Style",
     "required": true,
@@ -29,6 +32,7 @@
   {
     "id": "CTOPT-004",
     "garment_type_id": "CTG-PANJABI",
+    "group_key": "button",
     "label_bn": "বোতাম নির্বাচন",
     "label_en": "Buttons",
     "required": true,
@@ -38,6 +42,7 @@
   {
     "id": "CTOPT-005",
     "garment_type_id": "CTG-PANJABI",
+    "group_key": "embroidery",
     "label_bn": "এমব্রয়ডারি / কাজ",
     "label_en": "Embroidery",
     "required": true,
@@ -47,6 +52,7 @@
   {
     "id": "CTOPT-006",
     "garment_type_id": "CTG-PANJABI",
+    "group_key": "fit",
     "label_bn": "ফিটিং ধরন",
     "label_en": "Fit Silhouette",
     "required": true,
@@ -56,6 +62,7 @@
   {
     "id": "CTOPT-007",
     "garment_type_id": "CTG-PANJABI",
+    "group_key": "length",
     "label_bn": "ঝুল / দৈর্ঘ্য স্টাইল",
     "label_en": "Length Style",
     "required": true,
@@ -65,6 +72,7 @@
   {
     "id": "CTOPT-008",
     "garment_type_id": "CTG-JUBBA",
+    "group_key": "collar",
     "label_bn": "কলার স্টাইল",
     "label_en": "Collar Style",
     "required": true,
@@ -74,6 +82,7 @@
   {
     "id": "CTOPT-009",
     "garment_type_id": "CTG-JUBBA",
+    "group_key": "placket",
     "label_bn": "সামনের ফিনিশ",
     "label_en": "Front Opening",
     "required": true,
@@ -83,6 +92,7 @@
   {
     "id": "CTOPT-010",
     "garment_type_id": "CTG-JUBBA",
+    "group_key": "cuff",
     "label_bn": "হাতার কাফ",
     "label_en": "Sleeve Cuff",
     "required": true,
@@ -92,6 +102,7 @@
   {
     "id": "CTOPT-011",
     "garment_type_id": "CTG-JUBBA",
+    "group_key": "pocket",
     "label_bn": "পকেট বিন্যাস",
     "label_en": "Pockets",
     "required": true,
@@ -101,6 +112,7 @@
   {
     "id": "CTOPT-012",
     "garment_type_id": "CTG-JUBBA",
+    "group_key": "length",
     "label_bn": "জুব্বার দৈর্ঘ্য",
     "label_en": "Jubba Length",
     "required": true,
@@ -110,6 +122,7 @@
   {
     "id": "CTOPT-013",
     "garment_type_id": "CTG-SHIRT",
+    "group_key": "collar",
     "label_bn": "কলার স্টাইল",
     "label_en": "Collar Style",
     "required": true,
@@ -119,6 +132,7 @@
   {
     "id": "CTOPT-014",
     "garment_type_id": "CTG-SHIRT",
+    "group_key": "cuff",
     "label_bn": "কাফ স্টাইল",
     "label_en": "Cuff Style",
     "required": true,
@@ -128,6 +142,7 @@
   {
     "id": "CTOPT-015",
     "garment_type_id": "CTG-SHIRT",
+    "group_key": "pocket",
     "label_bn": "বুক পকেট",
     "label_en": "Chest Pocket",
     "required": true,
@@ -137,6 +152,7 @@
   {
     "id": "CTOPT-016",
     "garment_type_id": "CTG-SHIRT",
+    "group_key": "fit",
     "label_bn": "ফিটিং ধরন",
     "label_en": "Fit Silhouette",
     "required": true,
@@ -146,6 +162,7 @@
   {
     "id": "CTOPT-017",
     "garment_type_id": "CTG-PANT",
+    "group_key": "fit",
     "label_bn": "কাটিং ও ফিট",
     "label_en": "Cut & Fit",
     "required": true,
@@ -155,6 +172,7 @@
   {
     "id": "CTOPT-018",
     "garment_type_id": "CTG-PANT",
+    "group_key": "pocket",
     "label_bn": "সামনের প্লিট ও পকেট",
     "label_en": "Front Pleats & Pockets",
     "required": true,
@@ -164,6 +182,7 @@
   {
     "id": "CTOPT-019",
     "garment_type_id": "CTG-PANT",
+    "group_key": "button",
     "label_bn": "ওয়েস্ট ফিনিশ",
     "label_en": "Waist Closure",
     "required": true,
@@ -173,6 +192,7 @@
   {
     "id": "CTOPT-020",
     "garment_type_id": "CTG-KOTI",
+    "group_key": "collar",
     "label_bn": "নেকলাইন",
     "label_en": "Neckline",
     "required": true,
@@ -182,6 +202,7 @@
   {
     "id": "CTOPT-021",
     "garment_type_id": "CTG-KOTI",
+    "group_key": "button",
     "label_bn": "বোতাম স্টাইল",
     "label_en": "Buttons",
     "required": true,
@@ -191,6 +212,7 @@
   {
     "id": "CTOPT-022",
     "garment_type_id": "CTG-KOTI",
+    "group_key": "lining",
     "label_bn": "ভেতরের লাইনিং",
     "label_en": "Inner Lining",
     "required": true,
@@ -200,6 +222,7 @@
   {
     "id": "CTOPT-023",
     "garment_type_id": "CTG-SUIT",
+    "group_key": "lapel",
     "label_bn": "ল্যাপেল স্টাইল",
     "label_en": "Lapel Style",
     "required": true,
@@ -209,6 +232,7 @@
   {
     "id": "CTOPT-024",
     "garment_type_id": "CTG-SUIT",
+    "group_key": "button",
     "label_bn": "ব্রেস্ট ও বোতাম",
     "label_en": "Front Closure",
     "required": true,
@@ -218,6 +242,7 @@
   {
     "id": "CTOPT-025",
     "garment_type_id": "CTG-SUIT",
+    "group_key": "lining",
     "label_bn": "লাইনিং কনস্ট্রাকশন",
     "label_en": "Interior Lining",
     "required": true,
@@ -227,6 +252,7 @@
   {
     "id": "CTOPT-026",
     "garment_type_id": "CTG-SUIT",
+    "group_key": "fit",
     "label_bn": "স্যুট ফিট",
     "label_en": "Suit Fit",
     "required": true,
@@ -236,6 +262,7 @@
   {
     "id": "CTOPT-027",
     "garment_type_id": "CTG-SUIT",
+    "group_key": "length",
     "label_bn": "জ্যাকেট দৈর্ঘ্য",
     "label_en": "Jacket Length",
     "required": true,
@@ -245,6 +272,7 @@
   {
     "id": "CTOPT-028",
     "garment_type_id": "CTG-SHERWANI",
+    "group_key": "collar",
     "label_bn": "কলার ও নেকলাইন",
     "label_en": "Collar Style",
     "required": true,
@@ -254,6 +282,7 @@
   {
     "id": "CTOPT-029",
     "garment_type_id": "CTG-SHERWANI",
+    "group_key": "button",
     "label_bn": "শেরওয়ানি বোতাম",
     "label_en": "Statement Buttons",
     "required": true,
@@ -263,6 +292,7 @@
   {
     "id": "CTOPT-030",
     "garment_type_id": "CTG-SHERWANI",
+    "group_key": "embroidery",
     "label_bn": "জরদোজি / হ্যান্ড ওয়ার্ক",
     "label_en": "Handwork & Trim",
     "required": true,
@@ -272,6 +302,7 @@
   {
     "id": "CTOPT-031",
     "garment_type_id": "CTG-SHERWANI",
+    "group_key": "lining",
     "label_bn": "ভেতরের লাইনিং",
     "label_en": "Interior Lining",
     "required": true,

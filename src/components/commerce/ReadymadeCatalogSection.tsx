@@ -24,6 +24,7 @@ import {
   setDirectCheckout,
   updateReadymadeCartQty,
 } from '../../services/commerceClient';
+import { toBnDigits } from '../../domain/format';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
 import { useDemoDb } from '../demo/DemoDbProvider';
@@ -453,7 +454,7 @@ export function ReadymadeCatalogSection({
                 : 'bg-ivory-surface text-ink-muted border-line hover:border-forest hover:text-ink'
             }`}
           >
-            {t(locale, `সকল (${categoryCounts.all ?? 0})`, `All (${categoryCounts.all ?? 0})`)}
+            {t(locale, `সকল (${toBnDigits(categoryCounts.all ?? 0)})`, `All (${categoryCounts.all ?? 0})`)}
           </button>
           {categories.map((cat) => {
             const active = activeCategory === cat.slug;
@@ -471,7 +472,7 @@ export function ReadymadeCatalogSection({
                     : 'bg-ivory-surface text-ink-muted border-line hover:border-forest hover:text-ink'
                 }`}
               >
-                {locale === 'en' ? `${cat.name_en} (${count})` : `${cat.name_bn} (${count})`}
+                {locale === 'en' ? `${cat.name_en} (${count})` : `${cat.name_bn} (${toBnDigits(count)})`}
               </button>
             );
           })}
@@ -648,7 +649,7 @@ export function ReadymadeCatalogSection({
             <span className="text-ink-muted tabular-nums">
               {t(
                 locale,
-                `${filtered.length}টি ইউনিক ডিজাইন`,
+                `${toBnDigits(filtered.length)}টি ইউনিক ডিজাইন`,
                 `${filtered.length} unique designs`,
               )}
             </span>

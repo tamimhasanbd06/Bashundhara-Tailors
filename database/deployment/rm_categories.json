@@ -7,6 +7,43 @@
     "description_bn": "উৎসব ও নিত্যব্যবহারের জন্য পরিপাটি রেডিমেড পাঞ্জাবি।",
     "description_en": "Crisp ready-to-wear Panjabis tailored for festive and daily elegance.",
     "sort_order": 1,
+    "size_guide": [
+      {
+        "size_code": "M",
+        "chest_in": "40\"",
+        "length_in": "40\"",
+        "shoulder_in": "17.5\"",
+        "sleeve_in": "24.5\""
+      },
+      {
+        "size_code": "L",
+        "chest_in": "42\"",
+        "length_in": "42\"",
+        "shoulder_in": "18.5\"",
+        "sleeve_in": "25.5\""
+      },
+      {
+        "size_code": "XL",
+        "chest_in": "44\"",
+        "length_in": "44\"",
+        "shoulder_in": "19.5\"",
+        "sleeve_in": "26\""
+      },
+      {
+        "size_code": "XXL",
+        "chest_in": "46\"",
+        "length_in": "45\"",
+        "shoulder_in": "20.5\"",
+        "sleeve_in": "26.5\""
+      },
+      {
+        "size_code": "XXXL",
+        "chest_in": "48\"",
+        "length_in": "46\"",
+        "shoulder_in": "21.5\"",
+        "sleeve_in": "27\""
+      }
+    ],
     "is_active": true
   },
   {
@@ -17,6 +54,43 @@
     "description_bn": "আরামদায়ক ও শালীন কাটিংয়ে প্রস্তুত আরবি ও ক্লাসিক জুব্বা।",
     "description_en": "Refined, breathable Jubbas with modest structured tailoring.",
     "sort_order": 2,
+    "size_guide": [
+      {
+        "size_code": "M",
+        "chest_in": "40\"",
+        "length_in": "52\"",
+        "shoulder_in": "17.5\"",
+        "sleeve_in": "24.5\""
+      },
+      {
+        "size_code": "L",
+        "chest_in": "42\"",
+        "length_in": "54\"",
+        "shoulder_in": "18.5\"",
+        "sleeve_in": "25.5\""
+      },
+      {
+        "size_code": "XL",
+        "chest_in": "44\"",
+        "length_in": "56\"",
+        "shoulder_in": "19.5\"",
+        "sleeve_in": "26\""
+      },
+      {
+        "size_code": "XXL",
+        "chest_in": "46\"",
+        "length_in": "57\"",
+        "shoulder_in": "20.5\"",
+        "sleeve_in": "26.5\""
+      },
+      {
+        "size_code": "XXXL",
+        "chest_in": "48\"",
+        "length_in": "58\"",
+        "shoulder_in": "21.5\"",
+        "sleeve_in": "27\""
+      }
+    ],
     "is_active": true
   },
   {
@@ -27,6 +101,43 @@
     "description_bn": "পাঞ্জাবি ও ফরমাল পোশাকের সাথে মানানসই প্রিমিয়াম কোটি।",
     "description_en": "Structured Nehru and festive Kotis crafted to layer over Panjabis.",
     "sort_order": 3,
+    "size_guide": [
+      {
+        "size_code": "M",
+        "chest_in": "40\"",
+        "length_in": "29\"",
+        "shoulder_in": "17.5\"",
+        "sleeve_in": "24\""
+      },
+      {
+        "size_code": "L",
+        "chest_in": "42\"",
+        "length_in": "30\"",
+        "shoulder_in": "18.5\"",
+        "sleeve_in": "24.5\""
+      },
+      {
+        "size_code": "XL",
+        "chest_in": "44\"",
+        "length_in": "31\"",
+        "shoulder_in": "19.5\"",
+        "sleeve_in": "25.5\""
+      },
+      {
+        "size_code": "XXL",
+        "chest_in": "46\"",
+        "length_in": "32\"",
+        "shoulder_in": "20.5\"",
+        "sleeve_in": "26\""
+      },
+      {
+        "size_code": "XXXL",
+        "chest_in": "48\"",
+        "length_in": "32.5\"",
+        "shoulder_in": "21.5\"",
+        "sleeve_in": "26.5\""
+      }
+    ],
     "is_active": true
   },
   {
@@ -37,6 +148,43 @@
     "description_bn": "অফিস ও দাওয়াতের জন্য ধারালো কলারের ফরমাল শার্ট।",
     "description_en": "Sharp-collared bespoke-cut formal shirts in long-staple cotton.",
     "sort_order": 4,
+    "size_guide": [
+      {
+        "size_code": "M",
+        "chest_in": "40\"",
+        "length_in": "29\"",
+        "shoulder_in": "17.5\"",
+        "sleeve_in": "24\""
+      },
+      {
+        "size_code": "L",
+        "chest_in": "42\"",
+        "length_in": "30\"",
+        "shoulder_in": "18.5\"",
+        "sleeve_in": "24.5\""
+      },
+      {
+        "size_code": "XL",
+        "chest_in": "44\"",
+        "length_in": "31\"",
+        "shoulder_in": "19.5\"",
+        "sleeve_in": "25.5\""
+      },
+      {
+        "size_code": "XXL",
+        "chest_in": "46\"",
+        "length_in": "32\"",
+        "shoulder_in": "20.5\"",
+        "sleeve_in": "26\""
+      },
+      {
+        "size_code": "XXXL",
+        "chest_in": "48\"",
+        "length_in": "32.5\"",
+        "shoulder_in": "21.5\"",
+        "sleeve_in": "26.5\""
+      }
+    ],
     "is_active": true
   },
   {
@@ -47,6 +195,43 @@
     "description_bn": "টেইলার্ড ফিট ফরমাল ট্রাউজার ও চিনো প্যান্ট।",
     "description_en": "Tailored-fit formal trousers with balanced drape and taper.",
     "sort_order": 5,
+    "size_guide": [
+      {
+        "size_code": "M",
+        "chest_in": "—",
+        "waist_in": "32\"",
+        "length_in": "40\"",
+        "shoulder_in": "—"
+      },
+      {
+        "size_code": "L",
+        "chest_in": "—",
+        "waist_in": "34\"",
+        "length_in": "40.5\"",
+        "shoulder_in": "—"
+      },
+      {
+        "size_code": "XL",
+        "chest_in": "—",
+        "waist_in": "36\"",
+        "length_in": "41\"",
+        "shoulder_in": "—"
+      },
+      {
+        "size_code": "XXL",
+        "chest_in": "—",
+        "waist_in": "38\"",
+        "length_in": "41.5\"",
+        "shoulder_in": "—"
+      },
+      {
+        "size_code": "XXXL",
+        "chest_in": "—",
+        "waist_in": "40\"",
+        "length_in": "42\"",
+        "shoulder_in": "—"
+      }
+    ],
     "is_active": true
   },
   {
@@ -57,6 +242,43 @@
     "description_bn": "প্রফেশনাল ও ইভনিং ওয়্যারের জন্য টু-পিস স্যুট ও ব্লেজার।",
     "description_en": "Signature two-piece suits and blazers with refined shoulder structure.",
     "sort_order": 6,
+    "size_guide": [
+      {
+        "size_code": "M",
+        "chest_in": "40\"",
+        "length_in": "29\"",
+        "shoulder_in": "17.5\"",
+        "sleeve_in": "24\""
+      },
+      {
+        "size_code": "L",
+        "chest_in": "42\"",
+        "length_in": "30\"",
+        "shoulder_in": "18.5\"",
+        "sleeve_in": "24.5\""
+      },
+      {
+        "size_code": "XL",
+        "chest_in": "44\"",
+        "length_in": "31\"",
+        "shoulder_in": "19.5\"",
+        "sleeve_in": "25.5\""
+      },
+      {
+        "size_code": "XXL",
+        "chest_in": "46\"",
+        "length_in": "32\"",
+        "shoulder_in": "20.5\"",
+        "sleeve_in": "26\""
+      },
+      {
+        "size_code": "XXXL",
+        "chest_in": "48\"",
+        "length_in": "32.5\"",
+        "shoulder_in": "21.5\"",
+        "sleeve_in": "26.5\""
+      }
+    ],
     "is_active": true
   },
   {
@@ -67,6 +289,43 @@
     "description_bn": "বিয়ে ও বিশেষ অনুষ্ঠানের জন্য রাজকীয় শেরওয়ানি সংগ্রহ।",
     "description_en": "Ceremonial Sherwanis with heirloom brocade and velvet accents.",
     "sort_order": 7,
+    "size_guide": [
+      {
+        "size_code": "M",
+        "chest_in": "40\"",
+        "length_in": "44\"",
+        "shoulder_in": "17.5\"",
+        "sleeve_in": "24.5\""
+      },
+      {
+        "size_code": "L",
+        "chest_in": "42\"",
+        "length_in": "46\"",
+        "shoulder_in": "18.5\"",
+        "sleeve_in": "25.5\""
+      },
+      {
+        "size_code": "XL",
+        "chest_in": "44\"",
+        "length_in": "48\"",
+        "shoulder_in": "19.5\"",
+        "sleeve_in": "26\""
+      },
+      {
+        "size_code": "XXL",
+        "chest_in": "46\"",
+        "length_in": "49\"",
+        "shoulder_in": "20.5\"",
+        "sleeve_in": "26.5\""
+      },
+      {
+        "size_code": "XXXL",
+        "chest_in": "48\"",
+        "length_in": "50\"",
+        "shoulder_in": "21.5\"",
+        "sleeve_in": "27\""
+      }
+    ],
     "is_active": true
   }
 ]

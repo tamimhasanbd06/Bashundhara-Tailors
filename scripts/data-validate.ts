@@ -61,12 +61,16 @@ async function main() {
   }
 
   // Referential integrity: Readymade
-  const categories = await readJson<Array<{ id: string }>>('rm_categories.json');
+  const categories = await readJson<Array<{ id: string; size_guide?: unknown[] }>>('rm_categories.json');
   const colors = await readJson<Array<{ id: string }>>('rm_colors.json');
   const sizes = await readJson<Array<{ id: string }>>('rm_sizes.json');
   const products = await readJson<Array<{ id: string; slug: string; category_id: string }>>('rm_products.json');
   const images = await readJson<Array<{ product_id: string; url: string }>>('rm_images.json');
   const variants = await readJson<Array<{ product_id: string; color_id: string; size_id: string; sku: string }>>('rm_variants.json');
+
+  for (const cat of categories) {
+    assert(Array.isArray(cat.size_guide) && cat.size_guide.length > 0, `Category ${cat.id} missing non-empty size_guide`);
+  }
 
   const catIds = new Set(categories.map((c) => c.id));
   const colorIds = new Set(colors.map((c) => c.id));
@@ -96,7 +100,10 @@ async function main() {
   }
 
   // Referential integrity: Custom Tailoring
-  const countries = await readJson<Array<{ id: string }>>('ct_fabric_countries.json');
+  const countries = await readJson<Array<{ id: string; summary_bn?: string; origin_region_bn?: string }>>('ct_fabric_countries.json');
+  for (const c of countries) {
+    assert(Boolean(c.summary_bn && c.origin_region_bn), `Country ${c.id} missing origin_region_bn or summary_bn`);
+  }
   const fabrics = await readJson<Array<{ id: string; country_id: string; image_url: string }>>('ct_fabrics.json');
   const fabVars = await readJson<Array<{ fabric_id: string; image_url?: string }>>('ct_fabric_variants.json');
   const garments = await readJson<Array<{ id: string; image_url: string }>>('ct_garment_types.json');
@@ -135,6 +142,25 @@ async function main() {
   }
   for (const val of values) {
     assert(optIds.has(val.option_id), `Design value references unknown option ${val.option_id}`);
+  }
+
+  // Validate custom tailoring pricing & consumption rules (prevents NaN estimates)
+  const rules = await readJson<Array<Record<string, unknown>>>('ct_consumption_rules.json');
+  for (const r of rules) {
+    for (const numKey of [
+      'base_yards', 'reference_width_in', 'reference_length_in', 'per_extra_length_in_yards',
+      'reference_chest_in', 'per_extra_chest_in_yards', 'rounding_step_yards', 'min_yards', 'max_yards',
+    ]) {
+      assert(typeof r[numKey] === 'number' && Number.isFinite(r[numKey] as number), `Consumption rule ${String(r.garment_type_id)} missing numeric ${numKey}`);
+    }
+    assert(typeof r.length_key === 'string' && r.length_key.length > 0, `Consumption rule ${String(r.garment_type_id)} missing length_key`);
+    assert(typeof r.chest_key === 'string' && r.chest_key.length > 0, `Consumption rule ${String(r.garment_type_id)} missing chest_key`);
+  }
+  const charges = await readJson<Array<Record<string, unknown>>>('ct_tailoring_charges.json');
+  for (const ch of charges) {
+    for (const numKey of ['base_charge_bdt', 'express_surcharge_bdt', 'tax_rate']) {
+      assert(typeof ch[numKey] === 'number' && Number.isFinite(ch[numKey] as number), `Tailoring charge ${String(ch.garment_type_id)} missing numeric ${numKey}`);
+    }
   }
 
   // Ensure no private export slipped into public/

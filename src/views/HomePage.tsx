@@ -437,8 +437,8 @@ export function HomePage() {
 
       {/* ০২ • আমাদের ৯টি পোশাকের ক্যাটাগরি */}
       <section className="bg-ivory-surface">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-12 md:py-16 lg:py-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-4 md:mb-8 gap-3 md:gap-4">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'কাস্টম টেইলারিং সেবা', 'Bespoke Tailoring')}
@@ -529,8 +529,8 @@ export function HomePage() {
 
       {/* ০৩ • নির্বাচিত নকশা / জনপ্রিয় কালেকশন */}
       <section className="bt-editorial-wash border-t border-line/70">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-12 md:py-16 lg:py-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-4 md:mb-8 gap-3 md:gap-4">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'বাছাইকৃত সংগ্রহ', 'Signature Selection')}
@@ -630,8 +630,8 @@ export function HomePage() {
 
       {/* ০৪ • ফেব্রিক্স ও কাপড়ের সংগ্রহ */}
       <section className="bg-ivory-surface border-t border-line/70">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-12 md:py-16 lg:py-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-4 md:mb-8 gap-3 md:gap-4">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'বুনন ও টেক্সটাইল', 'Fine Textiles')}
@@ -742,8 +742,8 @@ export function HomePage() {
 
       {/* ০৫ • কীভাবে অর্ডার করবেন (৪ ধাপের ভিজ্যুয়াল প্রসেস ও কানেক্টর) */}
       <section className="bt-editorial-wash border-t border-line/70">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-12 md:py-16 lg:py-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 md:gap-4 mb-5 md:mb-10">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'সহজ ৪ ধাপ', 'The Atelier Process')}
@@ -768,24 +768,24 @@ export function HomePage() {
               aria-hidden="true"
               className="hidden lg:block absolute top-11 left-[12.5%] right-[12.5%] h-px bg-gradient-to-r from-gold-border via-gold to-gold-border pointer-events-none"
             />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
               {ORDER_STEPS_FOUR.map((step) => (
                 <div
                   key={step.noBn}
-                  className="relative bg-ivory-surface border border-line rounded-[14px] p-6 flex flex-col bt-card-hover"
+                  className="relative bg-ivory-surface border border-line rounded-[12px] md:rounded-[14px] p-3.5 md:p-6 flex flex-col bt-card-hover"
                 >
-                  <div className="flex items-center justify-between gap-3 mb-5">
-                    <span className="relative z-10 inline-flex items-center justify-center w-11 h-11 rounded-full bg-ivory border border-gold-border text-forest shadow-sm">
+                  <div className="flex items-center justify-between gap-2 md:gap-3 mb-2.5 md:mb-5">
+                    <span className="relative z-10 inline-flex items-center justify-center w-9 h-9 md:w-11 md:h-11 rounded-full bg-ivory border border-gold-border text-forest shadow-sm">
                       <StepIcon icon={step.icon} />
                     </span>
-                    <span className="font-display text-xl font-semibold text-gold-hover tabular-nums">
+                    <span className="font-display text-base md:text-xl font-semibold text-gold-hover tabular-nums">
                       {step.noBn}
                     </span>
                   </div>
-                  <h3 className="font-display font-semibold text-xl text-ink mb-2">
+                  <h3 className="font-display font-semibold text-[15px] md:text-xl text-ink mb-1 md:mb-2 leading-snug">
                     {t(locale, step.titleBn, step.titleEn)}
                   </h3>
-                  <p className="text-sm text-ink-muted leading-relaxed">
+                  <p className="text-[12px] md:text-sm text-ink-muted leading-snug md:leading-relaxed">
                     {t(locale, step.descBn, step.descEn)}
                   </p>
                 </div>
@@ -797,9 +797,9 @@ export function HomePage() {
 
       {/* ০৬ • কেন বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স? */}
       <section className="bg-ivory-surface border-t border-line/70">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-4 space-y-4">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-12 md:py-16 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4 space-y-2.5 md:space-y-4">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'আমাদের কারুকাজ', 'Craftsmanship & Care')}
               </p>
@@ -816,17 +816,17 @@ export function HomePage() {
               </p>
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5 lg:gap-6">
+            <div className="lg:col-span-8 grid grid-cols-2 gap-3 sm:gap-5 lg:gap-6">
               {WHY_CHOOSE_FEATURES.map((feature) => (
                 <div
                   key={feature.id}
-                  className="border border-line rounded-[14px] bg-ivory/45 p-6 space-y-3 bt-card-hover"
+                  className="border border-line rounded-[12px] md:rounded-[14px] bg-ivory/45 p-3.5 md:p-6 space-y-2 md:space-y-3 bt-card-hover"
                 >
-                  <span className="inline-flex items-center justify-center w-10 h-10 rounded-[10px] bg-ivory-surface border border-gold-border/80">
+                  <span className="inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-[10px] bg-ivory-surface border border-gold-border/80">
                     <FeatureIcon icon={feature.icon} />
                   </span>
-                  <h3 className="font-display font-semibold text-lg text-ink">{feature.titleBn}</h3>
-                  <p className="text-sm text-ink-muted leading-relaxed">{feature.descBn}</p>
+                  <h3 className="font-display font-semibold text-[15px] md:text-lg text-ink leading-snug">{feature.titleBn}</h3>
+                  <p className="text-[12px] md:text-sm text-ink-muted leading-snug md:leading-relaxed">{feature.descBn}</p>
                 </div>
               ))}
             </div>
@@ -836,8 +836,8 @@ export function HomePage() {
 
       {/* ০৭ • প্রতিষ্ঠান পরিচিতি ও এলাকা (এডিটোরিয়াল দুই-কলাম লেআউট) */}
       <section className="bt-editorial-wash border-t border-line/70" aria-label={t(locale, 'প্রতিষ্ঠান পরিচিতি ও এলাকা', 'Brand Profile & Area')}>
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-12 md:py-16 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 lg:gap-12 items-start">
             {/* বাম কলাম: ব্র্যান্ড পরিচিতি ও যাচাই নোট */}
             <div className="lg:col-span-5 space-y-5">
               <div className="space-y-2">
@@ -907,11 +907,11 @@ export function HomePage() {
                   'Listed branch references (exact shop numbers and branch count pending verification):',
                 )}
               </p>
-              <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-2.5 md:gap-4">
                 {BRAND_DIRECTORY.branches.map((branch) => (
                   <article
                     key={branch.id}
-                    className="border border-line rounded-[14px] bg-ivory-surface p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bt-card-hover"
+                    className="border border-line rounded-[12px] md:rounded-[14px] bg-ivory-surface p-3.5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 bt-card-hover"
                   >
                     <div className="space-y-1">
                       <h3 className="font-display text-base font-semibold text-ink">
@@ -949,7 +949,7 @@ export function HomePage() {
 
       {/* ০৮ • মিডনাইট ফরেস্ট লাক্সারি CTA ব্যান্ড */}
       <section className="bt-forest-editorial bg-midnight-forest border-y border-gold/40 text-ivory">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 md:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-7 sm:py-16 md:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 lg:gap-8">
           <div className="space-y-3 max-w-[60ch]">
             <div className="inline-flex items-center gap-2.5 text-xs font-semibold text-gold-light tracking-[0.05em]">
               <span aria-hidden="true" className="w-6 h-px bg-gold inline-block shrink-0" />
@@ -996,8 +996,8 @@ export function HomePage() {
 
       {/* ০৯ • বিস্তারিত FAQ (মসৃণ CSS গ্রিড অ্যাকর্ডিয়ন) */}
       <section className="bg-ivory-surface">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 md:py-16 lg:py-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-12 md:py-16 lg:py-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-4 md:mb-8 gap-3 md:gap-4">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-gold-hover tracking-[0.04em]">
                 {t(locale, 'সাধারণ জিজ্ঞাসা', 'Client Care')}
@@ -1037,9 +1037,9 @@ export function HomePage() {
                     aria-expanded={expanded}
                     aria-controls={panelId}
                     onClick={() => setOpenFaq(expanded ? null : item.id)}
-                    className="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left min-h-[58px] cursor-pointer hover:bg-ivory-surface transition-colors"
+                    className="w-full px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3 sm:gap-4 text-left min-h-[48px] sm:min-h-[58px] cursor-pointer hover:bg-ivory-surface transition-colors"
                   >
-                    <span className="font-display font-semibold text-base sm:text-lg text-ink">
+                    <span className="font-display font-semibold text-[15px] sm:text-lg text-ink leading-snug">
                       {item.questionBn}
                     </span>
                     <ChevronDown

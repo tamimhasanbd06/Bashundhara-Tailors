@@ -1,37 +1,58 @@
 [
   {
+    "id": "CTCHG-PANJABI",
     "garment_type_id": "CTG-PANJABI",
     "base_charge_bdt": 850,
+    "express_surcharge_bdt": 350,
+    "tax_rate": 0,
     "is_active": true
   },
   {
+    "id": "CTCHG-JUBBA",
     "garment_type_id": "CTG-JUBBA",
     "base_charge_bdt": 1100,
+    "express_surcharge_bdt": 400,
+    "tax_rate": 0,
     "is_active": true
   },
   {
+    "id": "CTCHG-KOTI",
     "garment_type_id": "CTG-KOTI",
     "base_charge_bdt": 1650,
+    "express_surcharge_bdt": 500,
+    "tax_rate": 0,
     "is_active": true
   },
   {
+    "id": "CTCHG-SHIRT",
     "garment_type_id": "CTG-SHIRT",
     "base_charge_bdt": 650,
+    "express_surcharge_bdt": 250,
+    "tax_rate": 0,
     "is_active": true
   },
   {
+    "id": "CTCHG-PANT",
     "garment_type_id": "CTG-PANT",
     "base_charge_bdt": 750,
+    "express_surcharge_bdt": 250,
+    "tax_rate": 0,
     "is_active": true
   },
   {
+    "id": "CTCHG-SUIT",
     "garment_type_id": "CTG-SUIT",
     "base_charge_bdt": 6500,
+    "express_surcharge_bdt": 1800,
+    "tax_rate": 0,
     "is_active": true
   },
   {
+    "id": "CTCHG-SHERWANI",
     "garment_type_id": "CTG-SHERWANI",
     "base_charge_bdt": 8500,
+    "express_surcharge_bdt": 2200,
+    "tax_rate": 0,
     "is_active": true
   }
 ]

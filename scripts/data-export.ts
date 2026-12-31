@@ -45,7 +45,7 @@ const PUBLIC_EXPORT_TABLES: ExportEntry[] = [
   {
     filename: 'rm_categories.json',
     sourceSeed: buildRmCategoriesSeed,
-    allowKeys: ['id', 'slug', 'name_bn', 'name_en', 'description_bn', 'description_en', 'image_url', 'sort_order', 'is_active'],
+    allowKeys: ['id', 'slug', 'name_bn', 'name_en', 'description_bn', 'description_en', 'image_url', 'sort_order', 'size_guide', 'is_active'],
     requiredMinCount: 1,
     kind: 'array',
   },
@@ -68,10 +68,11 @@ const PUBLIC_EXPORT_TABLES: ExportEntry[] = [
     sourceSeed: buildRmProductsSeed,
     allowKeys: [
       'id', 'slug', 'category_id', 'category_slug', 'name_bn', 'name_en',
-      'short_desc_bn', 'short_desc_en', 'description_bn', 'description_en',
+      'short_desc_bn', 'short_desc_en', 'details_bn', 'details_en',
+      'description_bn', 'description_en', 'fabric_summary_bn', 'fabric_summary_en',
       'fabric_note_bn', 'fabric_note_en', 'care_bn', 'care_en',
       'fit_bn', 'fit_en', 'base_price_bdt', 'badge_bn', 'badge_en',
-      'featured', 'is_active', 'size_guide',
+      'featured', 'is_active',
     ],
     requiredMinCount: 1,
     kind: 'array',
@@ -93,7 +94,11 @@ const PUBLIC_EXPORT_TABLES: ExportEntry[] = [
   {
     filename: 'ct_fabric_countries.json',
     sourceSeed: buildCtCountriesSeed,
-    allowKeys: ['id', 'code', 'name_bn', 'name_en', 'flag_label', 'heritage_bn', 'heritage_en', 'sort_order', 'is_active'],
+    allowKeys: [
+      'id', 'code', 'name_bn', 'name_en', 'origin_region_bn', 'origin_region_en',
+      'summary_bn', 'summary_en', 'specialty_bn', 'specialty_en', 'hero_image',
+      'flag_label', 'heritage_bn', 'heritage_en', 'sort_order', 'is_active',
+    ],
     requiredMinCount: 1,
     kind: 'array',
   },
@@ -101,10 +106,11 @@ const PUBLIC_EXPORT_TABLES: ExportEntry[] = [
     filename: 'ct_fabrics.json',
     sourceSeed: buildCtFabricsSeed,
     allowKeys: [
-      'id', 'country_id', 'slug', 'name_bn', 'name_en', 'fabric_type',
-      'composition_bn', 'composition_en', 'weight_gsm', 'width_in', 'season_bn', 'season_en',
-      'price_per_yard_bdt', 'description_bn', 'description_en', 'care_bn', 'care_en',
-      'image_url', 'stock_yards', 'is_active',
+      'id', 'country_id', 'code', 'slug', 'name_bn', 'name_en', 'fabric_type',
+      'composition_bn', 'composition_en', 'weave_bn', 'weave_en', 'gsm', 'weight_gsm',
+      'width_in', 'unit', 'price_per_unit_bdt', 'price_per_yard_bdt', 'season_bn', 'season_en',
+      'description_bn', 'description_en', 'texture_note_bn', 'texture_note_en',
+      'care_bn', 'care_en', 'source_note', 'image_url', 'stock_yards', 'is_active',
     ],
     requiredMinCount: 1,
     kind: 'array',
@@ -112,7 +118,11 @@ const PUBLIC_EXPORT_TABLES: ExportEntry[] = [
   {
     filename: 'ct_fabric_variants.json',
     sourceSeed: buildCtFabricVariantsSeed,
-    allowKeys: ['id', 'fabric_id', 'color_name_bn', 'color_name_en', 'color_hex', 'pattern_bn', 'pattern_en', 'sku', 'price_per_yard_bdt', 'stock_yards', 'image_url', 'is_active'],
+    allowKeys: [
+      'id', 'fabric_id', 'color_name_bn', 'color_name_en', 'hex', 'color_hex',
+      'pattern_bn', 'pattern_en', 'sku', 'price_per_yard_bdt', 'stock_yards',
+      'image_url', 'is_active',
+    ],
     requiredMinCount: 1,
     kind: 'array',
   },
@@ -130,49 +140,67 @@ const PUBLIC_EXPORT_TABLES: ExportEntry[] = [
   {
     filename: 'ct_fabric_garment_compat.json',
     sourceSeed: buildCtFabricGarmentCompatSeed,
-    allowKeys: ['fabric_id', 'garment_type_id', 'recommended', 'note_bn', 'note_en'],
+    allowKeys: ['id', 'fabric_id', 'garment_type_id', 'is_recommended', 'recommended', 'note_bn', 'note_en'],
     requiredMinCount: 1,
     kind: 'array',
   },
   {
     filename: 'ct_design_options.json',
     sourceSeed: () => buildCtDesignOptionsAndValuesSeed().options,
-    allowKeys: ['id', 'garment_type_id', 'key', 'label_bn', 'label_en', 'help_bn', 'help_en', 'required', 'sort_order', 'is_active'],
+    allowKeys: ['id', 'garment_type_id', 'group_key', 'key', 'label_bn', 'label_en', 'help_bn', 'help_en', 'required', 'sort_order', 'is_active'],
     requiredMinCount: 1,
     kind: 'array',
   },
   {
     filename: 'ct_design_values.json',
     sourceSeed: () => buildCtDesignOptionsAndValuesSeed().values,
-    allowKeys: ['id', 'option_id', 'code', 'label_bn', 'label_en', 'desc_bn', 'desc_en', 'illustration_key', 'surcharge_bdt', 'extra_yards', 'is_default', 'sort_order', 'is_active'],
+    allowKeys: [
+      'id', 'option_id', 'code', 'label_bn', 'label_en', 'description_bn', 'description_en',
+      'desc_bn', 'desc_en', 'extra_price_bdt', 'surcharge_bdt', 'extra_yards',
+      'preview_swatch_hex', 'illustration_key', 'is_default', 'sort_order', 'is_active',
+    ],
     requiredMinCount: 1,
     kind: 'array',
   },
   {
     filename: 'ct_design_compat_rules.json',
     sourceSeed: buildCtDesignCompatRulesSeed,
-    allowKeys: ['id', 'garment_type_id', 'when_option_key', 'when_value_code', 'disable_option_key', 'disable_value_codes', 'reason_bn', 'reason_en', 'is_active'],
+    allowKeys: [
+      'id', 'garment_type_id', 'source_value_id', 'incompatible_value_id',
+      'when_option_key', 'when_value_code', 'disable_option_key', 'disable_value_codes',
+      'reason_bn', 'reason_en', 'is_active',
+    ],
     requiredMinCount: 1,
     kind: 'array',
   },
   {
     filename: 'ct_measurement_templates.json',
     sourceSeed: buildCtMeasurementTemplatesSeed,
-    allowKeys: ['garment_type_id', 'title_bn', 'title_en', 'guide_note_bn', 'guide_note_en', 'fields'],
+    allowKeys: ['id', 'garment_type_id', 'title_bn', 'title_en', 'guide_note_bn', 'guide_note_en', 'fields'],
     requiredMinCount: 1,
     kind: 'array',
   },
   {
     filename: 'ct_consumption_rules.json',
     sourceSeed: buildCtConsumptionRulesSeed,
-    allowKeys: ['garment_type_id', 'base_yards', 'tall_extra_yards', 'tall_threshold_in', 'wide_chest_extra_yards', 'wide_chest_threshold_in', 'wide_waist_extra_yards', 'wide_waist_threshold_in', 'min_yards', 'max_yards'],
+    allowKeys: [
+      'id', 'garment_type_id', 'base_yards', 'reference_width_in',
+      'length_key', 'reference_length_in', 'per_extra_length_in_yards',
+      'chest_key', 'reference_chest_in', 'per_extra_chest_in_yards',
+      'rounding_step_yards', 'note_bn', 'note_en', 'is_demo_rule',
+      'tall_extra_yards', 'tall_threshold_in', 'wide_chest_extra_yards', 'wide_chest_threshold_in',
+      'wide_waist_extra_yards', 'wide_waist_threshold_in', 'min_yards', 'max_yards',
+    ],
     requiredMinCount: 1,
     kind: 'array',
   },
   {
     filename: 'ct_tailoring_charges.json',
     sourceSeed: buildCtTailoringChargesSeed,
-    allowKeys: ['garment_type_id', 'base_charge_bdt', 'rush_surcharge_bdt', 'lead_days', 'rush_lead_days', 'is_active'],
+    allowKeys: [
+      'id', 'garment_type_id', 'base_charge_bdt', 'express_surcharge_bdt',
+      'rush_surcharge_bdt', 'tax_rate', 'lead_days', 'rush_lead_days', 'is_active',
+    ],
     requiredMinCount: 1,
     kind: 'array',
   },
@@ -218,14 +246,60 @@ function sanitizeRecord(record: unknown, allowKeys?: string[]): unknown {
   return out;
 }
 
+function recordMatchKeys(row: Record<string, unknown>): string[] {
+  const keys: string[] = [];
+  if (typeof row.id === 'string' && row.id) keys.push(`id:${row.id}`);
+  if (typeof row.fabric_id === 'string' && typeof row.garment_type_id === 'string') {
+    keys.push(`fg:${row.fabric_id}:${row.garment_type_id}`);
+  }
+  if (typeof row.option_id === 'string' && typeof row.code === 'string') {
+    keys.push(`oc:${row.option_id}:${row.code}`);
+  }
+  if (typeof row.garment_type_id === 'string' && row.garment_type_id) {
+    keys.push(`gt:${row.garment_type_id}`);
+  }
+  return keys;
+}
+
+function mergeMissingFromSeed(localData: unknown, seedData: unknown): unknown {
+  if (!Array.isArray(localData) || !Array.isArray(seedData)) return localData;
+  const byKey = new Map<string, Record<string, unknown>>();
+  for (const row of seedData) {
+    if (row && typeof row === 'object' && !Array.isArray(row)) {
+      const rec = row as Record<string, unknown>;
+      for (const key of recordMatchKeys(rec)) {
+        if (!byKey.has(key)) byKey.set(key, rec);
+      }
+    }
+  }
+  return localData.map((row) => {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) return row;
+    const rec = row as Record<string, unknown>;
+    let seedRow: Record<string, unknown> | undefined;
+    for (const key of recordMatchKeys(rec)) {
+      seedRow = byKey.get(key);
+      if (seedRow) break;
+    }
+    if (!seedRow) return rec;
+    const merged: Record<string, unknown> = { ...rec };
+    for (const [k, v] of Object.entries(seedRow)) {
+      if (merged[k] === undefined && v !== undefined) {
+        merged[k] = v;
+      }
+    }
+    return merged;
+  });
+}
+
 async function readLocalSource(entry: ExportEntry): Promise<{ data: unknown; source: 'server-data' | 'commerceSeed' }> {
   const localPath = path.resolve(SERVER_DATA_DIR, entry.filename);
+  const seedData = entry.sourceSeed();
   if (existsSync(localPath)) {
     const raw = await readFile(localPath, 'utf8');
     const parsed = JSON.parse(raw);
-    return { data: parsed, source: 'server-data' };
+    return { data: mergeMissingFromSeed(parsed, seedData), source: 'server-data' };
   }
-  return { data: entry.sourceSeed(), source: 'commerceSeed' };
+  return { data: seedData, source: 'commerceSeed' };
 }
 
 function stableStringify(data: unknown): string {

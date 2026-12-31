@@ -997,7 +997,7 @@ export function CommerceCheckoutSection() {
 
       {/* Single sticky mobile action bar (global bottom nav is hidden on /commerce-checkout) */}
       {quote && (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-surface/98 backdrop-blur-md border-t border-gold-border/75 px-4 pt-3 pb-3 bt-safe-bottom shadow-[0_-6px_22px_-12px_rgba(11,34,26,0.22)] no-print">
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-surface border-t border-gold-border/75 px-4 pt-3 pb-3 bt-safe-bottom shadow-[0_-6px_22px_-12px_rgba(11,34,26,0.22)] no-print">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[11px] text-ink-muted leading-none">

@@ -1,5 +1,6 @@
 [
   {
+    "id": "CTM-PANJABI",
     "garment_type_id": "CTG-PANJABI",
     "title_bn": "পাঞ্জাবির মাপ তালিকা",
     "title_en": "Panjabi Measurements",
@@ -62,6 +63,7 @@
     ]
   },
   {
+    "id": "CTM-JUBBA",
     "garment_type_id": "CTG-JUBBA",
     "title_bn": "জুব্বার মাপ তালিকা",
     "title_en": "Jubba Measurements",
@@ -124,6 +126,7 @@
     ]
   },
   {
+    "id": "CTM-KOTI",
     "garment_type_id": "CTG-KOTI",
     "title_bn": "কোটির মাপ তালিকা",
     "title_en": "Koti Measurements",
@@ -175,6 +178,7 @@
     ]
   },
   {
+    "id": "CTM-SHIRT",
     "garment_type_id": "CTG-SHIRT",
     "title_bn": "ফরমাল শার্টের মাপ তালিকা",
     "title_en": "Formal Shirt Measurements",
@@ -248,6 +252,7 @@
     ]
   },
   {
+    "id": "CTM-PANT",
     "garment_type_id": "CTG-PANT",
     "title_bn": "প্যান্টের মাপ তালিকা",
     "title_en": "Trouser Measurements",
@@ -310,6 +315,7 @@
     ]
   },
   {
+    "id": "CTM-SUIT",
     "garment_type_id": "CTG-SUIT",
     "title_bn": "টু-পিস স্যুটের মাপ তালিকা",
     "title_en": "Two-Piece Suit Measurements",
@@ -394,6 +400,7 @@
     ]
   },
   {
+    "id": "CTM-SHERWANI",
     "garment_type_id": "CTG-SHERWANI",
     "title_bn": "শেরওয়ানির মাপ তালিকা",
     "title_en": "Sherwani Measurements",

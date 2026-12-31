@@ -40,6 +40,7 @@ import {
   setDirectCheckout,
 } from '../../services/commerceClient';
 import { formatInchesForUnit } from '../../services/measurementUnits';
+import { toBnDigits } from '../../domain/format';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
 import { CustomMeasurementsStep } from './CustomMeasurementsStep';
@@ -752,11 +753,13 @@ export function CustomTailoringConfigurator() {
         <div className="sm:hidden px-3.5 py-2.5 space-y-1.5">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[#103d30] tabular-nums">
-              {t(locale, `ধাপ ${step}/৭`, `Step ${step}/7`)} ·{' '}
+              {t(locale, `ধাপ ${toBnDigits(step)}/৭`, `Step ${step}/7`)} ·{' '}
               {locale === 'en' ? STEPS[step - 1]?.en : STEPS[step - 1]?.bn}
             </span>
-            <span className="text-[#5f625b] font-medium">
-              {Math.round((step / 7) * 100)}%
+            <span className="text-[#5f625b] font-medium tabular-nums">
+              {locale === 'en'
+                ? `${Math.round((step / 7) * 100)}%`
+                : `${toBnDigits(Math.round((step / 7) * 100))}%`}
             </span>
           </div>
           <div className="h-[3px] w-full rounded-full bg-[#e4d8c5] overflow-hidden" aria-hidden="true">
@@ -1017,12 +1020,16 @@ export function CustomTailoringConfigurator() {
                               <span aria-hidden="true">·</span>
                               <span>{locale === 'en' ? fab.weave_en : fab.weave_bn}</span>
                               <span aria-hidden="true">·</span>
-                              <span>{fab.gsm} GSM</span>
+                              <span>
+                                {locale === 'en' ? `${fab.gsm} GSM` : `${toBnDigits(fab.gsm)} GSM`}
+                              </span>
                               <span aria-hidden="true">·</span>
-                              <span>{t(locale, `পানা: ${fab.width_in}"`, `Width: ${fab.width_in}"`)}</span>
+                              <span>
+                                {t(locale, `পানা: ${toBnDigits(fab.width_in)}"`, `Width: ${fab.width_in}"`)}
+                              </span>
                               <span aria-hidden="true">·</span>
                               <span className="font-semibold text-forest">
-                                {t(locale, `মজুত: ${fab.stock_yards} গজ`, `Stock: ${fab.stock_yards} yd`)}
+                                {t(locale, `মজুত: ${toBnDigits(fab.stock_yards)} গজ`, `Stock: ${fab.stock_yards} yd`)}
                               </span>
                             </div>
 
@@ -1217,7 +1224,13 @@ export function CustomTailoringConfigurator() {
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+                      <div
+                        className={`grid gap-2 sm:gap-3 ${
+                          compatibleVals.length >= 3
+                            ? 'grid-cols-2 min-[375px]:grid-cols-3'
+                            : 'grid-cols-2 sm:grid-cols-3'
+                        }`}
+                      >
                         {compatibleVals.map((val) => {
                           const active = chosen === val.id;
                           return (
@@ -1225,38 +1238,38 @@ export function CustomTailoringConfigurator() {
                               key={val.id}
                               type="button"
                               onClick={() => handleSelectOptionValue(opt.id, val.id)}
-                              className={`text-left p-3 rounded-[12px] border transition-all cursor-pointer flex flex-col gap-2 ${
+                              className={`relative text-left p-2 sm:p-3 rounded-[11px] sm:rounded-[12px] border transition-all cursor-pointer flex flex-col gap-1.5 sm:gap-2 ${
                                 active
                                   ? 'border-forest bg-forest-soft/55 ring-2 ring-forest/30 shadow-[var(--shadow-card)]'
                                   : 'border-line bg-ivory hover:border-gold-border'
                               }`}
                             >
+                              {active && (
+                                <span className="absolute top-1.5 right-1.5 w-4.5 h-4.5 sm:w-5 sm:h-5 rounded-full bg-forest text-ivory inline-flex items-center justify-center shrink-0 shadow-sm z-10">
+                                  <Check className="w-3 h-3" aria-hidden="true" />
+                                </span>
+                              )}
                               <DesignOptionIllustration
                                 groupKey={opt.group_key}
                                 code={val.code}
                                 swatchHex={val.preview_swatch_hex}
                                 active={active}
                               />
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="text-xs sm:text-sm font-semibold text-ink leading-snug">
+                              <div className="flex items-start justify-between gap-1">
+                                <span className="text-[11.5px] sm:text-sm font-semibold text-ink leading-tight sm:leading-snug">
                                   {locale === 'en' ? val.label_en : val.label_bn}
                                 </span>
-                                {active && (
-                                  <span className="w-5 h-5 rounded-full bg-forest text-ivory inline-flex items-center justify-center shrink-0">
-                                    <Check className="w-3 h-3" aria-hidden="true" />
-                                  </span>
-                                )}
                               </div>
-                              <p className="text-xs text-ink-muted leading-snug">
+                              <p className="hidden sm:block text-xs text-ink-muted leading-snug">
                                 {locale === 'en' ? val.description_en : val.description_bn}
                               </p>
-                              <div className="mt-auto pt-1 flex items-center justify-between text-xs tabular-nums">
+                              <div className="mt-auto pt-0.5 sm:pt-1 flex items-center justify-between text-[10.5px] sm:text-xs tabular-nums">
                                 <span className="font-semibold text-forest">
                                   {val.extra_price_bdt > 0
                                     ? `+${formatMoneyLocale(val.extra_price_bdt, locale)}`
                                     : t(locale, 'অন্তর্ভুক্ত', 'Included')}
                                 </span>
-                                <span className="text-ink-muted">
+                                <span className="hidden sm:inline text-ink-muted">
                                   {t(locale, 'সামঞ্জস্যপূর্ণ', 'Compatible')}
                                 </span>
                               </div>
@@ -1691,7 +1704,7 @@ export function CustomTailoringConfigurator() {
       </div>
 
       {/* Compact Mobile Bottom Action Bar */}
-      <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-surface/98 backdrop-blur-md border-t border-gold-border/60 px-3 py-2 bt-safe-bottom flex items-center justify-between gap-2 shadow-[0_-6px_22px_-12px_rgba(11,34,26,0.2)] no-print">
+      <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory-surface border-t border-gold-border/70 px-3 py-2 bt-safe-bottom flex items-center justify-between gap-2 shadow-[0_-6px_22px_-12px_rgba(11,34,26,0.2)] no-print">
         <button
           type="button"
           disabled={step === 1}
@@ -1711,7 +1724,7 @@ export function CustomTailoringConfigurator() {
               ? formatMoneyLocale(quote.total_bdt, locale)
               : estimatePreview
                 ? formatMoneyLocale(estimatePreview.estimatedTotal, locale)
-                : t(locale, `ধাপ ${step}/৭`, `Step ${step}/7`)}
+                : t(locale, `ধাপ ${toBnDigits(step)}/৭`, `Step ${step}/7`)}
           </p>
         </div>
 

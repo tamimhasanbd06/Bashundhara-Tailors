@@ -160,7 +160,7 @@ export function AdminDashboardSection() {
           <ShieldCheck className="w-10 h-10 text-danger mx-auto" aria-hidden="true" />
           <h1 className="font-display text-2xl font-bold text-ink">অ্যাডমিন অনুমতি প্রয়োজন</h1>
           <p className="text-sm text-ink-muted">
-            এই পাতাটি কেবল প্রধান অ্যাডমিন (`admin@gmail.com` / পিন `1234`) ও ম্যানেজারের জন্য সংরক্ষিত।
+            এই পাতাটি কেবল প্রধান অ্যাডমিন (<span className="font-mono text-ink">admin@gmail.com</span> / পিন <span className="font-mono text-ink">1234</span>) ও ম্যানেজারের জন্য সংরক্ষিত।
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <button
