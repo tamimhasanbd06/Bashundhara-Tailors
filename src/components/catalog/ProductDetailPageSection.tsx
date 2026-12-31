@@ -7,6 +7,7 @@ import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { ProductSpriteTile } from '../home/HomeAssets';
 import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
+import { MobilePageHeader, MobileStickyActions } from '../mobile';
 import {
   APPROVED_MEASUREMENT_METHODS,
   buildCustomOrderHref,
@@ -115,7 +116,7 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
     <button
       type="button"
       onClick={() => navigate('/products')}
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-forest hover:underline min-h-[44px] mb-4 cursor-pointer"
+      className="hidden md:inline-flex items-center gap-1.5 text-sm font-medium text-forest hover:underline min-h-[44px] mb-4 cursor-pointer"
     >
       <ArrowLeft className="w-4 h-4" aria-hidden="true" />
       <span>সকল পোশাকে ফিরুন</span>
@@ -181,8 +182,14 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
   const checklist = template ? buildMeasurementChecklist(template) : null;
 
   return (
-    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 bt-fade-in">
-      {backButton}
+    <>
+      <MobilePageHeader
+        title={product.nameBn}
+        subtitle={product.categoryLabelBn}
+        onBack={() => navigate('/products')}
+      />
+      <div className={`max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-10 ${orderable ? 'pb-24 md:pb-10' : ''} bt-fade-in`}>
+        {backButton}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
         {/* উপাদান ০১ • ছবি */}
@@ -447,6 +454,31 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
           </div>
         </div>
       )}
-    </div>
+      </div>
+
+      {orderable && (
+        <MobileStickyActions aboveNav>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[11px] text-ink-muted leading-tight">সেলাই মজুরি</div>
+              <div className="text-base font-bold text-ink tabular-nums truncate">
+                <MoneyText minor={product.stitchingMinor} />
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                resetDraft({ productId: product.id, category: product.category });
+                navigate(buildCustomOrderHref(product));
+              }}
+              className="inline-flex items-center justify-center gap-2 bg-forest hover:bg-forest-hover text-white font-semibold min-h-[48px] px-5 rounded-[10px] text-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            >
+              <Scissors className="w-4 h-4" aria-hidden="true" />
+              <span>নিজের মাপে বানান</span>
+            </button>
+          </div>
+        </MobileStickyActions>
+      )}
+    </>
   );
 }

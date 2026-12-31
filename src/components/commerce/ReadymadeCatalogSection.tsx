@@ -388,20 +388,20 @@ export function ReadymadeCatalogSection({
     <div className="bg-ivory min-h-[75vh]">
       {/* Editorial Header Band */}
       <section className="bg-midnight text-ivory border-b border-gold-border/35">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-16">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-16">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 md:gap-6">
             <div className="max-w-2xl">
-              <p className="text-xs font-medium tracking-[0.14em] text-gold-light mb-3">
+              <p className="text-xs font-medium tracking-[0.14em] text-gold-light mb-2 md:mb-3">
                 {t(locale, 'রেডিমেড মেন্সওয়্যার সংগ্রহ', 'Ready-to-Wear Menswear')}
               </p>
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-[3.1rem] font-semibold tracking-tight text-ivory leading-[1.12] [text-wrap:balance]">
+              <h1 className="font-serif text-2xl sm:text-4xl lg:text-[3.1rem] font-semibold tracking-tight text-ivory leading-[1.12] [text-wrap:balance]">
                 {t(
                   locale,
                   'নিখুঁত কাটিংয়ে প্রস্তুত রেডিমেড পোশাক',
                   'Tailored Readymade Collection',
                 )}
               </h1>
-              <p className="mt-4 text-sm sm:text-base text-ivory/80 leading-relaxed max-w-xl">
+              <p className="mt-2 md:mt-4 text-xs sm:text-base text-ivory/80 leading-relaxed max-w-xl">
                 {t(
                   locale,
                   '৭টি ক্যাটাগরিতে ২৮টি স্বতন্ত্র ডিজাইন — প্রতিটি কার্ডে সকল রঙ, M–XXXL সাইজ ও তাৎক্ষণিক স্টক তথ্য।',
@@ -410,7 +410,7 @@ export function ReadymadeCatalogSection({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="hidden sm:flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => navigate('/custom-tailoring')}
@@ -436,11 +436,11 @@ export function ReadymadeCatalogSection({
       </section>
 
       {/* Category Tabs & Search/Sort Toolbar */}
-      <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-4">
+      <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-4 md:pt-8 pb-3 md:pb-4">
         <div
           role="tablist"
           aria-label={t(locale, 'পোশাকের ধরন', 'Garment categories')}
-          className="flex items-center gap-2 overflow-x-auto pb-3 border-b border-line"
+          className="bt-mobile-scroll-x flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-2 pb-3 border-b border-line"
         >
           <button
             type="button"
@@ -727,7 +727,7 @@ export function ReadymadeCatalogSection({
       {/* Catalog Grid */}
       <section className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-20">
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
@@ -767,7 +767,7 @@ export function ReadymadeCatalogSection({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
             {filtered.map((item) => {
               const priceText =
                 item.min_price_bdt === item.max_price_bdt

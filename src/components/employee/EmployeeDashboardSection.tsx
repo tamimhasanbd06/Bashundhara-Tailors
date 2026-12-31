@@ -161,20 +161,20 @@ export function EmployeeDashboardSection() {
 
       {/* কর্মীর সারসংক্ষেপ */}
       {employeeProfile && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bt-card-hover border border-line rounded-[14px] bg-ivory-surface p-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div className="bt-card-hover border border-line rounded-[14px] bg-ivory-surface p-3.5 sm:p-5">
             <div className="text-xs text-ink-muted">এই সপ্তাহে সম্পন্ন</div>
-            <div className="text-2xl font-bold text-forest tabular-nums mt-1">
+            <div className="text-lg sm:text-2xl font-bold text-forest tabular-nums mt-1">
               {toBnDigits(employeeProfile.completedThisWeek)} / {toBnDigits(employeeProfile.weeklyCapacityPieces)} পিস
             </div>
           </div>
-          <div className="bt-card-hover border border-line rounded-[14px] bg-ivory-surface p-5">
+          <div className="bt-card-hover border border-line rounded-[14px] bg-ivory-surface p-3.5 sm:p-5">
             <div className="text-xs text-ink-muted">অপেক্ষমাণ কাজ</div>
-            <div className="text-2xl font-bold text-ink tabular-nums mt-1">
+            <div className="text-lg sm:text-2xl font-bold text-ink tabular-nums mt-1">
               {toBnDigits(employeeProfile.pendingTasksCount)}টি
             </div>
           </div>
-          <div className="bt-card-hover border border-line rounded-[14px] bg-ivory-surface p-5">
+          <div className="bt-card-hover col-span-2 sm:col-span-1 border border-line rounded-[14px] bg-ivory-surface p-3.5 sm:p-5">
             <div className="text-xs text-ink-muted">দায়িত্বের ক্ষেত্র</div>
             <div className="text-sm font-semibold text-ink mt-1">{employeeProfile.specialtyBn}</div>
           </div>
@@ -182,7 +182,7 @@ export function EmployeeDashboardSection() {
       )}
 
       {/* ট্যাব */}
-      <nav aria-label="এমপ্লয়ি বিভাগ" className="flex flex-wrap gap-2 border-b border-line pb-3">
+      <nav aria-label="এমপ্লয়ি বিভাগ" className="bt-mobile-scroll-x sm:flex sm:flex-wrap gap-2 border-b border-line pb-3">
         {[
           { id: 'tasks' as const, labelBn: 'পিসভিত্তিক কাজ ও চেকলিস্ট' },
           { id: 'measurements' as const, labelBn: 'মাপ যাচাই প্যানেল' },
@@ -192,7 +192,7 @@ export function EmployeeDashboardSection() {
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`px-4 min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer transition-all ${
+            className={`px-4 min-h-[44px] rounded-[10px] text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all ${
               tab === item.id
                 ? 'bg-forest text-white shadow-sm'
                 : 'border border-line bg-ivory-surface text-ink-muted hover:border-forest hover:text-ink'

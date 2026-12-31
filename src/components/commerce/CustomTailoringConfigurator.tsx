@@ -700,8 +700,8 @@ export function CustomTailoringConfigurator() {
 
   return (
     <div className="bg-ivory min-h-[80vh] pb-24 lg:pb-20">
-      {/* Header Band */}
-      <section className="bg-midnight text-ivory border-b border-gold-border/35">
+      {/* Header Band (hidden on <sm so Screen 03 opens directly on the gold step bar) */}
+      <section className="hidden sm:block bg-midnight text-ivory border-b border-gold-border/35">
         <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12">
           <p className="text-xs font-semibold tracking-[0.18em] uppercase text-gold-light inline-flex items-center gap-2 mb-3">
             <Scissors className="w-3.5 h-3.5" aria-hidden="true" />
@@ -747,9 +747,26 @@ export function CustomTailoringConfigurator() {
         </div>
       </section>
 
-      {/* Progress Stepper */}
-      <div className="bg-ivory-surface border-b border-line sticky top-[60px] lg:top-[var(--header-height)] z-30">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 overflow-x-auto">
+      {/* Progress Stepper — compact Screen 03 gold bar on mobile (<sm), full stepper on sm+ */}
+      <div className="bg-ivory-surface border-b border-line sticky top-[56px] lg:top-[var(--header-height)] z-30">
+        <div className="sm:hidden px-3.5 py-2.5 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[#103d30] tabular-nums">
+              {t(locale, `ধাপ ${step}/৭`, `Step ${step}/7`)} ·{' '}
+              {locale === 'en' ? STEPS[step - 1]?.en : STEPS[step - 1]?.bn}
+            </span>
+            <span className="text-[#5f625b] font-medium">
+              {Math.round((step / 7) * 100)}%
+            </span>
+          </div>
+          <div className="h-[3px] w-full rounded-full bg-[#e4d8c5] overflow-hidden" aria-hidden="true">
+            <div
+              className="h-full bg-[#b8924a] rounded-full transition-all duration-300"
+              style={{ width: `${Math.round((step / 7) * 100)}%` }}
+            />
+          </div>
+        </div>
+        <div className="hidden sm:block max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 overflow-x-auto">
           <ol className="flex items-center gap-2 min-w-max">
             {STEPS.map((s) => {
               const isCurrent = step === s.num;
@@ -867,7 +884,7 @@ export function CustomTailoringConfigurator() {
                             : 'border-line hover:border-gold-border shadow-[var(--shadow-card)]'
                         }`}
                       >
-                        <div className="relative h-44 w-full overflow-hidden bg-forest-soft/30">
+                        <div className="relative h-36 sm:h-44 w-full overflow-hidden bg-forest-soft/30">
                           <img
                             src={
                               c.hero_image ||
@@ -1069,7 +1086,7 @@ export function CustomTailoringConfigurator() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                   {compatibleGarments.map((g) => {
                     const active = g.id === garmentId;
                     const chg = catalog.charges.find((c) => c.garment_type_id === g.id);
@@ -1200,7 +1217,7 @@ export function CustomTailoringConfigurator() {
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
                         {compatibleVals.map((val) => {
                           const active = chosen === val.id;
                           return (
@@ -1694,7 +1711,7 @@ export function CustomTailoringConfigurator() {
               ? formatMoneyLocale(quote.total_bdt, locale)
               : estimatePreview
                 ? formatMoneyLocale(estimatePreview.estimatedTotal, locale)
-                : `Step ${step}/6`}
+                : t(locale, `ধাপ ${step}/৭`, `Step ${step}/7`)}
           </p>
         </div>
 
@@ -1703,9 +1720,9 @@ export function CustomTailoringConfigurator() {
             type="button"
             disabled={!canAdvance}
             onClick={() => setStep((s) => Math.min(6, s + 1))}
-            className="min-h-[44px] px-4 rounded-[10px] bg-forest text-ivory text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer shrink-0"
+            className="min-h-[44px] px-4 rounded-[10px] bg-forest hover:bg-forest-hover text-ivory text-[13px] font-semibold inline-flex items-center gap-1 disabled:opacity-45 cursor-pointer shrink-0 active:scale-[0.98] transition-transform"
           >
-            {t(locale, 'পরবর্তী', 'Next')}
+            {t(locale, 'পরবর্তী ধাপ', 'Next Step')}
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         ) : (

@@ -269,9 +269,9 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* মোবাইল (< md) */}
-        <div className="md:hidden bg-ivory-surface">
-          <div className="relative w-full aspect-[16/9] bg-[#e9dcc4] overflow-hidden">
+        {/* মোবাইল (< md) — অনুমোদিত রেফারেন্স স্ক্রিন ০১ অ্যাপ হিরো */}
+        <div className="md:hidden bg-[#f8f5ee]">
+          <div className="relative w-full aspect-[4/3] bg-[#e9dcc4] overflow-hidden">
             {heroImgFailed ? (
               <div className="w-full h-full bg-[#e9dcc4]" aria-hidden="true" />
             ) : (
@@ -284,63 +284,70 @@ export function HomePage() {
                 )}
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}
-                className="w-full h-full object-cover object-[78%_14%] select-none"
+                className="w-full h-full object-cover object-[68%_18%] select-none"
               />
             )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bt-hero-mobile-scrim"
+            />
+            <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-4 pt-10 text-ivory">
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-gold-light mb-1 drop-shadow-sm">
+                <span aria-hidden="true" className="w-4 h-px bg-gold inline-block" />
+                <span>{t(locale, BRAND_DIRECTORY.primaryNameBn, 'Bashundhara Fabrics & Tailors')}</span>
+              </p>
+              <h1 className="font-display text-[26px] font-bold leading-[1.16] text-white [text-wrap:balance] drop-shadow-sm">
+                {locale === 'en' ? 'Tailored to You, Styled Your Way' : 'আপনার মাপে, আপনার পছন্দে'}
+              </h1>
+              <div className="mt-2.5 flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetDraft();
+                    navigate('/custom-tailoring');
+                  }}
+                  className="bg-forest hover:bg-forest-hover text-white text-[13px] font-semibold px-4 min-h-[42px] rounded-[10px] border border-gold/70 shadow-md inline-flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-transform"
+                >
+                  <span>{t(locale, 'নিজের মাপে বানান', 'Custom Fit')}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </div>
-          <div className="px-4 py-7 bg-ivory-surface">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-forest mb-2.5">
-              <span aria-hidden="true" className="w-5 h-px bg-gold inline-block shrink-0" />
-              <span>{t(locale, BRAND_DIRECTORY.primaryNameBn, 'Bashundhara Fabrics & Tailors')}</span>
-            </div>
-            <h1 className="bt-hero-title font-display font-bold text-ink mb-3">
-              {locale === 'en' ? (
-                <>
-                  Tailored to You,
-                  <br />
-                  Styled Your Way
-                </>
-              ) : (
-                <>
-                  আপনার মাপে,
-                  <br />
-                  আপনার পছন্দে
-                </>
-              )}
-            </h1>
-            <p className="text-sm text-[#292929] leading-relaxed mb-6">
-              {t(
-                locale,
-                'পাঞ্জাবি, জুব্বা, পায়জামা, কোট, ব্লেজার, কোটি, ব্লেজার প্যান্ট ও ফরমাল পোশাকের প্রিমিয়াম কাস্টম টেইলারিং।',
-                'Custom tailoring for panjabi, jubba, pajama, coat, blazer, koti, blazer pant, and formal shirts & trousers.',
-              )}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  resetDraft();
-                  navigate('/custom-order');
-                }}
-                className="bt-btn-lift bg-forest hover:bg-forest-hover text-white font-medium px-6 min-h-[48px] rounded-[10px] border border-gold/30 hover:border-gold/80 cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
-              >
-                <span>{t(locale, 'নিজের মাপে বানান', 'Order Custom Fit')}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/products')}
-                className="bt-btn-lift border border-forest text-forest bg-transparent hover:bg-forest hover:text-white font-medium px-6 min-h-[48px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
-              >
-                {t(locale, 'কালেকশন দেখুন', 'Browse Collection')}
-              </button>
-            </div>
+
+          {/* স্ক্রিন ০১: সরাসরি হিরোর নিচে ২টি প্রধান সার্ভিস কার্ড (রেডিমেড ও পোশাক বানান) */}
+          <div className="px-3.5 pt-3.5 pb-4 grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate('/readymade')}
+              className="min-h-[88px] rounded-[12px] bg-[#fffcf7] border border-[#b8924a]/65 px-3 py-3.5 flex flex-col items-center justify-center gap-2 text-center shadow-[0_2px_10px_-6px_rgba(11,34,26,0.16)] active:scale-[0.98] transition-transform cursor-pointer"
+            >
+              <span className="w-10 h-10 rounded-full bg-[#e6eee9] text-[#103d30] inline-flex items-center justify-center">
+                <Shirt className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
+              </span>
+              <span className="font-serif text-[14.5px] font-semibold text-[#121c17] leading-tight">
+                {t(locale, 'রেডিমেড', 'Readymade')}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/custom-tailoring')}
+              className="min-h-[88px] rounded-[12px] bg-[#fffcf7] border border-[#b8924a]/65 px-3 py-3.5 flex flex-col items-center justify-center gap-2 text-center shadow-[0_2px_10px_-6px_rgba(11,34,26,0.16)] active:scale-[0.98] transition-transform cursor-pointer"
+            >
+              <span className="w-10 h-10 rounded-full bg-[#e6eee9] text-[#103d30] inline-flex items-center justify-center">
+                <Scissors className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
+              </span>
+              <span className="font-serif text-[14.5px] font-semibold text-[#121c17] leading-tight">
+                {t(locale, 'পোশাক বানান', 'Tailoring')}
+              </span>
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Dual Shopping Workflows: Readymade Dress & Custom Tailoring */}
-      <section className="bg-ivory-surface border-b border-gold-border/35">
+      {/* Dual Shopping Workflows: Desktop & Tablet (mobile already shows Screen 01 2-col cards above) */}
+      <section className="hidden md:block bg-ivory-surface border-b border-gold-border/35">
         <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <article className="group rounded-[16px] border border-gold-border/60 bg-ivory overflow-hidden shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elevated)] transition-all grid grid-cols-1 sm:grid-cols-12">
@@ -418,7 +425,7 @@ export function HomePage() {
 
       {/* অ্যাটেলিয়ার আস্থার সংক্ষিপ্ত স্ট্রিপ (হেয়ারলাইন ডিভাইডার, কোনো পিল নয়) */}
       <div className="bg-sand/40 border-b border-line/80">
-        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-0 lg:divide-x lg:divide-gold-border/60">
+        <div className="max-w-[var(--container-max-width)] mx-auto px-3.5 sm:px-6 lg:px-10 py-4 md:py-5 grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-0 lg:divide-x lg:divide-gold-border/60">
           {atelierPromises.map((item, idx) => (
             <div key={item.label} className={idx === 0 ? 'lg:pr-6' : idx === 3 ? 'lg:pl-6' : 'lg:px-6'}>
               <p className="font-display text-sm font-semibold text-ink">{item.label}</p>
@@ -457,36 +464,36 @@ export function HomePage() {
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-2 mb-8">
+          <div className="bt-mobile-scroll-x md:flex md:flex-wrap gap-2 pb-1 mb-5 md:mb-8">
             {Object.entries(GARMENT_CATEGORY_LABELS).map(([slug, label]) => (
               <button
                 key={slug}
                 type="button"
                 onClick={() => navigate(`/products?category=${slug}`)}
-                className="bt-btn-hover border border-gold-border/80 bg-ivory/75 hover:border-forest hover:bg-forest hover:text-white text-ink text-sm font-medium px-4 min-h-[44px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
+                className="bt-btn-hover shrink-0 border border-gold-border/80 bg-ivory/75 hover:border-forest hover:bg-forest hover:text-white text-ink text-[13px] md:text-sm font-medium px-3.5 md:px-4 min-h-[40px] md:min-h-[44px] rounded-[10px] cursor-pointer whitespace-nowrap transition-colors"
               >
                 {t(locale, label.bn, label.en)}
               </button>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
             {CORE_EIGHT_GARMENTS.map((garment) => (
               <article
                 key={garment.id}
-                className="group flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface bt-card-hover"
+                className="group flex flex-col border border-line rounded-[12px] md:rounded-[14px] overflow-hidden bg-ivory-surface bt-card-hover"
               >
                 <LocalCardImage
                   src={garment.imageSrc}
                   alt={garment.altBn}
                   className="w-full aspect-[4/3]"
                 />
-                <div className="p-5 flex flex-col flex-1">
-                  <p className="text-xs font-medium text-gold-hover tracking-wide">{garment.nameEn}</p>
-                  <h3 className="font-display font-semibold text-xl text-ink mt-1 mb-2">
+                <div className="p-3 md:p-5 flex flex-col flex-1">
+                  <p className="text-[10.5px] md:text-xs font-medium text-gold-hover tracking-wide truncate">{garment.nameEn}</p>
+                  <h3 className="font-display font-semibold text-[15px] md:text-xl text-ink mt-0.5 md:mt-1 mb-1 md:mb-2 leading-snug">
                     {garment.nameBn}
                   </h3>
-                  <p className="text-sm text-ink-muted leading-relaxed mb-5 flex-1">
+                  <p className="hidden md:block text-sm text-ink-muted leading-relaxed mb-5 flex-1">
                     {garment.descBn}
                   </p>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-3.5 border-t border-line/80 text-sm mt-auto">
@@ -576,11 +583,11 @@ export function HomePage() {
               {t(locale, 'বর্তমানে কোনো প্রকাশিত পোশাক নেই।', 'No published garments available yet.')}
             </p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
               {products.map((product) => (
                 <article
                   key={product.id}
-                  className="group flex flex-col border border-line rounded-[14px] overflow-hidden bg-ivory-surface bt-card-hover"
+                  className="group flex flex-col border border-line rounded-[12px] md:rounded-[14px] overflow-hidden bg-ivory-surface bt-card-hover"
                 >
                   {product.imageSrc ? (
                     <LocalCardImage
@@ -596,22 +603,22 @@ export function HomePage() {
                       className="w-full aspect-square"
                     />
                   )}
-                  <div className="p-5 flex flex-col flex-1">
-                    <div className="text-xs text-ink-muted mb-1.5">
+                  <div className="p-3 md:p-5 flex flex-col flex-1">
+                    <div className="text-[11px] md:text-xs text-ink-muted mb-1 truncate">
                       {product.categoryLabelBn} · {product.colorBn}
                     </div>
-                    <h3 className="font-display font-semibold text-lg text-ink mb-2">
+                    <h3 className="font-display font-semibold text-[14px] md:text-lg text-ink mb-1.5 md:mb-2 line-clamp-2 leading-snug">
                       {product.nameBn}
                     </h3>
-                    <div className="text-sm font-medium text-ink tabular-nums mb-5 mt-auto">
-                      {t(locale, 'সেলাই মজুরি', 'Stitching from')} {formatBdtFromMinor(product.stitchingMinor)} {locale === 'bn' ? 'থেকে' : ''}
+                    <div className="text-[12.5px] md:text-sm font-semibold md:font-medium text-forest md:text-ink tabular-nums mb-3 md:mb-5 mt-auto">
+                      {t(locale, 'মজুরি', 'From')} {formatBdtFromMinor(product.stitchingMinor)}
                     </div>
                     <button
                       type="button"
                       onClick={() => navigate(`/products/${product.slug}`)}
-                      className="bt-btn-lift w-full border border-forest text-forest hover:bg-forest hover:text-white min-h-[44px] rounded-[10px] text-sm font-medium transition-colors cursor-pointer"
+                      className="bt-btn-lift w-full border border-forest text-forest hover:bg-forest hover:text-white min-h-[40px] md:min-h-[44px] rounded-[10px] text-[12.5px] md:text-sm font-medium transition-colors cursor-pointer"
                     >
-                      {t(locale, 'বিস্তারিত দেখুন', 'View Details')}
+                      {t(locale, 'বিস্তারিত', 'Details')}
                     </button>
                   </div>
                 </article>

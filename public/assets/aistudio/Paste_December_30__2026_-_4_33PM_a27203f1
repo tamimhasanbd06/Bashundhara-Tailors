@@ -1,0 +1,2288 @@
+# PHASE 13 — COMPLETE NATIVE APP-STYLE MOBILE UI/UX TRANSFORMATION
+
+PROJECT: Bashundhara Fabrics & Tailors
+FRAMEWORK: Existing Next.js Application
+DEVELOPMENT ENVIRONMENT: Google Antigravity
+DEPLOYMENT TARGET: Vercel
+REFERENCE IMAGE: Bashundhara Bengali Fashion App Trio.png
+
+PRIMARY TARGET: MOBILE DEVICES
+SECONDARY TARGET: INSTALLED PWA
+
+Act as a world-class mobile application UI/UX designer, senior
+frontend architect, responsive design specialist, luxury fashion
+ecommerce designer and mobile interaction engineer.
+
+============================================================
+01. PRIMARY DESIGN INSTRUCTION
+============================================================
+
+Carefully inspect the attached approved mobile application
+reference image before writing any code.
+
+The image contains three approved mobile application screens:
+
+SCREEN 01:
+Luxury Bengali tailoring application homepage.
+
+SCREEN 02:
+Readymade product detail and purchasing interface.
+
+SCREEN 03:
+Interactive custom tailoring and garment customization interface.
+
+I want this same visual direction, layout philosophy, composition,
+colors, spacing, typography, navigation, shopping experience and
+interaction quality throughout the entire mobile version of my
+existing project.
+
+Treat the attached image as the primary visual reference.
+
+Reproduce its approved mobile interface as closely as practical
+using real functional application components.
+
+Extend the same design language intelligently to every remaining
+page that is not explicitly shown in the reference image.
+
+Every existing mobile page must receive a purpose-built layout
+appropriate to its actual functionality.
+
+The final mobile website and installed PWA should feel like a
+professionally developed native luxury tailoring application.
+
+Do not embed the reference screenshot as the website interface.
+
+Do not create static mock screens.
+
+Build actual reusable components connected to the existing
+application data, navigation, APIs and business functionality.
+
+============================================================
+02. ABSOLUTE DESKTOP PRESERVATION
+============================================================
+
+This is a MOBILE-ONLY UI transformation.
+
+Preserve the current approved:
+
+- Desktop website
+- Laptop website
+- Existing tablet layouts
+- Desktop navbar
+- Desktop hero
+- Desktop footer
+- Desktop product grids
+- Desktop navigation
+- Desktop dashboards
+- Existing 1400px content container
+- Desktop checkout
+- Desktop typography
+- Desktop spacing
+- Desktop functionality
+
+Use scoped responsive CSS and mobile-specific presentation
+components where appropriate.
+
+Primary mobile breakpoint:
+
+320px through 767px.
+
+Preserve the existing tablet and desktop presentation from
+768px upward unless an independently confirmed defect requires
+a minimal correction.
+
+Inspect existing breakpoints before implementation.
+
+Capture desktop baseline screenshots before editing.
+
+Verify desktop visual parity after implementation.
+
+Do not allow mobile styles to leak into desktop layouts.
+
+Do not duplicate business logic between desktop and mobile
+components.
+
+Share data, state, validation, authentication and commercial rules.
+
+============================================================
+03. COMPLETE PROJECT DISCOVERY
+============================================================
+
+Before implementation, scan the entire application.
+
+Inspect:
+
+- All application routes
+- Dynamic routes
+- Nested routes
+- Route groups
+- Shared layouts
+- Page components
+- Existing responsive components
+- Header
+- Footer
+- Mobile bottom navigation
+- Existing mobile drawers
+- Authentication components
+- Customer dashboard
+- Admin dashboard
+- Employee dashboard
+- Product management
+- Readymade catalog
+- Fabric management
+- Custom tailoring
+- Measurement interfaces
+- Order management
+- Payment interfaces
+- Reports
+- Invoices
+- Modals
+- Popovers
+- Dropdowns
+- Forms
+- Tables
+- PWA components
+- Offline pages
+- Installation pages
+- Loading states
+- Error states
+- Permission-restricted screens
+
+Inspect existing project architecture and previous development
+phases, including whatever is currently implemented from
+Phase 01 through Phase 12.
+
+Generate a complete mobile route inventory.
+
+Do not depend only on navbar links.
+
+Include every existing accessible page.
+
+Generate valid dynamic page URLs using existing application
+records.
+
+Create a page-by-page implementation checklist.
+
+For each route record:
+
+- Current mobile layout
+- Current visual defects
+- Required mobile layout
+- Relevant reference screen
+- Existing functionality
+- Authentication requirement
+- Implementation status
+- Browser verification status
+
+Do not skip less frequently visited pages.
+
+============================================================
+04. REFERENCE IMAGE ANALYSIS
+============================================================
+
+Analyze the attached reference image in detail.
+
+Extract and reproduce the visual principles of:
+
+- Compact mobile header
+- Brand logo dimensions
+- Logo positioning
+- Ivory backgrounds
+- Forest-green controls
+- Champagne-gold accents
+- Full-width editorial photography
+- Hero image composition
+- Bengali typography
+- Product image proportions
+- Card dimensions
+- Border thickness
+- Corner radius
+- Section spacing
+- Product pricing
+- Icon alignment
+- Navigation placement
+- Active navigation indicators
+- Product option selectors
+- Selected states
+- Fixed purchase controls
+- Garment preview
+- Progress indicators
+- Customization option cards
+- Bottom safe area
+
+Do not include the physical phone frame, fake status bar,
+decorative mockup background or device hardware shown in the
+reference image.
+
+Reproduce only the actual application interface.
+
+Use the project's real approved product images, logo and
+business content.
+
+Do not replace business information with sample content from
+the reference image.
+
+============================================================
+05. CENTRALIZED MOBILE DESIGN SYSTEM
+============================================================
+
+Create a dedicated, reusable mobile application design system
+compatible with the existing architecture.
+
+Suggested design direction:
+
+Primary forest green:
+#103D30
+
+Midnight forest:
+#0B221A
+
+Champagne gold:
+#B8924A
+
+Warm ivory:
+#F8F5EE
+
+Card surface:
+#FFFCF7
+
+Primary text:
+#121C17
+
+Muted text:
+#5F625B
+
+Soft border:
+#E4D8C5
+
+Reuse existing approved project tokens where equivalent.
+
+Maintain accessible contrast.
+
+Create centralized mobile design tokens for:
+
+- Background colors
+- Text colors
+- Primary buttons
+- Secondary buttons
+- Gold borders
+- Active states
+- Selected states
+- Disabled states
+- Header height
+- Bottom navigation height
+- Safe-area padding
+- Horizontal padding
+- Section spacing
+- Card spacing
+- Card radius
+- Button radius
+- Typography
+- Icon sizes
+- Shadows
+- Overlay opacity
+- Transition duration
+- Z-index layers
+
+Recommended mobile measurements:
+
+Horizontal content padding:
+12–16px.
+
+Section spacing:
+20–32px.
+
+Card gap:
+10–14px.
+
+Card radius:
+10–14px.
+
+Button height:
+46–52px.
+
+Primary touch target:
+Minimum approximately 44x44px.
+
+Header height:
+52–60px excluding safe-area insets.
+
+Bottom navigation:
+64–72px excluding safe-area insets.
+
+Use fluid responsive values where necessary.
+
+Avoid oversized empty areas.
+
+Create a compact, refined, content-focused application layout.
+
+============================================================
+06. REUSABLE MOBILE COMPONENT ARCHITECTURE
+============================================================
+
+Inspect and reuse existing components wherever appropriate.
+
+Create reusable mobile presentation components where necessary.
+
+Suggested architecture:
+
+MobileAppShell
+MobileHeader
+MobilePageHeader
+MobileBottomNavigation
+MobileSearch
+MobileCategoryBar
+MobileHero
+MobileSectionHeader
+MobileProductCard
+MobileFabricCard
+MobileProductGallery
+MobileColorSelector
+MobileSizeSelector
+MobilePriceSummary
+MobileStickyActions
+MobileBottomSheet
+MobileFilterSheet
+MobileCartItem
+MobileCheckoutStep
+MobilePaymentCard
+MobileOrderCard
+MobileStatusTimeline
+MobileDashboardCard
+MobileFormField
+MobileEmptyState
+MobileLoadingState
+MobileToast
+MobileConfirmationDialog
+MobileMeasurementGuide
+
+Adapt names and paths to existing project conventions.
+
+Do not create unnecessary duplicate components.
+
+Do not maintain independent mobile copies of:
+
+- Authentication
+- Product data
+- Shopping cart state
+- Payment logic
+- Order processing
+- Inventory
+- Database repositories
+- Measurement validation
+- Translation dictionaries
+
+Only the presentation layer should be mobile-specific.
+
+Avoid unnecessary duplicate DOM rendering and API requests.
+
+============================================================
+07. MOBILE APPLICATION HEADER
+============================================================
+
+Recreate the compact header style from the first reference screen.
+
+Homepage header:
+
+- Warm ivory background
+- Approved compact brand logo on the left
+- Properly cropped SVG logo where available
+- Search action on the right
+- Notification icon where supported
+- Optional compact language switch
+- Thin subtle bottom separation
+
+The header must look clean and premium.
+
+Avoid oversized titles.
+
+Avoid displaying desktop menu items inside the mobile header.
+
+Do not overcrowd the header.
+
+Internal page header:
+
+- Back arrow on the left
+- Centered page title
+- Relevant contextual actions on the right
+
+Examples:
+
+Product details:
+Back, product title, share, shopping bag.
+
+Custom tailoring:
+Back, page title, configuration progress.
+
+Shopping bag:
+Back, shopping bag title, item count.
+
+Account:
+Profile title and settings.
+
+Order details:
+Back, order title, relevant actions.
+
+Use consistent positioning across every page.
+
+Preserve search, account, language and navigation access.
+
+Support safe-area-inset-top where appropriate.
+
+============================================================
+08. MOBILE BOTTOM NAVIGATION
+============================================================
+
+Use the first reference screen as the primary visual standard.
+
+Create a professional fixed bottom navigation.
+
+Exactly five main destinations:
+
+1. Home
+2. Readymade
+3. Tailoring
+4. Bag
+5. Account
+
+Bengali labels:
+
+- হোম
+- রেডিমেড
+- টেইলারিং
+- ব্যাগ
+- প্রোফাইল
+
+English labels:
+
+- Home
+- Readymade
+- Tailoring
+- Bag
+- Profile
+
+Use the existing project routes.
+
+Design:
+
+- Warm ivory surface
+- Clean thin icons
+- Dark forest active state
+- Subtle active indicator
+- Five equal columns
+- Centered icons
+- Centered labels
+- Consistent icon sizing
+- Proper shopping bag badge
+- Thin top border
+- Minimal elevation
+
+Use an appropriate grid structure:
+
+grid-template-columns: repeat(5, minmax(0, 1fr));
+
+Requirements:
+
+- All five items visible simultaneously.
+- No horizontal scrolling.
+- No overlapping icons.
+- No clipped Bengali text.
+- No broken columns.
+- No oversized raised middle button.
+- No competing bottom bars.
+- Same visual proportions as the approved reference.
+- Dynamic shopping bag count.
+- Correct nested-route active states.
+- Safe-area support.
+- Keyboard accessibility.
+- Accessible labels.
+- aria-current where applicable.
+
+Reserve accurate content spacing for the fixed navigation.
+
+Do not cover product cards, footer content or form fields.
+
+============================================================
+09. CONTEXTUAL BOTTOM ACTION SYSTEM
+============================================================
+
+The mobile application must use one centralized bottom action
+strategy.
+
+Homepage:
+Five-item primary navigation.
+
+Readymade collection:
+Five-item primary navigation.
+
+Fabric collection:
+Five-item primary navigation.
+
+Product details:
+Replace primary navigation with shopping bag and Buy Now actions.
+
+Custom tailoring:
+Replace primary navigation with current price and Next Step.
+
+Shopping Bag:
+Replace primary navigation with order total and Checkout.
+
+Checkout:
+Replace primary navigation with payable total and Continue.
+
+Payment:
+Replace primary navigation with payment confirmation action.
+
+Measurement:
+Replace primary navigation with Back and Continue actions.
+
+Login:
+Use a minimal authentication layout.
+
+Full-screen bottom sheets:
+Temporarily hide or disable background navigation.
+
+Employee and admin dashboards:
+Use appropriate role-specific navigation.
+
+Never stack multiple fixed action bars.
+
+Ensure the bottom action area adapts to:
+
+- Device safe area
+- Virtual keyboard
+- Browser viewport changes
+- Installed PWA
+- Portrait mode
+- Landscape mode
+- Accessibility text scaling
+
+============================================================
+10. MOBILE HOMEPAGE — MATCH REFERENCE SCREEN 01
+============================================================
+
+Transform the existing mobile homepage to closely match the first
+approved reference screen.
+
+Required layout order:
+
+A. COMPACT BRAND HEADER
+
+Display the existing brand logo and essential actions.
+
+B. FULL-WIDTH HERO BANNER
+
+Use existing approved tailoring photography.
+
+Create an immersive mobile hero.
+
+Requirements:
+
+- Full-width banner
+- No unnecessary horizontal margins
+- Appropriate portrait or landscape mobile cropping
+- Garment/model positioned intelligently
+- Clear text area
+- Premium Bengali heading
+- Supporting text only where useful
+- Forest-green CTA
+- Subtle gold accents
+- Carousel pagination indicators where slides exist
+- Swipe navigation
+- Accessible controls
+
+Preserve the existing approved desktop hero.
+
+Do not distort existing photography.
+
+Do not introduce unapproved product or promotional claims.
+
+C. TWO PRIMARY SERVICE CARDS
+
+Directly beneath the hero display:
+
+Left:
+Readymade
+
+Right:
+Custom Tailoring
+
+Bengali:
+
+রেডিমেড
+পোশাক বানান
+
+Use:
+
+- Two equal columns
+- Elegant shirt and scissors icons
+- Ivory card background
+- Thin champagne-gold border
+- Centered label
+- Consistent height
+- Comfortable touch targets
+
+These must be the most prominent shopping-flow entry points.
+
+D. NEW COLLECTION
+
+Create a compact mobile section heading.
+
+Bengali:
+নতুন সংগ্রহ
+
+Include a right arrow or View All action.
+
+Display real existing product records in a premium two-column grid.
+
+E. REMAINING HOMEPAGE SECTIONS
+
+Transform existing:
+
+- Clothing categories
+- Selected designs
+- Fabric collection
+- How to order
+- Why Bashundhara
+- Organization profile
+- Branch information
+- CTA
+- FAQ
+- Footer
+
+into compact, purpose-built mobile application sections.
+
+Preserve existing content and functionality.
+
+Use suitable carousels, compact cards, expandable content and
+horizontal category rows where appropriate.
+
+Do not remove important business content.
+
+F. BOTTOM NAVIGATION
+
+Implement the approved five-tab bottom navigation.
+
+The first mobile viewport must immediately communicate the luxury
+fashion brand and both shopping options.
+
+============================================================
+11. READMEADE COLLECTION MOBILE PAGE
+============================================================
+
+Create a professional mobile product discovery experience.
+
+Layout:
+
+- Compact application header
+- Search field
+- Swipeable category navigation
+- Result count
+- Sort action
+- Filter action
+- Active filter chips
+- Two-column product collection
+- Bottom navigation
+
+Product card requirements:
+
+- Consistent image ratio
+- Premium product photography
+- Subtle rounded corners
+- Product title
+- BDT price
+- Optional real discount information
+- Available colors where supported
+- Favorite action where implemented
+- Out-of-stock state
+- Accessible product navigation
+
+Keep cards clean and image-focused.
+
+Avoid large desktop-style descriptions.
+
+Support:
+
+- Search
+- Category filters
+- Price filters
+- Size filters
+- Color filters
+- Sorting
+- Clear filters
+- Quick view
+- Existing pagination
+
+Use mobile bottom sheets for filters and sorting.
+
+Maintain all existing product and variant relationships.
+
+Ensure all available products remain discoverable.
+
+============================================================
+12. PRODUCT DETAILS — MATCH REFERENCE SCREEN 02
+============================================================
+
+Closely reproduce the second approved reference screen.
+
+Layout:
+
+A. COMPACT PAGE HEADER
+
+- Back arrow
+- Centered product title
+- Share action
+- Bag action
+
+B. LARGE PRODUCT PHOTOGRAPHY
+
+- Full-width product gallery
+- Mobile swipe support
+- Correct image proportions
+- Touch-friendly pagination
+- Image zoom
+- Fullscreen preview
+- Appropriate image loading behavior
+
+The product image should dominate the upper portion of the screen.
+
+C. PRODUCT INFORMATION
+
+Display:
+
+- Product name
+- Price
+- Relevant product information
+- Stock availability
+- Product code where appropriate
+
+D. COLOR SELECTION
+
+Bengali:
+
+রং বাছুন
+
+Use circular interactive swatches matching the reference.
+
+- Selected color has a refined visible border.
+- Image gallery changes when corresponding photography exists.
+- Color name remains accessible.
+- Unavailable colors are clearly indicated.
+
+E. SIZE SELECTION
+
+Bengali:
+
+সাইজ বাছুন
+
+Display selectable size cards:
+
+M
+L
+XL
+XXL
+XXXL
+
+Use actual available sizes.
+
+Selected size:
+
+- Forest-green background
+- Ivory text
+
+Unselected size:
+
+- Ivory background
+- Subtle border
+
+Unavailable sizes:
+
+- Clearly disabled
+- Accessible state
+
+Include size guide.
+
+F. ADDITIONAL PRODUCT INFORMATION
+
+Use refined expandable accordions for existing:
+
+- Product description
+- Fabric information
+- Care instructions
+- Delivery
+- Size guide
+- Return policy where available
+
+G. RELATED PRODUCTS
+
+Use compact mobile shopping cards.
+
+H. FIXED PURCHASE ACTIONS
+
+Match reference:
+
+- Smaller shopping bag action on the left
+- Large forest-green Buy Now button on the right
+
+Bengali:
+
+এখনই কিনুন
+
+Preserve existing Add to Cart and Buy Now functionality.
+
+Prevent checkout without valid variant selection.
+
+============================================================
+13. FABRIC COLLECTION MOBILE PAGE
+============================================================
+
+Create a luxury mobile fabric discovery experience.
+
+Include:
+
+- Compact header
+- Search
+- Country filters
+- Fabric type filters
+- Price filtering
+- Fabric color filtering
+- Two-column fabric grid
+
+Fabric cards should display:
+
+- Actual fabric photography
+- Fabric name
+- Price per applicable unit
+- Country of origin
+- Available colors
+- Stock availability
+
+Provide a premium tactile textile presentation.
+
+Use texture zoom.
+
+Ensure fabric cards remain readable at 320px.
+
+Do not fabricate fabric specifications.
+
+============================================================
+14. FABRIC DETAILS MOBILE PAGE
+============================================================
+
+Create an image-focused detail screen similar to the approved
+product details reference.
+
+Include:
+
+- Large texture gallery
+- Pinch or fullscreen zoom where supported
+- Fabric name
+- Price
+- Country of origin
+- Composition
+- GSM
+- Width
+- Available shades
+- Availability
+- Compatible garments
+- Relevant fabric specifications
+
+Bottom action:
+
+Bengali:
+এই কাপড় দিয়ে বানান
+
+English:
+Customize with this Fabric
+
+Preselect the correct fabric in the existing custom tailoring flow.
+
+Preserve all existing compatibility rules.
+
+============================================================
+15. CUSTOM TAILORING — MATCH REFERENCE SCREEN 03
+============================================================
+
+Transform the entire custom tailoring experience into a premium
+mobile garment configurator.
+
+Closely reproduce the third approved reference screen.
+
+Maintain the existing seven-step workflow:
+
+1. Fabric country
+2. Fabric and shade
+3. Garment selection
+4. Design customization
+5. Measurements
+6. Review
+7. Checkout
+
+Design:
+
+- Compact header
+- Clear page title
+- Back navigation
+- Thin champagne-gold progress indicator
+- Visible current step count
+- Large garment preview
+- Clear selection cards
+- Live price
+- Sticky next-step button
+
+Do not display seven oversized desktop steps across a narrow
+mobile screen.
+
+Use a compact progress indicator and current-step description.
+
+============================================================
+16. CUSTOM TAILORING STEP 01 — COUNTRY
+============================================================
+
+Create a mobile-friendly country selection screen.
+
+Display:
+
+- Available country cards
+- Country identification
+- Relevant fabric preview
+- Existing available fabric count
+- Selected state
+- Continue button
+
+Use a two-column grid where possible.
+
+After country selection, show only applicable fabrics.
+
+Maintain clear selection feedback.
+
+============================================================
+17. CUSTOM TAILORING STEP 02 — FABRIC
+============================================================
+
+Create a fabric selection screen with:
+
+- Selected country
+- Fabric photography
+- Texture zoom
+- Color shade selector
+- Price
+- Composition
+- Width
+- Availability
+
+Use interactive image-focused cards.
+
+Display the selected fabric clearly.
+
+Update the price summary when the selection changes.
+
+============================================================
+18. CUSTOM TAILORING STEP 03 — GARMENT
+============================================================
+
+Display compatible garment options with visual cards.
+
+Include existing garments such as:
+
+- Panjabi
+- Jubba
+- Koti
+- Shirt
+- Pant
+- Suit
+- Sherwani
+
+Use actual existing compatibility data.
+
+Display:
+
+- Garment illustration
+- Garment name
+- Applicable tailoring charge
+- Selected state
+
+Do not allow incompatible garment selection.
+
+============================================================
+19. CUSTOM TAILORING STEP 04 — VISUAL CUSTOMIZATION
+============================================================
+
+This screen must closely match the third approved reference image.
+
+At the top:
+
+- Compact application header
+- Progress line
+- Current step number
+
+Below:
+
+- Large centered interactive garment preview
+- Warm ivory background
+- Sufficient breathing room
+- Accurate selected garment colors
+- Existing SVG garment illustration
+
+Below the garment preview:
+
+Show visual customization options.
+
+Examples:
+
+- Collar
+- Buttons
+- Sleeve
+- Pocket
+- Cuff
+- Embroidery
+- Fit
+- Length
+
+Each option group should display:
+
+- Clearly readable Bengali heading
+- Two or three visual option cards per row
+- Actual existing illustration
+- Option label
+- Additional price where applicable
+- Thin border
+- Selected forest-green border
+- Selected check icon
+
+The garment preview should update immediately when supported
+configuration options change.
+
+Example Bengali headings:
+
+কলার বাছুন
+বোতাম বাছুন
+হাতা বাছুন
+পকেট বাছুন
+এমব্রয়ডারি বাছুন
+
+Preserve compatibility restrictions.
+
+Do not introduce unsupported garment configurations.
+
+Fixed bottom action bar:
+
+Left:
+Current estimated or confirmed total.
+
+Right:
+পরবর্তী ধাপ →
+
+Maintain accurate existing commercial calculations.
+
+============================================================
+20. CUSTOM TAILORING STEP 05 — MEASUREMENTS
+============================================================
+
+Create a mobile measurement experience that feels simple,
+guided and comfortable.
+
+Display three measurement method cards:
+
+- নতুন মাপ দিন
+- সংরক্ষিত মাপ
+- শোরুমে মাপ দিন
+
+Use the existing approved measurement methods.
+
+For new measurements:
+
+- Visual measuring instructions
+- Relevant garment illustration
+- Clear field labels
+- Inch and centimeter toggle
+- Numeric keyboard
+- Comfortable input height
+- Required-field indicators
+- Inline validation
+- Progress feedback
+- Expandable measuring guide
+
+Group related measurements logically.
+
+Prevent the mobile keyboard from covering the active input.
+
+Ensure selected units remain visible.
+
+Preserve existing measurement precision and privacy safeguards.
+
+Use existing synthetic demo data rules.
+
+============================================================
+21. CUSTOM TAILORING STEP 06 — REVIEW
+============================================================
+
+Create a clear mobile order review.
+
+Display:
+
+- Garment preview
+- Selected country
+- Selected fabric
+- Selected color
+- Garment type
+- Design selections
+- Measurement method
+- Fabric requirements
+- Tailoring charge
+- Additional charges
+- Discounts
+- Delivery charges
+- Estimated or verified total
+
+Use compact information groups with Edit actions.
+
+Allow direct return to the corresponding configuration step.
+
+Preserve all valid selections.
+
+Provide a fixed Continue to Checkout action.
+
+============================================================
+22. SHOPPING BAG MOBILE EXPERIENCE
+============================================================
+
+Create an app-style mobile shopping bag.
+
+Layout:
+
+- Compact back header
+- Shopping bag title
+- Item count
+- Product list
+- Coupon input
+- Price breakdown
+- Fixed checkout action
+
+Each product item should display:
+
+- Thumbnail
+- Product name
+- Selected color
+- Selected size
+- Quantity controls
+- Price
+- Edit option
+- Remove option
+
+For custom garments show the relevant configuration summary.
+
+Do not display unnecessary desktop table columns.
+
+Use swipe actions only when accessible alternatives exist.
+
+Preserve existing shopping bag state.
+
+Show an elegant empty bag screen when no items exist.
+
+============================================================
+23. MOBILE CHECKOUT
+============================================================
+
+Design a professional single-column checkout.
+
+Use existing checkout requirements.
+
+Organize information into:
+
+- Customer information
+- Delivery information
+- Delivery method
+- Order summary
+- Coupon and discounts
+- Payment method
+- Final confirmation
+
+Use expandable sections where appropriate.
+
+Ensure:
+
+- Minimal unnecessary typing
+- Proper keyboard types
+- Clear required fields
+- Preserved form values
+- Inline validation
+- Responsive address controls
+- Clear total
+- Sticky primary action
+
+Do not allow a purchase to bypass mandatory payment requirements.
+
+============================================================
+24. MOBILE PAYMENT PAGE
+============================================================
+
+Use a premium mobile payment selection interface.
+
+Preserve all existing payment methods:
+
+- SSLCOMMERZ
+- Direct Bank Transfer
+- bKash
+- Nagad
+- Rocket
+- Upay
+- Cash
+
+Present payment providers as accessible selectable cards.
+
+For QR-based methods where implemented:
+
+- Provider logo
+- Selected provider name
+- Payable amount
+- Large QR code
+- Download QR
+- Enlarge QR
+- Transaction reference
+- Payment instructions
+- Submit button
+
+Preserve demonstration mode.
+
+Do not activate real payment APIs.
+
+Do not expose sensitive payment credentials.
+
+Ensure the mobile keyboard never covers the submit action.
+
+============================================================
+25. ORDER CONFIRMATION AND TRACKING
+============================================================
+
+Create a polished order confirmation screen.
+
+Display:
+
+- Confirmation icon
+- Success message
+- Order number
+- Payment status
+- Total
+- Delivery information
+- View Order
+- View Receipt
+- Continue Shopping
+
+Clearly identify demo orders.
+
+Create an elegant vertical order tracking timeline.
+
+Preserve existing applicable production stages:
+
+- Measurement pending
+- Confirmed
+- Cutting
+- Stitching
+- Quality check
+- Ready
+- Shipped
+- Delivered
+
+Readymade orders must show only relevant stages.
+
+Use clear icons, timestamps and current-status highlighting.
+
+============================================================
+26. MOBILE LOGIN AND REGISTRATION
+============================================================
+
+Preserve the previously approved minimal role-based login.
+
+Create a compact native-app-style login screen.
+
+Include:
+
+- Approved cropped logo
+- Language switch
+- Customer tab
+- Employee tab
+- Admin tab
+- Active login form
+- Relevant assistance links
+- Primary sign-in button
+
+Customer login must remain the default.
+
+Do not display multiple forms simultaneously.
+
+Avoid:
+
+- Large banners
+- Marketing paragraphs
+- Unnecessary images
+- Excessive whitespace
+- Competing navigation
+
+Use appropriately sized mobile fields.
+
+Preserve:
+
+- Authentication APIs
+- Session management
+- Role-based permissions
+- Registration policies
+- Existing verification workflows
+
+============================================================
+27. CUSTOMER DASHBOARD MOBILE REDESIGN
+============================================================
+
+Transform the customer dashboard into a modern shopping
+application account screen.
+
+Include existing features through an organized layout.
+
+Top section:
+
+- Customer avatar or initials
+- Customer name
+- Account identification
+- Edit profile action
+
+Order summary:
+
+- Total orders
+- Pending orders
+- Processing orders
+- Completed orders
+
+Quick actions:
+
+- My Orders
+- Order Tracking
+- My Measurements
+- Payment History
+- Invoices
+- Saved Addresses
+- Account Settings
+- App Installation
+- Language Settings
+- Logout
+
+Use elegant icon-based list rows.
+
+Use a compact recent-order section.
+
+Preserve customer-specific information isolation.
+
+Connect all statistics to actual existing data.
+
+Do not hardcode dashboard values.
+
+============================================================
+28. ADMIN DASHBOARD MOBILE REDESIGN
+============================================================
+
+Create a dedicated mobile business management experience.
+
+Preserve every existing administrative function.
+
+Include where implemented:
+
+- Dashboard overview
+- Total sales
+- Simulated collections
+- Orders
+- Customers
+- Inventory
+- Products
+- Fabrics
+- Categories
+- Variants
+- Pricing
+- Discounts
+- Employees
+- Measurement approvals
+- Production management
+- Reports
+- Demo data management
+- Website settings
+
+Use:
+
+- Compact KPI cards
+- Two-column summary grid
+- Searchable records
+- Filter bottom sheets
+- Mobile detail cards
+- Expandable record information
+- Contextual action menus
+- Fullscreen edit forms
+- Appropriate mobile navigation
+
+Convert wide operational tables into readable mobile record cards
+where appropriate.
+
+Preserve accessible table views when detailed comparison is needed.
+
+Do not remove operational fields or permissions.
+
+============================================================
+29. EMPLOYEE DASHBOARD MOBILE REDESIGN
+============================================================
+
+Create a mobile work management experience.
+
+Include existing:
+
+- Assigned work
+- Pending tasks
+- Active tasks
+- Completed tasks
+- Order details
+- Measurement recording
+- Production updates
+- Relevant work history
+
+Use:
+
+- Work queue cards
+- Status filters
+- Priority indicators
+- Order reference
+- Assignment information
+- Progress timeline
+- Touch-friendly action buttons
+- Mobile confirmation dialogs
+
+Ensure employees can comfortably update permitted work from
+a smartphone.
+
+Preserve role restrictions.
+
+============================================================
+30. MOBILE INVOICE AND RECEIPT
+============================================================
+
+Create a mobile-friendly invoice preview.
+
+Use:
+
+- Compact brand header
+- Order number
+- Customer summary
+- Payment information
+- Itemized breakdown
+- Total amount
+- Invoice status
+- Print
+- Download
+
+Ensure receipt content fits the screen.
+
+Preserve separate print and PDF layouts.
+
+Do not create horizontal viewport overflow.
+
+Maintain Bengali Unicode support.
+
+Preserve demo document identification.
+
+============================================================
+31. OTHER PUBLIC PAGES
+============================================================
+
+Create custom mobile layouts for every remaining existing page.
+
+ABOUT:
+
+- Compact brand header
+- Editorial photography
+- Brand story
+- Relevant information sections
+- Existing company information
+
+CONTACT:
+
+- Branch cards
+- Phone actions
+- Address information
+- Directions where supported
+- Existing contact form
+
+GALLERY:
+
+- Responsive image grid
+- Touch-enabled fullscreen gallery
+- Swipe navigation
+- Zoom
+- Close control
+
+FAQ:
+
+- Compact accordion
+- Clear question typography
+- Smooth expansion
+- Accessible controls
+
+PRICING:
+
+- Mobile-friendly pricing cards
+- Garment grouping
+- Clear amounts
+- Relevant actions
+
+SEARCH:
+
+- Dedicated mobile search experience
+- Clear results
+- Search suggestions where supported
+- Empty state
+
+POLICY AND INFORMATION PAGES:
+
+- Comfortable reading width
+- Clear headings
+- Proper spacing
+- Expandable sections where appropriate
+
+INSTALLATION PAGE:
+
+- Application logo
+- Platform-specific instructions
+- Install action
+- Existing PWA functionality
+
+OFFLINE PAGE:
+
+- Compact branded illustration
+- Network status
+- Retry action
+- Available offline content
+
+404 AND ERROR PAGES:
+
+- Clear localized explanation
+- Retry or return-home action
+- Consistent application branding
+
+Apply the same principle to all additional discovered routes.
+
+============================================================
+32. MOBILE FOOTER
+============================================================
+
+Replace oversized desktop-style footer presentation on mobile
+with a compact application-friendly footer.
+
+Organize existing content into:
+
+- Brand information
+- Contact
+- Branches
+- Useful links
+- Policies
+- Social media
+- Language
+- Copyright
+
+Use expandable groups where appropriate.
+
+Preserve all required links and business information.
+
+Ensure the last footer content remains above the bottom navigation.
+
+Do not display a large desktop footer on transactional screens
+where it interferes with checkout.
+
+Keep legal and support links accessible.
+
+============================================================
+33. MOBILE MODALS AND BOTTOM SHEETS
+============================================================
+
+Convert suitable desktop popups into mobile-native presentation.
+
+Use bottom sheets for:
+
+- Filters
+- Sorting
+- Select options
+- Payment method selection
+- Quick product previews
+- Size guides
+- Confirmation actions
+- Address selection
+- Language selection
+
+Use fullscreen dialogs for:
+
+- Complex forms
+- Detailed order information
+- Image galleries
+- Measurement guides
+- Administrative editing
+
+Requirements:
+
+- Safe-area support
+- Internal scrolling
+- Visible close control
+- Accessible focus management
+- Background scroll locking
+- Proper back-button behavior
+- Smooth entry and exit
+- No clipped controls
+- No overlapping navigation
+- Proper keyboard handling
+
+Preserve desktop modal behavior.
+
+============================================================
+34. MOBILE FORMS AND INPUT SYSTEM
+============================================================
+
+Review every form in the project.
+
+Create a consistent mobile form experience.
+
+Verify:
+
+- Input height
+- Font size
+- Placeholder visibility
+- Required indicators
+- Labels
+- Numeric keyboard
+- Email keyboard
+- Telephone keyboard
+- Autofill
+- Password visibility
+- Validation messages
+- Helper text
+- Focus states
+- Disabled states
+- Loading states
+- Error recovery
+
+Prefer readable 16px mobile input text where appropriate.
+
+Prevent browser zoom-related layout problems.
+
+Avoid multiple narrow fields in a single row on small screens.
+
+Preserve the existing custom dropdown and date selection
+conventions.
+
+============================================================
+35. MOBILE TYPOGRAPHY SYSTEM
+============================================================
+
+Match the reference image's Bengali-first visual quality.
+
+Recommended typography:
+
+Mobile page title:
+20–24px.
+
+Section title:
+20–24px.
+
+Product detail title:
+22–26px.
+
+Product card title:
+14–16px.
+
+Body:
+14–16px.
+
+Price:
+16–22px.
+
+Button:
+15–17px.
+
+Navigation labels:
+12–13px.
+
+Adjust based on actual font metrics and reference proportions.
+
+Use appropriate Bengali-capable fonts.
+
+Maintain sufficient line height.
+
+Prevent clipped Bengali characters.
+
+Avoid excessive Bengali letter spacing.
+
+Preserve English typography.
+
+Remove inconsistent and unnecessarily tiny text.
+
+Ensure important amounts, sizes and product names remain readable.
+
+============================================================
+36. COMPLETE BILINGUAL EXPERIENCE
+============================================================
+
+Bengali remains the default language.
+
+Preserve English selection.
+
+Verify every new mobile component supports both languages.
+
+Translate:
+
+- Navigation
+- Headers
+- Product cards
+- Buttons
+- Forms
+- Payment instructions
+- Dashboard labels
+- Status indicators
+- Error messages
+- Notifications
+- Loading states
+- Empty states
+- Measurement instructions
+- Order tracking
+- Bottom sheets
+- Accessibility labels
+
+Preserve the selected language after:
+
+- Refresh
+- Navigation
+- Login
+- Logout where applicable
+- PWA launch
+- Cart updates
+- Checkout transitions
+
+Do not reset shopping or tailoring selections when switching language.
+
+Avoid mixed-language interface text.
+
+Preserve approved brand names, SKUs and identifiers.
+
+============================================================
+37. NATIVE APPLICATION INTERACTIONS
+============================================================
+
+Implement refined mobile interactions.
+
+Include where appropriate:
+
+- Touch feedback
+- Pressed states
+- Swipeable product photography
+- Bottom-sheet transitions
+- Animated selection indicators
+- Smooth accordion transitions
+- Contextual loading states
+- Branded loading indicators
+- Success messages
+- Error messages
+- Toast notifications
+- Back navigation
+- Scroll restoration
+- Quantity controls
+- Subtle image transitions
+
+Keep interaction effects lightweight.
+
+Use approximately 150–250ms transitions where suitable.
+
+Avoid excessive animations.
+
+Avoid expensive blur effects on lower-powered devices.
+
+Respect prefers-reduced-motion.
+
+Do not rely on hover-only behavior.
+
+============================================================
+38. MOBILE PWA EXPERIENCE
+============================================================
+
+Preserve all existing PWA features where implemented.
+
+Optimize the mobile presentation for:
+
+- Regular mobile browsers
+- Installed Android PWA
+- Installed iPhone PWA
+- Standalone display mode
+- Browser address-bar resizing
+- Device notches
+- Safe-area insets
+- Gesture navigation
+- Portrait and landscape orientation
+
+Verify:
+
+- Application icons
+- Manifest
+- Startup behavior
+- Offline screen
+- Service worker
+- Update notifications
+- Existing application shortcuts
+- Cache updates
+- Installation interface
+- Mobile navigation
+
+Do not create fake operating-system controls.
+
+Do not add a fake status bar.
+
+Do not disable native browser zoom globally.
+
+Ensure the installed PWA feels like the approved reference.
+
+============================================================
+39. PERFORMANCE OPTIMIZATION
+============================================================
+
+Mobile performance is critical.
+
+Optimize:
+
+- Initial JavaScript
+- Initial CSS
+- Mobile image sizes
+- Hero loading
+- Product thumbnails
+- Garment preview rendering
+- Font loading
+- Dynamic imports
+- Modal loading
+- Dashboard loading
+- IndexedDB access
+- Repeated component rendering
+- API requests
+- Navigation transitions
+
+Do not load large hidden desktop components unnecessarily on mobile.
+
+Avoid duplicate product API calls from responsive components.
+
+Avoid downloading every image at startup.
+
+Do not introduce unnecessary dependencies.
+
+Preserve approved imagery quality.
+
+Avoid layout shifts.
+
+Maintain existing Phase 12 cleanup requirements.
+
+Do not commit temporary browser screenshots.
+
+============================================================
+40. PRESERVE DATABASE AND BUSINESS FUNCTIONALITY
+============================================================
+
+Preserve the existing browser-local demonstration architecture.
+
+Preserve:
+
+- bashundhara_demo_db
+- Existing 23 stores
+- Original deployment data
+- Existing seed contracts
+- Local demo transactions
+- Inventory movements
+- Cross-tab synchronization
+- Dashboard calculations
+- Automatic 24-hour reset
+- Manual reset
+- Payment simulation
+- Existing authentication APIs
+- Server-side permissions
+- Existing measurement privacy
+
+Do not redesign database architecture during this phase.
+
+Do not clear customer demo records merely because mobile components
+are changed.
+
+Do not introduce Supabase.
+
+Do not introduce another external database.
+
+Do not activate real payments.
+
+============================================================
+41. MOBILE RESPONSIVE TESTING
+============================================================
+
+Test every discovered page at the applicable mobile widths.
+
+Mandatory viewport matrix:
+
+320x568
+360x640
+360x800
+375x667
+375x812
+390x844
+393x852
+412x915
+414x896
+430x932
+480x960
+540x960
+600x1024
+640x960
+720x1280
+767x1024
+
+Also test:
+
+- Short-height devices
+- Landscape orientations
+- Browser zoom
+- Enlarged text
+- Mobile keyboard
+- Installed PWA display mode
+- Device safe areas
+
+Verify desktop preservation at:
+
+768px
+820px
+1024px
+1280px
+1366px
+1440px
+1920px
+2560px
+
+Test both Bengali and English.
+
+Verify zero unintended horizontal overflow.
+
+Verify all controls remain reachable.
+
+Verify no unintended overlap.
+
+Verify mobile navigation stability.
+
+Verify product photography and pricing.
+
+Verify all application states.
+
+============================================================
+42. ACTUAL BROWSER AND VISUAL VERIFICATION
+============================================================
+
+Use Antigravity browser capabilities, Chromium, Playwright or
+compatible browser automation.
+
+Do not rely only on source code inspection.
+
+Open each discovered route.
+
+Inspect the rendered mobile interface.
+
+Compare the following screens visually against the attached
+approved reference:
+
+1. Homepage.
+2. Product details.
+3. Custom tailoring design step.
+
+Check:
+
+- Composition
+- Header proportions
+- Image position
+- Image scale
+- Content hierarchy
+- Typography
+- Button dimensions
+- Card dimensions
+- Color treatment
+- Border treatment
+- Spacing
+- Bottom action area
+- Navigation
+- Overall visual similarity
+
+Iteratively correct mismatches.
+
+Capture before and after screenshots in the ignored temporary
+QA artifact directory.
+
+Do not add screenshots to Git tracking.
+
+Provide screenshots locally for review without permanently
+polluting the repository.
+
+Label emulated testing separately from actual physical device testing.
+
+============================================================
+43. FUNCTIONAL REGRESSION TESTING
+============================================================
+
+Test complete user journeys.
+
+JOURNEY 01 — READMEADE PURCHASE
+
+Homepage
+→ Readymade
+→ Category
+→ Product
+→ Color
+→ Size
+→ Add to Bag
+→ Checkout
+→ Simulated Payment
+→ Confirmation
+→ Customer Dashboard
+→ Invoice
+
+JOURNEY 02 — CUSTOM TAILORING
+
+Homepage
+→ Custom Tailoring
+→ Fabric Country
+→ Fabric
+→ Garment
+→ Design
+→ Measurements
+→ Review
+→ Checkout
+→ Simulated Payment
+→ Order Tracking
+
+JOURNEY 03 — ADMIN MANAGEMENT
+
+Admin Login
+→ Dashboard
+→ Product Management
+→ Order Management
+→ Employee Assignment
+→ Status Update
+
+JOURNEY 04 — EMPLOYEE
+
+Employee Login
+→ Assigned Work
+→ Order Details
+→ Update Status
+→ Customer Tracking
+
+JOURNEY 05 — LANGUAGE
+
+Bengali
+→ English
+→ Refresh
+→ Navigate
+→ Bengali
+→ Verify persistence
+
+JOURNEY 06 — PWA
+
+Application Launch
+→ Navigation
+→ Offline state
+→ Reconnect
+→ Shopping continuation
+
+Use synthetic demo records only.
+
+Do not initiate real payments.
+
+============================================================
+44. QUALITY GATES
+============================================================
+
+Run:
+
+- TypeScript validation
+- Lint
+- Existing automated test suites
+- Browser interaction tests
+- Existing IndexedDB tests
+- Payment simulation tests
+- Translation validation
+- Accessibility checks
+- Responsive overflow checks
+- Asset reference validation
+- Production build
+- Production server verification
+
+Preserve the existing isolated production build configuration.
+
+Verify Phase 09A Vercel deployment data compatibility.
+
+Verify no new regressions.
+
+Do not disable failing tests.
+
+Do not hide content merely to remove overflow.
+
+Do not claim complete verification without evidence.
+
+============================================================
+45. IMPLEMENTATION PHASES
+============================================================
+
+Complete this work progressively.
+
+PHASE 13A:
+Project discovery, route inventory and reference image analysis.
+
+PHASE 13B:
+Shared mobile design system, header and navigation.
+
+PHASE 13C:
+Homepage matching approved reference screen 01.
+
+PHASE 13D:
+Readymade catalog and product details matching screen 02.
+
+PHASE 13E:
+Fabric collection and fabric details.
+
+PHASE 13F:
+Complete seven-step custom tailoring matching screen 03.
+
+PHASE 13G:
+Shopping bag, checkout, QR payment and confirmation.
+
+PHASE 13H:
+Login, registration and account access.
+
+PHASE 13I:
+Complete customer dashboard.
+
+PHASE 13J:
+Complete admin dashboard.
+
+PHASE 13K:
+Complete employee dashboard.
+
+PHASE 13L:
+Remaining public, informational, offline and system pages.
+
+PHASE 13M:
+Mobile interactions, PWA integration and performance.
+
+PHASE 13N:
+Complete responsive and functional regression testing.
+
+PHASE 13O:
+Final reference comparison and delivery report.
+
+Continue automatically between phases.
+
+Maintain a lightweight persistent progress checklist.
+
+Do not stop after completing only the three reference screens.
+
+Do not stop after completing only the homepage.
+
+Do not skip internal pages or dashboards.
+
+If interrupted, resume from the last verified checkpoint.
+
+============================================================
+46. FINAL REPORT
+============================================================
+
+Provide a concise evidence-based final report.
+
+Include:
+
+1. Total existing pages discovered.
+2. Total mobile pages redesigned.
+3. Total remaining pages.
+4. Reusable mobile components created.
+5. Homepage reference similarity findings.
+6. Product details reference similarity findings.
+7. Custom tailoring reference similarity findings.
+8. Bengali and English verification.
+9. Mobile viewport verification.
+10. Desktop visual preservation results.
+11. Mobile bottom navigation results.
+12. Sticky action verification.
+13. Shopping workflow verification.
+14. Payment simulation verification.
+15. IndexedDB preservation results.
+16. PWA verification.
+17. Performance comparison.
+18. TypeScript results.
+19. Automated test results.
+20. Production build results.
+21. Remaining defects.
+22. Unverified platform behavior.
+23. Changed files.
+
+Provide a page-by-page completion matrix.
+
+Do not create unnecessary large documentation or tracked
+screenshot collections.
+
+============================================================
+47. FINAL NON-NEGOTIABLE INSTRUCTIONS
+============================================================
+
+The approved reference image is the primary mobile design direction.
+
+Every existing mobile page must look like part of the same
+professionally designed luxury tailoring application.
+
+Every mobile page must have an intentional, purpose-built layout.
+
+Preserve all existing business functionality.
+
+Preserve approved desktop and tablet designs.
+
+Preserve the existing logo and brand identity.
+
+Preserve real project data and images.
+
+Preserve authentication and RBAC.
+
+Preserve PWA functionality.
+
+Preserve IndexedDB and the 24-hour reset system.
+
+Preserve payment simulation.
+
+Preserve Vercel deployment compatibility.
+
+Do not introduce another database.
+
+Do not activate live payments.
+
+Do not generate unnecessary assets.
+
+Do not commit QA screenshots.
+
+Do not modify unrelated project files.
+
+Do not commit, push or deploy until the mobile design has been
+reviewed and approved.
+
+FINAL GOAL:
+
+When someone opens Bashundhara Fabrics & Tailors on a mobile
+device, the experience should closely resemble the attached
+approved mobile application reference.
+
+The interface should feel intentional, fast, premium, intuitive,
+beautiful and comfortable to operate with one hand.
+
+The entire mobile application must maintain the same design
+quality from the homepage through product discovery, custom
+tailoring, checkout, payment, account management and dashboards.
+
+START NOW.
+
+First analyze the attached reference image, scan the entire
+project, establish the page inventory and implement the shared
+mobile application design system.
+
+Continue through every remaining phase automatically.

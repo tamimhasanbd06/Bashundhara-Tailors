@@ -94,7 +94,7 @@ export function TrackOrderPageSection() {
       {/* ০১ • যাচাই */}
       <form
         onSubmit={(e) => void handleTrack(e)}
-        className="border border-line rounded-[14px] bg-ivory-surface p-6 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
+        className="border border-line rounded-[14px] bg-ivory-surface p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
       >
         <div className="space-y-1">
           <label htmlFor="bt-track-id" className="block text-xs font-medium text-ink-muted">
@@ -159,7 +159,7 @@ export function TrackOrderPageSection() {
       {result && (
         <section
           aria-label="অর্ডারের অগ্রগতি"
-          className="border border-line rounded-[14px] bg-ivory-surface p-6 space-y-5"
+          className="border border-line rounded-[14px] bg-ivory-surface p-4 sm:p-6 space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
             <div>
@@ -172,7 +172,7 @@ export function TrackOrderPageSection() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 text-sm">
             <div>
               <span className="text-ink-muted block text-xs">চাহিদার তারিখ</span>
               <strong className="text-ink">{formatDateBn(result.requestedDate)}</strong>
@@ -181,7 +181,7 @@ export function TrackOrderPageSection() {
               <span className="text-ink-muted block text-xs">সম্ভাব্য তারিখ</span>
               <strong className="text-ink">{formatDateBn(result.promisedDate)}</strong>
             </div>
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <span className="text-ink-muted block text-xs">পোশাক সংখ্যা</span>
               <strong className="text-ink tabular-nums">
                 {toBnDigits(result.pieces.length)}টি
@@ -189,7 +189,7 @@ export function TrackOrderPageSection() {
             </div>
           </div>
 
-          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm bg-white border border-line rounded-[10px] p-4">
+          <dl className="grid grid-cols-3 gap-2 sm:gap-3 text-xs sm:text-sm bg-white border border-line rounded-[10px] p-3 sm:p-4">
             <div>
               <dt className="text-xs text-ink-muted">মোট হিসাব</dt>
               <dd className="font-bold text-ink">

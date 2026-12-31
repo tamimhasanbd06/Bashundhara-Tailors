@@ -23,6 +23,7 @@ import { addToReadymadeCart, setDirectCheckout } from '../../services/commerceCl
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
 import { ShareButton } from '../pwa/ShareButton';
+import { MobileBottomSheet, MobilePageHeader, MobileStickyActions } from '../mobile';
 
 export function ReadymadeDetailSection({ slug }: { slug: string }) {
   const { locale, navigate, showToast } = useApp();
@@ -265,8 +266,26 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
   const stockQty = selectedVariant?.stock_qty ?? 0;
 
   return (
-    <div className="bg-ivory min-h-[75vh] pb-24">
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-4 flex items-center justify-between gap-4">
+    <div className="bg-ivory min-h-[75vh] pb-28 md:pb-24">
+      <MobilePageHeader
+        title={locale === 'en' ? product.name_en : product.name_bn}
+        subtitle={locale === 'en' ? product.category.name_en : product.category.name_bn}
+        onBack={() => navigate('/readymade')}
+        backLabel={t(locale, 'সকল রেডিমেড পোশাক', 'All Readymade Designs')}
+        rightSlot={
+          <ShareButton
+            title={locale === 'en' ? product.name_en : product.name_bn}
+            text={
+              locale === 'en'
+                ? `${product.name_en} — Bashundhara Fabrics & Tailors`
+                : `${product.name_bn} — বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স`
+            }
+            path={`/readymade/${product.slug}`}
+          />
+        }
+      />
+
+      <div className="hidden md:flex max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-4 items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => navigate('/readymade')}
@@ -337,6 +356,19 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
               >
                 <Maximize2 className="w-4 h-4" aria-hidden="true" />
               </button>
+
+              {galleryImages.length > 1 && (
+                <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-[#0b221a]/45 px-2.5 py-1.5 rounded-full" aria-hidden="true">
+                  {galleryImages.map((img, idx) => (
+                    <span
+                      key={img.id}
+                      className={`h-1.5 rounded-full transition-all ${
+                        idx === activeIdx ? 'w-4 bg-[#e5cf9c]' : 'w-1.5 bg-white/60'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-3 overflow-x-auto pb-1">
@@ -420,10 +452,10 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
               </div>
             </div>
 
-            {/* Color Swatches */}
+            {/* Color Swatches — circular on mobile (Screen 02), labeled buttons on md+ */}
             <div>
               <p className="text-sm font-semibold text-ink mb-2.5">
-                {t(locale, 'রঙ:', 'Color:')}{' '}
+                {t(locale, 'রং বাছুন:', 'Color:')}{' '}
                 <span className="font-normal text-ink-muted">
                   {selectedColor
                     ? locale === 'en'
@@ -442,17 +474,17 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
                       onClick={() => handleSelectColor(c.id)}
                       aria-pressed={active}
                       aria-label={locale === 'en' ? c.name_en : c.name_bn}
-                      className={`inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-[10px] border text-sm cursor-pointer transition-all ${
+                      className={`inline-flex items-center justify-center md:justify-start gap-2 w-11 h-11 md:w-auto md:h-auto md:min-h-[44px] md:px-3.5 rounded-full md:rounded-[10px] border-2 md:border text-sm cursor-pointer transition-all ${
                         active
-                          ? 'border-forest bg-forest-soft/60 font-semibold text-ink ring-1 ring-forest'
+                          ? 'border-forest bg-forest-soft/60 font-semibold text-ink ring-2 ring-gold/50 md:ring-1 md:ring-forest'
                           : 'border-line bg-ivory-surface text-ink-muted hover:border-gold-border'
                       }`}
                     >
                       <span
-                        className="w-5 h-5 rounded-full border border-ink/20 shrink-0"
+                        className="w-7 h-7 md:w-5 md:h-5 rounded-full border border-ink/20 shrink-0"
                         style={{ backgroundColor: c.hex }}
                       />
-                      <span>{locale === 'en' ? c.name_en : c.name_bn}</span>
+                      <span className="hidden md:inline">{locale === 'en' ? c.name_en : c.name_bn}</span>
                     </button>
                   );
                 })}
@@ -637,7 +669,7 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {related.map((item) => (
               <article
                 key={item.id}
@@ -679,9 +711,33 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
         </section>
       )}
 
-      {/* Responsive Sticky Purchase Bar (shows when main CTA scrolls out) */}
+      {/* Screen 02 Fixed Mobile Purchase Bar (Bag icon + Buy Now) */}
+      <MobileStickyActions aboveNav>
+        <button
+          type="button"
+          disabled={!canBuy}
+          onClick={handleAddToCart}
+          aria-label={t(locale, 'ব্যাগে যোগ করুন', 'Add to Cart')}
+          className="w-[50px] h-[48px] shrink-0 rounded-[10px] border border-[#103d30] bg-[#fffcf7] text-[#103d30] hover:bg-[#e6eee9] disabled:opacity-45 inline-flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+        >
+          <ShoppingBag className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          disabled={!canBuy}
+          onClick={handleBuyNow}
+          className="flex-1 h-[48px] rounded-[10px] bg-[#103d30] hover:bg-[#09291f] text-[#fffcf7] disabled:opacity-45 text-[15px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-transform"
+        >
+          <span>{t(locale, 'এখনই কিনুন', 'Buy Now')}</span>
+          <span className="text-[12.5px] font-medium text-[#e5cf9c] tabular-nums">
+            · {formatMoneyLocale(selectedVariant?.price_bdt ?? product.base_price_bdt, locale)}
+          </span>
+        </button>
+      </MobileStickyActions>
+
+      {/* Desktop/Tablet Sticky Purchase Bar (shows when main CTA scrolls out) */}
       {showStickyBar && (
-        <div className="fixed bt-sticky-above-nav inset-x-0 z-30 bg-ivory-surface/98 backdrop-blur-md border-t border-gold-border/60 shadow-[0_-4px_20px_-8px_rgba(11,34,26,0.2)] no-print">
+        <div className="hidden md:block fixed bottom-0 inset-x-0 z-30 bg-ivory-surface/98 backdrop-blur-md border-t border-gold-border/60 shadow-[0_-4px_20px_-8px_rgba(11,34,26,0.2)] no-print">
           <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs sm:text-sm font-semibold text-ink truncate">
@@ -700,7 +756,7 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
                 type="button"
                 disabled={!canBuy}
                 onClick={handleAddToCart}
-                className="hidden sm:inline-flex min-h-[42px] px-4 rounded-[10px] border border-forest text-forest hover:bg-forest hover:text-ivory disabled:opacity-45 text-xs font-semibold items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="inline-flex min-h-[42px] px-4 rounded-[10px] border border-forest text-forest hover:bg-forest hover:text-ivory disabled:opacity-45 text-xs font-semibold items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
                 {t(locale, 'ব্যাগে রাখুন', 'Add to Cart')}
@@ -709,7 +765,7 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
                 type="button"
                 disabled={!canBuy}
                 onClick={handleBuyNow}
-                className="min-h-[42px] px-4 sm:px-5 rounded-[10px] bg-midnight hover:bg-forest text-ivory disabled:opacity-45 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="min-h-[42px] px-5 rounded-[10px] bg-midnight hover:bg-forest text-ivory disabled:opacity-45 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Zap className="w-3.5 h-3.5 text-gold-light" aria-hidden="true" />
                 {t(locale, 'এখনই কিনুন', 'Buy Now')}
@@ -771,35 +827,21 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
         </div>
       )}
 
-      {/* Size Guide Modal */}
-      {sizeGuideOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-midnight/65 backdrop-blur-xs flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t(locale, 'সাইজ গাইড', 'Size Guide')}
-          onClick={() => setSizeGuideOpen(false)}
-        >
-          <div
-            className="w-full max-w-xl rounded-[16px] bg-ivory-surface border border-gold-border/60 shadow-2xl p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between gap-4 pb-3 border-b border-line">
-              <h2 className="font-serif text-xl font-semibold text-ink">
-                {locale === 'en'
-                  ? `${product.category.name_en} Size Guide (Inches)`
-                  : `${product.category.name_bn} সাইজ গাইড (ইঞ্চি)`}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setSizeGuideOpen(false)}
-                aria-label={t(locale, 'বন্ধ করুন', 'Close')}
-                className="w-10 h-10 rounded-[10px] border border-line inline-flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="overflow-x-auto mt-4">
+      {/* Size Guide — Mobile Bottom Sheet / Desktop Centered Modal */}
+      <MobileBottomSheet
+        open={sizeGuideOpen}
+        title={
+          locale === 'en'
+            ? `${product.category.name_en} Size Guide (Inches)`
+            : `${product.category.name_bn} সাইজ গাইড (ইঞ্চি)`
+        }
+        onClose={() => setSizeGuideOpen(false)}
+        closeLabel={t(locale, 'বন্ধ করুন', 'Close')}
+        maxWidthClass="sm:max-w-xl"
+      >
+        {sizeGuideOpen && (
+          <div className="overflow-x-auto">
+            {Array.isArray(product.category?.size_guide) && product.category.size_guide.length > 0 ? (
               <table className="w-full text-sm text-left border-collapse">
                 <thead>
                   <tr className="border-b border-line text-ink-muted text-xs">
@@ -822,10 +864,30 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            ) : (
+              <div className="space-y-2 text-sm text-ink-muted leading-relaxed">
+                <p>
+                  {t(
+                    locale,
+                    'এই ক্যাটাগরির জন্য সাধারণ বাংলাদেশি মেন্সওয়্যার সাইজ গাইড অনুসরণ করুন: M (বুক ৪০″), L (বুক ৪২″), XL (বুক ৪৪″), XXL (বুক ৪৬″), XXXL (বুক ৪৮″)।',
+                    'Standard menswear sizing applies: M (40" chest), L (42"), XL (44"), XXL (46"), XXXL (48").',
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSizeGuideOpen(false);
+                    navigate('/measurement-guide');
+                  }}
+                  className="text-sm font-semibold text-forest hover:underline cursor-pointer"
+                >
+                  {t(locale, 'বিস্তারিত মাপের নির্দেশিকা দেখুন →', 'Open full measurement guide →')}
+                </button>
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        )}
+      </MobileBottomSheet>
     </div>
   );
 }

@@ -496,6 +496,88 @@
   .bt-luxury-shimmer {
     animation: btLuxuryShimmer 2.2s var(--ease-luxury) infinite;
   }
+
+  /* Phase 13 — Mobile-only native app sheet & scoped tokens (zero leak to >= 768px) */
+  @keyframes btSheetIn {
+    from {
+      opacity: 0.9;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .bt-sheet-in {
+    animation: btSheetIn 210ms var(--ease-luxury) both;
+  }
+
+  .bt-mobile-scroll-x {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .bt-mobile-scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bt-hero-mobile-scrim {
+    background: linear-gradient(
+      to top,
+      rgba(11, 34, 26, 0.94) 0%,
+      rgba(11, 34, 26, 0.72) 48%,
+      rgba(11, 34, 26, 0.10) 100%
+    );
+  }
+
+  /* Mobile accordion footer groups: remove default disclosure triangle */
+  .bt-footer-disclosure > summary {
+    list-style: none;
+  }
+  .bt-footer-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .bt-footer-disclosure[open] .bt-footer-chevron {
+    transform: rotate(180deg);
+  }
+
+  @media (max-width: 767.98px) {
+    :root {
+      --bt-m-forest: #103d30;
+      --bt-m-midnight: #0b221a;
+      --bt-m-gold: #b8924a;
+      --bt-m-ivory: #f8f5ee;
+      --bt-m-surface: #fffcf7;
+      --bt-m-ink: #121c17;
+      --bt-m-muted: #5f625b;
+      --bt-m-border: #e4d8c5;
+      --bt-m-px: 14px;
+      --bt-m-header-h: 56px;
+      --bt-m-radius-card: 12px;
+      --bt-m-radius-btn: 10px;
+    }
+
+    /* Prevent iOS auto-zoom on form field focus across all mobile inputs */
+    main input[type="text"],
+    main input[type="tel"],
+    main input[type="email"],
+    main input[type="number"],
+    main input[type="password"],
+    main input[type="search"],
+    main textarea {
+      font-size: 16px;
+    }
+
+    /* Smooth horizontal scroll containment for mobile data tables */
+    .bt-table-wrap,
+    main table {
+      max-width: 100%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

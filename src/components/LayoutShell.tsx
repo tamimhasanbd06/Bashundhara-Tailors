@@ -182,8 +182,10 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      {/* উপাদান ০৪ • ফুটার */}
-      <SiteFooter site={site} locale={locale} onNavigate={navigate} />
+      {/* উপাদান ০৪ • ফুটার (মোবাইলে চেকআউট ও কাস্টম ধাপে লুকানো) */}
+      <div className={isTransactionalRoute || bottomNavMode === 'custom_steps' ? 'hidden md:block' : undefined}>
+        <SiteFooter site={site} locale={locale} onNavigate={navigate} />
+      </div>
 
       {/* টোস্ট বার্তা */}
       {toast && (

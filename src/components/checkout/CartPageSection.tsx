@@ -6,6 +6,7 @@ import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
+import { MobilePageHeader, MobileStickyActions } from '../mobile';
 import { computeCartLineTotalMinor, measurementModeLabelBn } from './checkoutHelpers';
 
 /**
@@ -110,22 +111,28 @@ export function CartPageSection() {
   }
 
   return (
-    <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-ink">অর্ডার ব্যাগ</h1>
-          <p className="text-sm text-ink-muted mt-1 tabular-nums">
-            মোট {toBnDigits(cart.length)}টি সারি যোগ করা আছে।
-          </p>
+    <>
+      <MobilePageHeader
+        title="অর্ডার ব্যাগ"
+        subtitle={`${toBnDigits(cart.length)}টি পোশাকের সারি`}
+        onBack={() => navigate('/readymade')}
+      />
+      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-10 pb-24 md:pb-10 space-y-6 md:space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="hidden md:block">
+            <h1 className="font-display text-3xl font-bold text-ink">অর্ডার ব্যাগ</h1>
+            <p className="text-sm text-ink-muted mt-1 tabular-nums">
+              মোট {toBnDigits(cart.length)}টি সারি যোগ করা আছে।
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/custom-order')}
+            className="text-sm font-medium text-forest hover:underline min-h-[44px] cursor-pointer"
+          >
+            + আরেকটি পোশাক যোগ করুন
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => navigate('/custom-order')}
-          className="text-sm font-medium text-forest hover:underline min-h-[44px] cursor-pointer"
-        >
-          + আরেকটি পোশাক যোগ করুন
-        </button>
-      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         {/* ০১ • পোশাকের সারি */}
@@ -252,7 +259,27 @@ export function CartPageSection() {
         </aside>
       </div>
 
-      <DemoNotice />
-    </div>
+        <DemoNotice />
+      </div>
+
+      <MobileStickyActions aboveNav>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[11px] text-ink-muted leading-tight">মোট (ডেলিভারি ছাড়া)</div>
+            <div className="text-base font-bold text-ink tabular-nums truncate">
+              {quote ? <MoneyText minor={quote.totalMinor} /> : '…'}
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={Boolean(quoteError) || !quote}
+            onClick={() => navigate('/checkout')}
+            className="bg-forest hover:bg-forest-hover disabled:opacity-60 text-white font-semibold min-h-[48px] px-5 rounded-[10px] text-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          >
+            চেকআউটে যান →
+          </button>
+        </div>
+      </MobileStickyActions>
+    </>
   );
 }

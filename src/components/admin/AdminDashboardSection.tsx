@@ -293,7 +293,7 @@ export function AdminDashboardSection() {
           {/* সারাংশ ট্যাব */}
           {tab === 'overview' && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div className="bt-card-hover border border-line rounded-[14px] bg-ivory-surface p-5 space-y-1">
                   <div className="text-xs text-ink-muted">মোট বিক্রি (নমুনা)</div>
                   <div className="text-2xl font-bold text-ink">

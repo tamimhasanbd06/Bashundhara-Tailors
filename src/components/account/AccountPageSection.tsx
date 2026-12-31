@@ -341,28 +341,28 @@ export function AccountPageSection() {
           <div id={`account-panel-${tab}`} role="tabpanel" aria-labelledby={`account-tab-${tab}`}>
             {tab === 'summary' && (
               <div className="space-y-8">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="border border-line rounded-[14px] bg-ivory-surface p-5">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                  <div className="border border-line rounded-[14px] bg-ivory-surface p-3.5 sm:p-5">
                     <div className="text-xs text-ink-muted">মোট অর্ডার</div>
-                    <div className="font-display text-3xl font-bold text-ink mt-1 tabular-nums">
+                    <div className="font-display text-2xl sm:text-3xl font-bold text-ink mt-1 tabular-nums">
                       {toBnDigits(summary.totalOrders)}
                     </div>
                   </div>
-                  <div className="border border-line rounded-[14px] bg-ivory-surface p-5">
+                  <div className="border border-line rounded-[14px] bg-ivory-surface p-3.5 sm:p-5">
                     <div className="text-xs text-ink-muted">মোট পোশাক</div>
-                    <div className="font-display text-3xl font-bold text-ink mt-1 tabular-nums">
+                    <div className="font-display text-2xl sm:text-3xl font-bold text-ink mt-1 tabular-nums">
                       {toBnDigits(summary.totalPieces)}
                     </div>
                   </div>
-                  <div className="border border-line rounded-[14px] bg-ivory-surface p-5">
+                  <div className="border border-line rounded-[14px] bg-ivory-surface p-3.5 sm:p-5">
                     <div className="text-xs text-ink-muted">মোট পরিশোধ</div>
-                    <div className="font-display text-2xl font-bold text-forest mt-2">
+                    <div className="font-display text-xl sm:text-2xl font-bold text-forest mt-1.5 sm:mt-2">
                       <MoneyText minor={summary.totalPaidMinor} />
                     </div>
                   </div>
-                  <div className="border border-line rounded-[14px] bg-ivory-surface p-5">
+                  <div className="border border-line rounded-[14px] bg-ivory-surface p-3.5 sm:p-5">
                     <div className="text-xs text-ink-muted">মোট বকেয়া</div>
-                    <div className="font-display text-2xl font-bold text-ink mt-2">
+                    <div className="font-display text-xl sm:text-2xl font-bold text-ink mt-1.5 sm:mt-2">
                       <MoneyText minor={summary.totalDueMinor} />
                     </div>
                   </div>
