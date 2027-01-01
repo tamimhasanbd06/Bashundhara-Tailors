@@ -17,6 +17,7 @@ import {
   isFabricAvailable,
   parseFabricColorQuery,
 } from './fabricsHelpers';
+import { HeritageFabricsBand } from './HeritageFabricsBand';
 
 const FABRIC_COLOR_SELECT_OPTIONS: readonly CustomSelectOption<string>[] = [
   { value: '', labelBn: 'সব রং' },
@@ -284,6 +285,8 @@ export function FabricsPageSection() {
           </div>
         )}
       </section>
+
+      <HeritageFabricsBand />
 
       {/* উপাদান ০২ • খুচরা বিক্রি ও নিজের কাপড়ের নীতি */}
       <section

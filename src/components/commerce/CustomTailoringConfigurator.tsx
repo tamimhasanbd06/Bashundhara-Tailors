@@ -110,51 +110,87 @@ export function CustomTailoringConfigurator() {
         if (!active) return;
         setCatalog(data);
 
-        const draft = getCustomTailoringDraft();
-        if (draft && draft.country_id) {
-          const validCountry = data.countries.find((c) => c.id === draft.country_id);
-          if (validCountry) {
-            setCountryId(validCountry.id);
-            const validFabric = data.fabrics.find(
-              (f) => f.id === draft.fabric_id && f.country_id === validCountry.id,
-            );
-            if (validFabric) {
-              setFabricId(validFabric.id);
-              const validVar =
-                validFabric.variants.find((v) => v.id === draft.fabric_variant_id) ??
-                validFabric.variants[0];
-              if (validVar) setFabricVariantId(validVar.id);
-              const isCompat = data.compat.some(
-                (cm) => cm.fabric_id === validFabric.id && cm.garment_type_id === draft.garment_type_id,
-              );
-              if (isCompat) {
-                setGarmentId(draft.garment_type_id);
-                setOptionSelections(draft.option_selections ?? {});
-                const tpl = data.templates.find((tp) => tp.garment_type_id === draft.garment_type_id);
-                if (draft.measurements_in && Object.keys(draft.measurements_in).length > 0) {
-                  setMeasurementsIn(draft.measurements_in);
-                } else if (tpl) {
-                  const defaults: Record<string, number> = {};
-                  for (const f of tpl.fields) defaults[f.key] = f.default_in;
-                  setMeasurementsIn(defaults);
-                }
-                setMeasurementProfileId(draft.measurement_profile_id);
-                const showroomOk = data.settings?.showroom_measurement_enabled ?? true;
-                if (draft.measurement_method === 'showroom' && showroomOk) {
-                  setMeasurementMethod('showroom');
-                } else if (draft.measurement_method === 'profile') {
-                  setMeasurementMethod('profile');
-                } else {
-                  setMeasurementMethod('new');
-                }
-                setMeasurementConfirmed(Boolean(draft.measurement_confirmed));
-              }
+        const urlParams =
+          typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+        const qpCountry = urlParams?.get('country')?.trim() || '';
+        const qpFabric = urlParams?.get('fabric')?.trim() || '';
+        const qpColor = urlParams?.get('color')?.trim() || '';
+        const qpStep = Number(urlParams?.get('step') || '');
+
+        let preselected = false;
+        if (qpFabric) {
+          const matchedFabric = data.fabrics.find(
+            (f) =>
+              f.id.toLowerCase() === qpFabric.toLowerCase() ||
+              f.code.toLowerCase() === qpFabric.toLowerCase(),
+          );
+          if (matchedFabric) {
+            const matchedCountry =
+              data.countries.find((c) => c.id === matchedFabric.country_id) ??
+              (qpCountry ? data.countries.find((c) => c.id === qpCountry) : undefined);
+            if (matchedCountry) {
+              setCountryId(matchedCountry.id);
+              setFabricId(matchedFabric.id);
+              const matchedVar =
+                (qpColor
+                  ? matchedFabric.variants.find(
+                      (v) => v.id.toLowerCase() === qpColor.toLowerCase() || v.sku.toLowerCase() === qpColor.toLowerCase(),
+                    )
+                  : undefined) ?? matchedFabric.variants[0];
+              if (matchedVar) setFabricVariantId(matchedVar.id);
+              setStep(Number.isFinite(qpStep) && qpStep >= 1 && qpStep <= 6 ? Math.floor(qpStep) : 3);
+              preselected = true;
             }
-            setDraftRestoredBanner(true);
           }
-          setUnit(draft.measurement_unit === 'cm' ? 'cm' : 'in');
-          setQty(Math.max(1, Math.min(10, draft.qty || 1)));
-          setStep(Math.max(1, Math.min(6, draft.step || 1)));
+        }
+
+        if (!preselected) {
+          const draft = getCustomTailoringDraft();
+          if (draft && draft.country_id) {
+            const validCountry = data.countries.find((c) => c.id === draft.country_id);
+            if (validCountry) {
+              setCountryId(validCountry.id);
+              const validFabric = data.fabrics.find(
+                (f) => f.id === draft.fabric_id && f.country_id === validCountry.id,
+              );
+              if (validFabric) {
+                setFabricId(validFabric.id);
+                const validVar =
+                  validFabric.variants.find((v) => v.id === draft.fabric_variant_id) ??
+                  validFabric.variants[0];
+                if (validVar) setFabricVariantId(validVar.id);
+                const isCompat = data.compat.some(
+                  (cm) => cm.fabric_id === validFabric.id && cm.garment_type_id === draft.garment_type_id,
+                );
+                if (isCompat) {
+                  setGarmentId(draft.garment_type_id);
+                  setOptionSelections(draft.option_selections ?? {});
+                  const tpl = data.templates.find((tp) => tp.garment_type_id === draft.garment_type_id);
+                  if (draft.measurements_in && Object.keys(draft.measurements_in).length > 0) {
+                    setMeasurementsIn(draft.measurements_in);
+                  } else if (tpl) {
+                    const defaults: Record<string, number> = {};
+                    for (const f of tpl.fields) defaults[f.key] = f.default_in;
+                    setMeasurementsIn(defaults);
+                  }
+                  setMeasurementProfileId(draft.measurement_profile_id);
+                  const showroomOk = data.settings?.showroom_measurement_enabled ?? true;
+                  if (draft.measurement_method === 'showroom' && showroomOk) {
+                    setMeasurementMethod('showroom');
+                  } else if (draft.measurement_method === 'profile') {
+                    setMeasurementMethod('profile');
+                  } else {
+                    setMeasurementMethod('new');
+                  }
+                  setMeasurementConfirmed(Boolean(draft.measurement_confirmed));
+                }
+              }
+              setDraftRestoredBanner(true);
+            }
+            setUnit(draft.measurement_unit === 'cm' ? 'cm' : 'in');
+            setQty(Math.max(1, Math.min(10, draft.qty || 1)));
+            setStep(Math.max(1, Math.min(6, draft.step || 1)));
+          }
         }
       } catch {
         if (!active) return;
@@ -1238,7 +1274,7 @@ export function CustomTailoringConfigurator() {
                               key={val.id}
                               type="button"
                               onClick={() => handleSelectOptionValue(opt.id, val.id)}
-                              className={`relative text-left p-2 sm:p-3 rounded-[11px] sm:rounded-[12px] border transition-all cursor-pointer flex flex-col gap-1.5 sm:gap-2 ${
+                              className={`relative h-full text-left p-2.5 sm:p-3 rounded-[11px] sm:rounded-[12px] border transition-all cursor-pointer flex flex-col gap-1.5 sm:gap-2 ${
                                 active
                                   ? 'border-forest bg-forest-soft/55 ring-2 ring-forest/30 shadow-[var(--shadow-card)]'
                                   : 'border-line bg-ivory hover:border-gold-border'
@@ -1263,13 +1299,13 @@ export function CustomTailoringConfigurator() {
                               <p className="hidden sm:block text-xs text-ink-muted leading-snug">
                                 {locale === 'en' ? val.description_en : val.description_bn}
                               </p>
-                              <div className="mt-auto pt-0.5 sm:pt-1 flex items-center justify-between text-[10.5px] sm:text-xs tabular-nums">
-                                <span className="font-semibold text-forest">
+                              <div className="mt-auto pt-2 border-t border-line/45 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-0.5 text-[11px] sm:text-xs tabular-nums">
+                                <span className="font-semibold text-forest whitespace-nowrap shrink-0">
                                   {val.extra_price_bdt > 0
                                     ? `+${formatMoneyLocale(val.extra_price_bdt, locale)}`
                                     : t(locale, 'অন্তর্ভুক্ত', 'Included')}
                                 </span>
-                                <span className="hidden sm:inline text-ink-muted">
+                                <span className="hidden sm:inline text-[11px] text-ink-muted whitespace-nowrap shrink-0">
                                   {t(locale, 'সামঞ্জস্যপূর্ণ', 'Compatible')}
                                 </span>
                               </div>
