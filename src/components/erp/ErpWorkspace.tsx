@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   Building2,
@@ -99,6 +99,10 @@ export function ErpWorkspace() {
 
   const [payParty, setPayParty] = useState<'customer' | 'supplier'>('customer');
   const [payInvoice, setPayInvoice] = useState('');
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
+  const payInvoiceRef = useRef(payInvoice);
+  payInvoiceRef.current = payInvoice;
   const [paySupplier, setPaySupplier] = useState('SUP-01');
   const [payAccount, setPayAccount] = useState('BA-01');
   const [payMethod, setPayMethod] = useState('cash');
@@ -132,12 +136,12 @@ export function ErpWorkspace() {
       });
       if (res.status === 401) {
         setData(null);
-        setAuthError(t(locale, 'সার্ভার সেশন সক্রিয় করতে /login থেকে ইমেইল/ফোন ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।', 'Sign in via /login with email/phone and password to unlock live server data.'));
+        setAuthError(t(localeRef.current, 'সার্ভার সেশন সক্রিয় করতে /login থেকে ইমেইল/ফোন ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।', 'Sign in via /login with email/phone and password to unlock live server data.'));
         return;
       }
       if (res.status === 403) {
         setData(null);
-        setAuthError(t(locale, '৪০৩: এই প্যানেল দেখার অনুমতি আপনার নেই।', '403: You do not have permission to access this panel.'));
+        setAuthError(t(localeRef.current, '৪০৩: এই প্যানেল দেখার অনুমতি আপনার নেই।', '403: You do not have permission to access this panel.'));
         return;
       }
       if (!res.ok) {
@@ -146,13 +150,13 @@ export function ErpWorkspace() {
       const json = (await res.json()) as ServerOverviewData;
       setData(json);
       const dueInv = json.invoices.find((i) => i.due_bdt > 0);
-      if (dueInv && !payInvoice) setPayInvoice(dueInv.id);
+      if (dueInv && !payInvoiceRef.current) setPayInvoice(dueInv.id);
     } catch {
-      setAuthError(t(locale, 'সার্ভার থেকে ERP ডেটা লোড করা যায়নি।', 'Failed to load ERP data from server.'));
+      setAuthError(t(localeRef.current, 'সার্ভার থেকে ERP ডেটা লোড করা যায়নি।', 'Failed to load ERP data from server.'));
     } finally {
       setLoading(false);
     }
-  }, [locale, payInvoice]);
+  }, []);
 
   useEffect(() => {
     void loadOverview();

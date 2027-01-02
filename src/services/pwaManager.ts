@@ -11,7 +11,7 @@
  */
 
 export const BT_PWA_CACHE_PREFIX = 'bt-pwa-';
-export const BT_PWA_VERSION = '1.0.0';
+export const BT_PWA_VERSION = '1.1.1';
 
 export interface NotificationPrefs {
   orderUpdates: boolean;

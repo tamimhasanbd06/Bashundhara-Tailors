@@ -11,7 +11,7 @@
  * - User-approved update activation via postMessage({ type: 'SKIP_WAITING' }).
  */
 
-const BT_SW_VERSION = '1.1.0';
+const BT_SW_VERSION = '1.1.1';
 const CACHE_PREFIX = 'bt-pwa-';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${BT_SW_VERSION}`;
 const ASSET_CACHE = `${CACHE_PREFIX}assets-${BT_SW_VERSION}`;
@@ -40,6 +40,8 @@ const PRIVATE_ROUTE_PREFIXES = [
   '/api/erp',
   '/api/commerce/orders',
   '/api/commerce/payments',
+  '/api/commerce/measurements',
+  '/api/commerce/admin',
   '/api/health',
   '/api/me',
   '/login',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -51,7 +51,11 @@ export function ReadymadeCatalogSection({
   const [categories, setCategories] = useState<RmCategory[]>([]);
   const [products, setProducts] = useState<RmProductCardDto[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ bn: string; en: string } | null>(null);
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
 
   const [activeCategory, setActiveCategory] = useState(initialCategory || 'all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -96,13 +100,10 @@ export function ReadymadeCatalogSection({
         setProducts(data.products ?? []);
       } catch {
         if (!active) return;
-        setError(
-          t(
-            locale,
-            'রেডিমেড পোশাক তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।',
-            'Unable to load the readymade collection. Please try again.',
-          ),
-        );
+        setError({
+          bn: 'রেডিমেড পোশাক তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।',
+          en: 'Unable to load the readymade collection. Please try again.',
+        });
       } finally {
         if (active) setLoading(false);
       }
@@ -111,7 +112,7 @@ export function ReadymadeCatalogSection({
     return () => {
       active = false;
     };
-  }, [locale]);
+  }, []);
 
   // Fetch Quick View product detail
   useEffect(() => {
@@ -136,7 +137,9 @@ export function ReadymadeCatalogSection({
       } catch {
         if (!active) return;
         setQuickSlug(null);
-        showToast(t(locale, 'পোশাকের বিস্তারিত পাওয়া যায়নি।', 'Unable to load quick view.'));
+        showToastRef.current(
+          t(localeRef.current, 'পোশাকের বিস্তারিত পাওয়া যায়নি।', 'Unable to load quick view.'),
+        );
       } finally {
         if (active) setQuickLoading(false);
       }
@@ -145,7 +148,7 @@ export function ReadymadeCatalogSection({
     return () => {
       active = false;
     };
-  }, [quickSlug, locale, showToast]);
+  }, [quickSlug]);
 
   // Escape handler for modals
   useEffect(() => {
@@ -747,7 +750,9 @@ export function ReadymadeCatalogSection({
           </div>
         ) : error ? (
           <div className="rounded-[14px] border border-red-200 bg-red-50/70 p-8 text-center">
-            <p className="text-sm text-red-900 font-medium">{error}</p>
+            <p className="text-sm text-red-900 font-medium">
+              {error ? (locale === 'en' ? error.en : error.bn) : null}
+            </p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="rounded-[16px] border border-line bg-ivory-surface p-14 text-center max-w-xl mx-auto">

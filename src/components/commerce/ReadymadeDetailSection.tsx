@@ -31,7 +31,7 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
   const [product, setProduct] = useState<RmProductDetailDto | null>(null);
   const [related, setRelated] = useState<RmProductCardDto[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ bn: string; en: string } | null>(null);
   const [selectedColorId, setSelectedColorId] = useState<string>('');
   const [selectedSizeId, setSelectedSizeId] = useState<string>('');
   const [activeImageUrl, setActiveImageUrl] = useState<string>('');
@@ -82,9 +82,10 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
           .catch(() => {});
       } catch {
         if (!active) return;
-        setError(
-          t(locale, 'পোশাকের তথ্য পাওয়া যায়নি।', 'This readymade design could not be found.'),
-        );
+        setError({
+          bn: 'পোশাকের তথ্য পাওয়া যায়নি।',
+          en: 'This readymade design could not be found.',
+        });
       } finally {
         if (active) setLoading(false);
       }
@@ -93,7 +94,7 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
     return () => {
       active = false;
     };
-  }, [slug, locale]);
+  }, [slug]);
 
   // Show sticky purchase bar when primary CTA scrolls out of view
   useEffect(() => {
@@ -252,7 +253,9 @@ export function ReadymadeDetailSection({ slug }: { slug: string }) {
   if (error || !product) {
     return (
       <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-20 text-center">
-        <p className="text-lg font-medium text-ink">{error}</p>
+        <p className="text-lg font-medium text-ink">
+          {error ? (locale === 'en' ? error.en : error.bn) : null}
+        </p>
         <button
           type="button"
           onClick={() => navigate('/readymade')}

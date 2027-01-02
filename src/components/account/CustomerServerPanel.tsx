@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FileText, Package, RotateCw } from 'lucide-react';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { buildAuthHeaders } from '../../services/serverSession';
@@ -31,6 +31,8 @@ export function CustomerServerPanel() {
   const [data, setData] = useState<CustomerPortalPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
 
   const loadPortal = useCallback(async () => {
     setLoading(true);
@@ -46,16 +48,16 @@ export function CustomerServerPanel() {
       }
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(body.error || t(locale, 'সার্ভার থেকে তথ্য লোড হয়নি।', 'Could not load server portal data.'));
+        setError(body.error || t(localeRef.current, 'সার্ভার থেকে তথ্য লোড হয়নি।', 'Could not load server portal data.'));
         return;
       }
       setData((await res.json()) as CustomerPortalPayload);
     } catch {
-      setError(t(locale, 'নেটওয়ার্ক ত্রুটি। আবার চেষ্টা করুন।', 'Network error. Please retry.'));
+      setError(t(localeRef.current, 'নেটওয়ার্ক ত্রুটি। আবার চেষ্টা করুন।', 'Network error. Please retry.'));
     } finally {
       setLoading(false);
     }
-  }, [locale]);
+  }, []);
 
   useEffect(() => {
     if (session.role === 'customer') {

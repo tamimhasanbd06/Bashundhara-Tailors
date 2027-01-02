@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Lock, Plus, RefreshCw, Ruler, Settings2, Sliders } from 'lucide-react';
 import {
   CommerceOrder,
@@ -87,6 +87,9 @@ export function AdminCommerceTab() {
     Record<string, { min_in: string; max_in: string; default_in: string; required: boolean }>
   >({});
 
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -105,7 +108,7 @@ export function AdminCommerceTab() {
     } catch {
       setError(
         t(
-          locale,
+          localeRef.current,
           'কমার্স ডাটা লোড হয়নি। অনুগ্রহ করে অ্যাডমিন সেশন দিয়ে প্রবেশ করুন।',
           'Unable to load commerce data. Ensure you are signed in as Admin.',
         ),
@@ -113,7 +116,7 @@ export function AdminCommerceTab() {
     } finally {
       setLoading(false);
     }
-  }, [locale]);
+  }, []);
 
   useEffect(() => {
     void load();

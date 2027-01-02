@@ -45,6 +45,10 @@ export function DemoDbProvider({ children }: { children: ReactNode }) {
 
   const mountedRef = useRef(true);
   const refreshingRef = useRef(false);
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
 
   const refreshSnapshot = useCallback(async (): Promise<DemoDashboardSnapshot | null> => {
     if (refreshingRef.current) return null;
@@ -64,7 +68,7 @@ export function DemoDbProvider({ children }: { children: ReactNode }) {
           err instanceof Error
             ? err.message
             : t(
-                locale,
+                localeRef.current,
                 'ব্রাউজার ডেমো ডাটাবেজ চালু করা যায়নি।',
                 'Unable to initialize browser demo database.',
               ),
@@ -75,16 +79,16 @@ export function DemoDbProvider({ children }: { children: ReactNode }) {
     } finally {
       refreshingRef.current = false;
     }
-  }, [locale]);
+  }, []);
 
   const checkCycleAndRefresh = useCallback(
     async (notifyIfExpired = true) => {
       try {
         const res = await ensureDemoCycleReady();
         if (notifyIfExpired && res.wasReset && res.reason === 'expired_24h') {
-          showToast(
+          showToastRef.current(
             t(
-              locale,
+              localeRef.current,
               '২৪ ঘণ্টা পূর্ণ হওয়ায় ডেমো ডাটা স্বয়ংক্রিয়ভাবে রিসেট হয়েছে।',
               'Demo data automatically reset after the 24-hour cycle expired.',
             ),
@@ -98,7 +102,7 @@ export function DemoDbProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [locale, refreshSnapshot, showToast],
+    [refreshSnapshot],
   );
 
   // Initial startup + cross-tab sync subscription
@@ -115,9 +119,9 @@ export function DemoDbProvider({ children }: { children: ReactNode }) {
     const cleanupTabSync = initDemoTabSync();
     const unsubEvents = subscribeDemoEvents((event) => {
       if (event.type === 'DEMO_RESET') {
-        showToast(
+        showToastRef.current(
           t(
-            locale,
+            localeRef.current,
             'ডেমো ডাটা রিসেট হয়ে নতুন ২৪ ঘণ্টার চক্র শুরু হয়েছে।',
             'Demo data reset — a fresh 24-hour cycle has started.',
           ),
@@ -150,16 +154,16 @@ export function DemoDbProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [checkCycleAndRefresh, locale, refreshSnapshot, showToast]);
+  }, [checkCycleAndRefresh, refreshSnapshot]);
 
   // Also check expiration whenever route changes
   useEffect(() => {
     if (!ready) return;
     void ensureDemoCycleReady().then((res) => {
       if (res.wasReset && res.reason === 'expired_24h') {
-        showToast(
+        showToastRef.current(
           t(
-            locale,
+            localeRef.current,
             '২৪ ঘণ্টা পূর্ণ হওয়ায় ডেমো ডাটা স্বয়ংক্রিয়ভাবে রিসেট হয়েছে।',
             'Demo data automatically reset after 24 hours.',
           ),
@@ -167,7 +171,7 @@ export function DemoDbProvider({ children }: { children: ReactNode }) {
         void refreshSnapshot();
       }
     });
-  }, [route.path, ready, locale, refreshSnapshot, showToast]);
+  }, [route.path, ready, refreshSnapshot]);
 
   const triggerManualReset = useCallback(async () => {
     const nextMeta = await executeDemoReset('manual_admin');

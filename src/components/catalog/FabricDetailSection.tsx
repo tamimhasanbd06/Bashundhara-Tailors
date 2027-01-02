@@ -64,7 +64,7 @@ export function FabricDetailSection({ slug }: { slug: string }) {
   const { locale, navigate } = useApp();
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ bn: string; en: string } | null>(null);
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [zoomActive, setZoomActive] = useState(false);
@@ -91,13 +91,10 @@ export function FabricDetailSection({ slug }: { slug: string }) {
         setActiveImageIdx(0);
       } catch {
         if (!active) return;
-        setError(
-          t(
-            locale,
-            'কাপড়ের তথ্য লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
-            'Failed to load fabric details. Please try again.',
-          ),
-        );
+        setError({
+          bn: 'কাপড়ের তথ্য লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
+          en: 'Failed to load fabric details. Please try again.',
+        });
       } finally {
         if (active) setLoading(false);
       }
@@ -106,7 +103,7 @@ export function FabricDetailSection({ slug }: { slug: string }) {
     return () => {
       active = false;
     };
-  }, [slug, locale]);
+  }, [slug]);
 
   // Hide mobile bottom nav when fullscreen lightbox is open
   useEffect(() => {
@@ -220,12 +217,15 @@ export function FabricDetailSection({ slug }: { slug: string }) {
             : t(locale, 'কাপড়টি পাওয়া যায়নি', 'Fabric Not Found')}
         </h1>
         <p className="text-sm text-ink-muted">
-          {error ??
-            t(
-              locale,
-              'আপনার খোঁজা কাপড়টি আমাদের সক্রিয় কাস্টম টেইলারিং সংগ্রহে নেই।',
-              'The requested fabric is not available in our active custom tailoring collection.',
-            )}
+          {error
+            ? locale === 'en'
+              ? error.en
+              : error.bn
+            : t(
+                locale,
+                'আপনার খোঁজা কাপড়টি আমাদের সক্রিয় কাস্টম টেইলারিং সংগ্রহে নেই।',
+                'The requested fabric is not available in our active custom tailoring collection.',
+              )}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link

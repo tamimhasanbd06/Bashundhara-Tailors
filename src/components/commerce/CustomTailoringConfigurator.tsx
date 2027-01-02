@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -75,7 +75,7 @@ export function CustomTailoringConfigurator() {
   const { locale, navigate, session, showToast } = useApp();
   const [catalog, setCatalog] = useState<CatalogPayload | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ bn: string; en: string } | null>(null);
 
   const [step, setStep] = useState(1);
   const [countryId, setCountryId] = useState('');
@@ -95,11 +95,14 @@ export function CustomTailoringConfigurator() {
   const [savedProfiles, setSavedProfiles] = useState<CtMeasurementProfile[]>([]);
   const [zoomFabric, setZoomFabric] = useState<{ url: string; title: string; note: string } | null>(null);
   const [quote, setQuote] = useState<CommerceQuoteResponse | null>(null);
-  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [quoteError, setQuoteError] = useState<{ bn: string; en: string } | string | null>(null);
   const [quoting, setQuoting] = useState(false);
+  const initializedRef = useRef(false);
 
-  // Load catalog + restore draft safely
+  // Load catalog + restore draft strictly once (never reset on BN <-> EN switch)
   useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
     let active = true;
     const load = async () => {
       setLoading(true);
@@ -194,13 +197,10 @@ export function CustomTailoringConfigurator() {
         }
       } catch {
         if (!active) return;
-        setError(
-          t(
-            locale,
-            'কাস্টম টেইলারিং তথ্য লোড করা যায়নি।',
-            'Failed to load custom tailoring catalog.',
-          ),
-        );
+        setError({
+          bn: 'কাস্টম টেইলারিং তথ্য লোড করা যায়নি।',
+          en: 'Failed to load custom tailoring catalog.',
+        });
       } finally {
         if (active) setLoading(false);
       }
@@ -209,7 +209,7 @@ export function CustomTailoringConfigurator() {
     return () => {
       active = false;
     };
-  }, [locale]);
+  }, []);
 
   // Persist non-sensitive selections in localStorage; measurements stay in sessionStorage only
   useEffect(() => {
@@ -612,7 +612,10 @@ export function CustomTailoringConfigurator() {
         setQuote(data as CommerceQuoteResponse);
       }
     } catch {
-      setQuoteError(t(locale, 'হিসাব আনতে সমস্যা হয়েছে।', 'Unable to fetch price quote.'));
+      setQuoteError({
+        bn: 'হিসাব আনতে সমস্যা হয়েছে।',
+        en: 'Unable to fetch price quote.',
+      });
     } finally {
       setQuoting(false);
     }
@@ -627,7 +630,6 @@ export function CustomTailoringConfigurator() {
     measurementsIn,
     measurementProfileId,
     qty,
-    locale,
   ]);
 
   useEffect(() => {
@@ -718,7 +720,9 @@ export function CustomTailoringConfigurator() {
   if (error || !catalog) {
     return (
       <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-20 text-center">
-        <p className="text-base text-red-800 font-medium">{error}</p>
+        <p className="text-base text-red-800 font-medium">
+          {error ? (locale === 'en' ? error.en : error.bn) : null}
+        </p>
       </div>
     );
   }
@@ -1378,7 +1382,11 @@ export function CustomTailoringConfigurator() {
                   </div>
                 ) : quoteError ? (
                   <div className="rounded-[14px] border border-red-200 bg-red-50 p-6 text-sm text-red-900">
-                    {quoteError}
+                    {typeof quoteError === 'string'
+                      ? quoteError
+                      : locale === 'en'
+                        ? quoteError.en
+                        : quoteError.bn}
                   </div>
                 ) : customSnap && quote ? (
                   <div className="space-y-4">

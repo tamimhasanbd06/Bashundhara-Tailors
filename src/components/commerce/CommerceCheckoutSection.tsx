@@ -48,6 +48,8 @@ export function CommerceCheckoutSection() {
   const [quote, setQuote] = useState<CommerceQuoteResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
 
   const [customerName, setCustomerName] = useState(session.displayName || '');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -129,7 +131,7 @@ export function CommerceCheckoutSection() {
         const data = await res.json();
         if (!active) return;
         if (!res.ok) {
-          setError(localizeApiError(data.error, locale));
+          setError(localizeApiError(data.error, localeRef.current));
           setQuote(null);
         } else {
           setQuote(data as CommerceQuoteResponse);
@@ -138,7 +140,7 @@ export function CommerceCheckoutSection() {
         if (active) {
           setError(
             t(
-              locale,
+              localeRef.current,
               'সার্ভার থেকে মূল্য যাচাই করা যায়নি।',
               'Unable to verify quote from server.',
             ),
@@ -152,7 +154,7 @@ export function CommerceCheckoutSection() {
     return () => {
       active = false;
     };
-  }, [payload, deliveryMethod, appliedCoupon, locale]);
+  }, [payload, deliveryMethod, appliedCoupon]);
 
   // Reset any stale payment intent if delivery method or coupon alters the authoritative total
   const resetPaymentIntent = (newAttemptKey = false) => {

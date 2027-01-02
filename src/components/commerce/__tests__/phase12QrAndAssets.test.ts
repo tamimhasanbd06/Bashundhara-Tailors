@@ -80,7 +80,7 @@ async function main() {
       assert.doesNotMatch(content, /brand-logo\.webp/, `Obsolete reference in ${rel}`);
     }
     const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-    assert.match(sw, /BT_SW_VERSION\s*=\s*'1\.1\.0'/);
+    assert.match(sw, /BT_SW_VERSION\s*=\s*'1\.1\.1'/);
     assert.match(sw, /'\/assets\/brand\/logo\.svg'/);
   });
 
