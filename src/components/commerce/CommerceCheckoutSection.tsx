@@ -671,7 +671,7 @@ export function CommerceCheckoutSection() {
 
   if (!loading && !payload) {
     return (
-      <div className="bg-ivory min-h-[70vh] py-20 text-center px-4">
+      <div className="bg-ivory min-h-[820px] py-20 text-center px-4">
         <h1 className="font-serif text-3xl font-semibold text-ink">
           {t(locale, 'চেকআউটে কোনো আইটেম নেই', 'No Items Selected for Checkout')}
         </h1>
@@ -703,7 +703,7 @@ export function CommerceCheckoutSection() {
   }
 
   return (
-    <div className="bg-ivory min-h-[80vh] pb-28 lg:pb-16">
+    <div className="bg-ivory min-h-[820px] pb-28 lg:pb-16">
       <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-5 pb-3">
         <button
           type="button"
@@ -882,9 +882,11 @@ export function CommerceCheckoutSection() {
             </div>
             <div className="p-5 space-y-4">
               {loading ? (
-                <p className="text-sm text-ink-muted py-6 text-center">
-                  {t(locale, 'মূল্য যাচাই হচ্ছে…', 'Verifying prices…')}
-                </p>
+                <div className="min-h-[360px] flex items-center justify-center" aria-busy="true">
+                  <p className="text-sm text-ink-muted text-center">
+                    {t(locale, 'মূল্য যাচাই হচ্ছে…', 'Verifying prices…')}
+                  </p>
+                </div>
               ) : quote ? (
                 <>
                   {hasEstimate && (

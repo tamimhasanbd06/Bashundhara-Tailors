@@ -1,13 +1,29 @@
 import { GalleryPage } from '../../views/GalleryPage';
-import { buildPageMetadata } from '../../lib/seo';
+import { JsonLd } from '../../components/seo/JsonLd';
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '../../lib/seo';
+import { SEO_CONFIG } from '../../lib/seoConfig';
+
+const TITLE = 'গ্যালারি ও কাপড়ের সংগ্রহ';
 
 export const metadata = buildPageMetadata({
-  title: 'গ্যালারি ও কাপড়ের সংগ্রহ',
-  description: 'পাঞ্জাবি, জুব্বা, পায়জামা, ফর্মাল পোশাক, ২৮টি নতুন কাপড়ের বুনন ও কর্মশালার নমুনা গ্যালারি।',
+  title: TITLE,
+  description:
+    'পাঞ্জাবি, জুব্বা, পায়জামা, ফর্মাল পোশাক, কাপড়ের বুনন ও মাদানী নগর ওয়ার্কশপের নমুনা গ্যালারি।',
   path: '/gallery',
-  ogImage: '/assets/fabrics/26-editorial-velvet-brocade.jpg',
+  ogImage: SEO_CONFIG.ogImages.gallery,
+  ogImageAlt: 'Bashundhara Fabrics & Tailors — Lookbook & Workshop Gallery',
 });
 
 export default function Page() {
-  return <GalleryPage />;
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: 'হোম', path: '/' },
+          { name: TITLE, path: '/gallery' },
+        ])}
+      />
+      <GalleryPage />
+    </>
+  );
 }

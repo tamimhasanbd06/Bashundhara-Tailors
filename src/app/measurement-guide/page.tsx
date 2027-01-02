@@ -1,5 +1,6 @@
 import { MeasurementGuidePage } from '../../views/CustomOrderPages';
-import { buildPageMetadata } from '../../lib/seo';
+import { JsonLd } from '../../components/seo/JsonLd';
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '../../lib/seo';
 
 export const metadata = buildPageMetadata({
   title: 'মাপ নেওয়ার নির্দেশিকা',
@@ -8,5 +9,15 @@ export const metadata = buildPageMetadata({
 });
 
 export default function Page() {
-  return <MeasurementGuidePage />;
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: 'হোম', path: '/' },
+          { name: 'মাপ নেওয়ার নির্দেশিকা', path: '/measurement-guide' },
+        ])}
+      />
+      <MeasurementGuidePage />
+    </>
+  );
 }

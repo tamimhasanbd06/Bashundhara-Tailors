@@ -31,6 +31,7 @@ import { useApp } from '../../state/AppContext';
 import { useDemoDb } from '../demo/DemoDbProvider';
 import { CustomSelect } from '../forms/CustomSelect';
 import { LuxuryDrawer, LuxuryModal } from '../ui/LuxuryOverlay';
+import { ShareButton } from '../seo/ShareButton';
 
 type SortKey = 'featured' | 'price_asc' | 'price_desc' | 'name_asc';
 type PriceBand = 'all' | 'under_3500' | '3500_8000' | 'over_8000';
@@ -1056,18 +1057,26 @@ export function ReadymadeCatalogSection({
                     {t(locale, 'ব্যাগে রাখুন', 'Add to Bag')}
                   </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const target = `/readymade/${quickDetail.slug}`;
-                    setQuickSlug(null);
-                    navigate(target);
-                  }}
-                  className="w-full min-h-[40px] text-xs font-semibold text-forest hover:underline inline-flex items-center justify-center gap-1 cursor-pointer"
-                >
-                  {t(locale, 'পূর্ণ বিস্তারিত দেখুন', 'View Full Details')}
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = `/readymade/${quickDetail.slug}`;
+                      setQuickSlug(null);
+                      navigate(target);
+                    }}
+                    className="flex-1 min-h-[40px] text-xs font-semibold text-forest hover:underline inline-flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    {t(locale, 'পূর্ণ বিস্তারিত দেখুন', 'View Full Details')}
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                  <ShareButton
+                    compact
+                    title={locale === 'en' ? quickDetail.name_en : quickDetail.name_bn}
+                    text={locale === 'en' ? quickDetail.short_desc_en : quickDetail.short_desc_bn}
+                    path={`/readymade/${quickDetail.slug}`}
+                  />
+                </div>
               </div>
             </div>
           </div>

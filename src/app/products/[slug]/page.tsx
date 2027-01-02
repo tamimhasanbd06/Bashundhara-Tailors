@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { INITIAL_DEMO_SEED } from '../../../data/seed';
-import { buildPageMetadata } from '../../../lib/seo';
+import { JsonLd } from '../../../components/seo/JsonLd';
+import { buildBreadcrumbJsonLd, buildPageMetadata, buildProductJsonLd } from '../../../lib/seo';
+import { SEO_CONFIG } from '../../../lib/seoConfig';
 import { ProductDetailPage } from '../../../views/CatalogPages';
 
 export const dynamicParams = true;
@@ -19,18 +21,23 @@ export async function generateMetadata({
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
   const product = INITIAL_DEMO_SEED.products.find((p) => p.slug === decoded);
+
   if (!product) {
     return buildPageMetadata({
       title: 'পোশাকের বিস্তারিত',
-      description: 'বসুন্ধরা টেইলার্সের কাস্টম পোশাকের বিবরণ ও মাপের নির্দেশিকা।',
-      path: `/products/${decoded}`,
+      description: 'বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্সের কাস্টম পোশাকের বিবরণ ও মাপের নির্দেশিকা।',
+      path: `/products/${encodeURIComponent(decoded)}`,
+      ogImage: SEO_CONFIG.ogImages.readymade,
+      noIndex: true,
     });
   }
+
   return buildPageMetadata({
     title: product.nameBn,
     description: `${product.nameBn} — ${product.descriptionBn}`,
-    path: `/products/${product.slug}`,
-    ogImage: product.imageSrc || '/assets/fabrics/25-editorial-jamdani-emerald.jpg',
+    path: `/products/${encodeURIComponent(product.slug)}`,
+    ogImage: product.imageSrc || SEO_CONFIG.ogImages.readymade,
+    ogImageAlt: product.nameBn,
   });
 }
 
@@ -40,5 +47,30 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return <ProductDetailPage slug={decodeURIComponent(slug)} />;
+  const decoded = decodeURIComponent(slug);
+  const product = INITIAL_DEMO_SEED.products.find((p) => p.slug === decoded);
+
+  return (
+    <>
+      {product && (
+        <JsonLd
+          data={[
+            buildBreadcrumbJsonLd([
+              { name: 'হোম', path: '/' },
+              { name: 'পোশাক', path: '/products' },
+              { name: product.nameBn, path: `/products/${encodeURIComponent(product.slug)}` },
+            ]),
+            buildProductJsonLd({
+              name: product.nameBn,
+              description: product.descriptionBn,
+              path: `/products/${encodeURIComponent(product.slug)}`,
+              image: product.imageSrc,
+              sku: product.id,
+            }),
+          ]}
+        />
+      )}
+      <ProductDetailPage slug={decoded} />
+    </>
+  );
 }

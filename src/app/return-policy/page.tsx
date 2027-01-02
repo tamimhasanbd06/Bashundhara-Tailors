@@ -1,5 +1,6 @@
 import { PolicyPage } from '../../views/InfoPages';
-import { buildPageMetadata } from '../../lib/seo';
+import { JsonLd } from '../../components/seo/JsonLd';
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '../../lib/seo';
 
 export const metadata = buildPageMetadata({
   title: 'ফেরত ও সংশোধন নীতি',
@@ -8,5 +9,15 @@ export const metadata = buildPageMetadata({
 });
 
 export default function Page() {
-  return <PolicyPage slug="return-policy" />;
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: 'হোম', path: '/' },
+          { name: 'ফেরত ও সংশোধন নীতি', path: '/return-policy' },
+        ])}
+      />
+      <PolicyPage slug="return-policy" />
+    </>
+  );
 }

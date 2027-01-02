@@ -83,6 +83,24 @@ const nextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=86400, must-revalidate' },
         ],
       },
+      {
+        source: '/assets/og/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' },
+        ],
+      },
+      {
+        source: '/(api|login|account|admin|employee|desk|cart|checkout|commerce-checkout|confirmation|track-order|forbidden|offline)/:path*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
+      {
+        source: '/(login|account|admin|employee|desk|cart|checkout|commerce-checkout|confirmation|track-order|forbidden|offline)',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
     ];
   },
 };

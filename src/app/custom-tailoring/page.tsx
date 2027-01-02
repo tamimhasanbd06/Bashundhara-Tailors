@@ -1,13 +1,29 @@
 import { CustomTailoringConfigurator } from '../../components/commerce/CustomTailoringConfigurator';
-import { buildPageMetadata } from '../../lib/seo';
+import { JsonLd } from '../../components/seo/JsonLd';
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '../../lib/seo';
+import { SEO_CONFIG } from '../../lib/seoConfig';
+
+const TITLE = 'কাস্টম টেইলারিং কনফিগারেটর';
 
 export const metadata = buildPageMetadata({
-  title: 'কাস্টম টেইলারিং কনফিগারেটর',
+  title: TITLE,
   description:
-    'দেশ ও কাপড় বাছাই, মানানসই পোশাক নির্বাচন, ডিজাইন কাস্টমাইজেশন, মাপ সংরক্ষণ এবং সরাসরি চেকআউটসহ ৭ ধাপের কাস্টম টেইলারিং।',
+    'দেশ ও কাপড় বাছাই, মানানসই পোশাক নির্বাচন, ডিজাইন কাস্টমাইজেশন, ব্যক্তিগত বা শোরুম মাপ এবং অর্ডার সারাংশসহ ৭ ধাপের কাস্টম টেইলারিং।',
   path: '/custom-tailoring',
+  ogImage: SEO_CONFIG.ogImages.customTailoring,
+  ogImageAlt: 'Bashundhara Fabrics & Tailors — 7-Step Custom Tailoring Studio',
 });
 
 export default function CustomTailoringPage() {
-  return <CustomTailoringConfigurator />;
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: 'হোম', path: '/' },
+          { name: TITLE, path: '/custom-tailoring' },
+        ])}
+      />
+      <CustomTailoringConfigurator />
+    </>
+  );
 }

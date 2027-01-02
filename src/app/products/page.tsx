@@ -1,5 +1,6 @@
 import { ProductsPage } from '../../views/CatalogPages';
-import { buildPageMetadata } from '../../lib/seo';
+import { JsonLd } from '../../components/seo/JsonLd';
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '../../lib/seo';
 
 export const metadata = buildPageMetadata({
   title: 'সকল পোশাক ক্যাটালগ',
@@ -8,5 +9,15 @@ export const metadata = buildPageMetadata({
 });
 
 export default function Page() {
-  return <ProductsPage />;
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: 'হোম', path: '/' },
+          { name: 'সকল পোশাক ক্যাটালগ', path: '/products' },
+        ])}
+      />
+      <ProductsPage />
+    </>
+  );
 }

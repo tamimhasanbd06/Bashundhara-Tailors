@@ -1,5 +1,6 @@
 import { PolicyPage } from '../../views/InfoPages';
-import { buildPageMetadata } from '../../lib/seo';
+import { JsonLd } from '../../components/seo/JsonLd';
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '../../lib/seo';
 
 export const metadata = buildPageMetadata({
   title: 'গোপনীয়তা নীতি',
@@ -8,5 +9,15 @@ export const metadata = buildPageMetadata({
 });
 
 export default function Page() {
-  return <PolicyPage slug="privacy-policy" />;
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: 'হোম', path: '/' },
+          { name: 'গোপনীয়তা নীতি', path: '/privacy-policy' },
+        ])}
+      />
+      <PolicyPage slug="privacy-policy" />
+    </>
+  );
 }

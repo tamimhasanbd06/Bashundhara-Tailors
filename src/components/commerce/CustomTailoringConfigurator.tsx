@@ -46,6 +46,7 @@ import { useApp } from '../../state/AppContext';
 import { CustomMeasurementsStep } from './CustomMeasurementsStep';
 import { DesignOptionIllustration } from './DesignOptionIllustration';
 import { GarmentVisualPreview } from './GarmentVisualPreview';
+import { ShareButton } from '../seo/ShareButton';
 
 interface CatalogPayload {
   countries: Array<CtFabricCountry & { fabric_count: number }>;
@@ -790,6 +791,16 @@ export function CustomTailoringConfigurator() {
               >
                 {t(locale, 'রেডিমেড পোশাক দেখুন', 'Browse Readymade')}
               </button>
+              <ShareButton
+                title={t(locale, 'কাস্টম টেইলারিং — বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স', 'Custom Tailoring — Bashundhara Fabrics & Tailors')}
+                text={t(
+                  locale,
+                  '৭ ধাপে কাপড়, ডিজাইন ও মাপ দিয়ে নিজের পোশাক তৈরি করুন।',
+                  'Configure fabric, design options, and measurements in 7 steps.',
+                )}
+                path="/custom-tailoring"
+                className="!bg-ivory/10 !border-gold-light/50 !text-ivory hover:!bg-gold-light hover:!text-midnight"
+              />
             </div>
           </div>
         </div>

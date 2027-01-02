@@ -1,14 +1,22 @@
 import type { Metadata, Viewport } from 'next';
 import { ReactNode } from 'react';
 import { ClientAppShell } from '../components/ClientAppShell';
-import { buildLocalBusinessJsonLd, buildPageMetadata } from '../lib/seo';
+import { AnalyticsScripts } from '../components/seo/AnalyticsScripts';
+import { JsonLd } from '../components/seo/JsonLd';
+import {
+  buildLocalBusinessJsonLd,
+  buildOrganizationJsonLd,
+  buildPageMetadata,
+  buildWebSiteJsonLd,
+} from '../lib/seo';
+import { SEO_CONFIG } from '../lib/seoConfig';
 import '../index.css';
 
 const baseMetadata = buildPageMetadata({
-  title: 'বসুন্ধরা টেইলার্স • আপনার মাপে, আপনার পছন্দে',
-  description:
-    'বসুন্ধরা টেইলার্স — কাস্টম পাঞ্জাবি, জুব্বা, পায়জামা, শেরওয়ানি ও কোটি অর্ডার, মাপের খাতা, কাপড়ের মজুত ও দপ্তর ব্যবস্থাপনার বাংলা-প্রধান ওয়েব অ্যাপ।',
+  title: SEO_CONFIG.defaultTitle,
+  description: SEO_CONFIG.defaultDescription,
   path: '/',
+  ogImage: SEO_CONFIG.ogImages.home,
 });
 
 export const viewport: Viewport = {
@@ -20,10 +28,10 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   ...baseMetadata,
-  applicationName: 'Bashundhara Fabrics & Tailors',
+  applicationName: SEO_CONFIG.brandNameEn,
   title: {
-    default: 'বসুন্ধরা টেইলার্স | কাস্টম পাঞ্জাবি, জুব্বা ও বেসপোক টেইলারিং',
-    template: '%s | বসুন্ধরা টেইলার্স',
+    default: SEO_CONFIG.defaultTitle,
+    template: SEO_CONFIG.titleTemplate,
   },
   manifest: '/manifest.webmanifest',
   appleWebApp: {
@@ -41,14 +49,16 @@ export const metadata: Metadata = {
       { url: '/icon.svg', type: 'image/svg+xml' },
     ],
     shortcut: '/icons/icon-96x96.png',
-    apple: [
-      { url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const jsonLd = buildLocalBusinessJsonLd();
+  const schemas = [
+    buildOrganizationJsonLd(),
+    buildWebSiteJsonLd(),
+    buildLocalBusinessJsonLd(),
+  ];
 
   return (
     <html lang="bn" suppressHydrationWarning>
@@ -63,13 +73,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&display=swap"
           rel="stylesheet"
         />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd data={schemas} />
       </head>
       <body>
         <ClientAppShell>{children}</ClientAppShell>
+        <AnalyticsScripts />
       </body>
     </html>
   );

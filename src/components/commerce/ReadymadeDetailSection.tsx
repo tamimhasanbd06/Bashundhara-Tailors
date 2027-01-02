@@ -23,7 +23,7 @@ import { addToReadymadeCart, setDirectCheckout } from '../../services/commerceCl
 import { toBnDigits } from '../../domain/format';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
-import { ShareButton } from '../pwa/ShareButton';
+import { ShareButton } from '../seo/ShareButton';
 import { MobileBottomSheet, MobilePageHeader, MobileStickyActions } from '../mobile';
 
 export function ReadymadeDetailSection({ slug }: { slug: string }) {

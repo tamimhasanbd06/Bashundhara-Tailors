@@ -158,7 +158,7 @@ export function FabricsPageSection() {
       </div>
 
       {/* উপাদান ০১ • কাপড়ের কার্ড */}
-      <section aria-label="কাপড়ের তালিকা">
+      <section aria-label="কাপড়ের তালিকা" className="min-h-[960px]">
         {error ? (
           <div
             role="alert"

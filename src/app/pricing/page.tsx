@@ -1,5 +1,6 @@
 import { PricingPage } from '../../views/CatalogPages';
-import { buildPageMetadata } from '../../lib/seo';
+import { JsonLd } from '../../components/seo/JsonLd';
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '../../lib/seo';
 
 export const metadata = buildPageMetadata({
   title: 'সেবা ও মজুরির তালিকা',
@@ -8,5 +9,15 @@ export const metadata = buildPageMetadata({
 });
 
 export default function Page() {
-  return <PricingPage />;
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: 'হোম', path: '/' },
+          { name: 'সেবা ও মজুরির তালিকা', path: '/pricing' },
+        ])}
+      />
+      <PricingPage />
+    </>
+  );
 }

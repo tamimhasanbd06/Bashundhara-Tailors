@@ -3,12 +3,13 @@
 import dynamic from 'next/dynamic';
 
 const SectionFallback = () => (
-  <div className="min-h-[70vh] max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10">
-    <div className="h-10 w-64 rounded-[10px] bg-sand/60 animate-pulse mb-6" />
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-      <div className="h-80 rounded-[14px] bg-sand/45 animate-pulse" />
-      <div className="h-80 rounded-[14px] bg-sand/45 animate-pulse" />
-      <div className="h-80 rounded-[14px] bg-sand/45 animate-pulse" />
+  <div className="min-h-[1120px] max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12 space-y-10">
+    <div className="h-12 w-72 rounded-[10px] bg-sand/60 animate-pulse" />
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 xl:gap-6">
+      <div className="h-72 rounded-[14px] bg-sand/45 animate-pulse" />
+      <div className="h-72 rounded-[14px] bg-sand/45 animate-pulse" />
+      <div className="h-72 rounded-[14px] bg-sand/45 animate-pulse" />
+      <div className="h-72 rounded-[14px] bg-sand/45 animate-pulse" />
     </div>
   </div>
 );

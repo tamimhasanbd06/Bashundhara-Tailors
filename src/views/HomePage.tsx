@@ -220,7 +220,7 @@ export function HomePage() {
                 width={1440}
                 height={617}
                 fetchPriority="high"
-                decoding="async"
+                decoding="sync"
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}
                 className="absolute inset-0 w-full h-full object-cover object-[86%_14%] lg:object-[78%_14%] xl:object-[72%_16%] select-none"
@@ -312,7 +312,7 @@ export function HomePage() {
                   width={768}
                   height={329}
                   fetchPriority="high"
-                  decoding="async"
+                  decoding="sync"
                   referrerPolicy="no-referrer"
                   onError={() => setHeroImgFailed(true)}
                   className="w-full h-full object-cover object-[68%_18%] select-none"

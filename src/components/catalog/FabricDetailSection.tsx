@@ -25,7 +25,7 @@ import type {
 import { toBnDigits } from '../../domain/format';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
-import { ShareButton } from '../pwa/ShareButton';
+import { ShareButton } from '../seo/ShareButton';
 import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
 
 interface FabricWithVariants extends CtFabric {
