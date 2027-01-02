@@ -328,9 +328,9 @@ export function HomePage() {
                 <span aria-hidden="true" className="w-4 h-px bg-gold inline-block" />
                 <span>{t(locale, BRAND_DIRECTORY.primaryNameBn, 'Bashundhara Fabrics & Tailors')}</span>
               </p>
-              <h1 className="font-display text-[26px] font-bold leading-[1.16] text-white [text-wrap:balance] drop-shadow-sm">
+              <p className="font-display text-[26px] font-bold leading-[1.16] text-white [text-wrap:balance] drop-shadow-sm">
                 {locale === 'en' ? 'Tailored to You, Styled Your Way' : 'আপনার মাপে, আপনার পছন্দে'}
-              </h1>
+              </p>
               <div className="mt-2.5 flex items-center gap-2.5">
                 <button
                   type="button"

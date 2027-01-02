@@ -85,7 +85,7 @@ export function getVisibleSiteContactRows(site: SiteInfo | null): SiteContactRow
     {
       key: 'address',
       labelBn: 'কেন্দ্রীয় ঠিকানা (সাইট কনফিগ)',
-      valueBn: site?.address?.trim() || 'নিচে ৩টি অনুমোদিত শাখার ঠিকানা দেওয়া আছে',
+      valueBn: site?.address?.trim() || 'নিচে তালিকাভুক্ত শাখার তথ্য দেওয়া আছে (যাচাইসাপেক্ষ)',
       verified: Boolean(site?.address?.trim()),
     },
     {

@@ -160,7 +160,7 @@ export function ContactPageSection({
         <Button type="button" variant="secondary" onClick={() => onNavigate('/measurement-guide')}>
           মাপের নিয়ম
         </Button>
-        <Button type="button" variant="ghost" onClick={() => onNavigate('/track-order')}>
+        <Button type="button" variant="secondary" onClick={() => onNavigate('/track-order')}>
           অর্ডার অনুসন্ধান
         </Button>
       </div>

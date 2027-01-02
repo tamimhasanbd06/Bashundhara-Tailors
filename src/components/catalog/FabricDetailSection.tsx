@@ -199,7 +199,7 @@ export function FabricDetailSection({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-16">
+      <div className="min-h-[1150px] max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-20 flex items-start justify-center" aria-busy="true">
         <LuxuryLogoLoader
           labelBn="কাপড়ের বিস্তারিত লোড হচ্ছে…"
           labelEn="Loading fabric details…"
@@ -210,7 +210,7 @@ export function FabricDetailSection({ slug }: { slug: string }) {
 
   if (error || !fabric) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
+      <div className="min-h-[70vh] max-w-xl mx-auto px-4 py-20 text-center space-y-4">
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink">
           {error
             ? t(locale, 'তথ্য লোড করা যায়নি', 'Unable to load fabric')
@@ -600,7 +600,7 @@ export function FabricDetailSection({ slug }: { slug: string }) {
                           className="w-full h-full object-cover object-top"
                         />
                         {recommended && (
-                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-[5px] bg-gold text-midnight text-[11px] font-semibold">
+                          <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-[7px] bg-gold text-midnight text-[11px] font-semibold leading-none shadow-sm">
                             {t(locale, 'সুপারিশকৃত', 'Recommended')}
                           </span>
                         )}

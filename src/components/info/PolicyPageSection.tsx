@@ -144,7 +144,7 @@ export function PolicyPageSection({
         <Button type="button" variant="secondary" onClick={() => onNavigate('/contact')}>
           যোগাযোগ করুন
         </Button>
-        <Button type="button" variant="ghost" onClick={() => onNavigate('/faq')}>
+        <Button type="button" variant="secondary" onClick={() => onNavigate('/faq')}>
           প্রশ্নোত্তর দেখুন
         </Button>
       </div>

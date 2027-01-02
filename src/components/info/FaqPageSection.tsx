@@ -191,21 +191,13 @@ export function FaqPageSection({ onNavigate }: { onNavigate: (to: string) => voi
 
       <DemoNotice />
 
-      <div className="flex flex-wrap items-center gap-4">
-        <button
-          type="button"
-          onClick={() => onNavigate('/contact')}
-          className="text-sm text-forest font-medium hover:underline min-h-[44px] cursor-pointer"
-        >
+      <div className="flex flex-wrap items-center gap-3 pt-1">
+        <Button type="button" onClick={() => onNavigate('/contact')}>
           অন্য কোনো প্রশ্ন থাকলে যোগাযোগ করুন →
-        </button>
-        <button
-          type="button"
-          onClick={() => onNavigate('/measurement-guide')}
-          className="text-sm text-ink-muted hover:text-ink hover:underline min-h-[44px] cursor-pointer"
-        >
+        </Button>
+        <Button type="button" variant="secondary" onClick={() => onNavigate('/measurement-guide')}>
           মাপের নিয়ম দেখুন
-        </button>
+        </Button>
       </div>
     </div>
   );

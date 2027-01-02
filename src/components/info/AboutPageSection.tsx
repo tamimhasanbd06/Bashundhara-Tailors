@@ -85,7 +85,7 @@ export function AboutPageSection({ onNavigate }: { onNavigate: (to: string) => v
         <Button type="button" variant="secondary" onClick={() => onNavigate('/products')}>
           সকল পোশাক দেখুন
         </Button>
-        <Button type="button" variant="ghost" onClick={() => onNavigate('/contact')}>
+        <Button type="button" variant="secondary" onClick={() => onNavigate('/contact')}>
           যোগাযোগ করুন
         </Button>
       </div>
