@@ -23,6 +23,7 @@ import {
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
 import { CustomSelect } from '../forms';
+import { DashboardAnalyticsCharts } from './DashboardAnalyticsCharts';
 import { useDemoDb } from './DemoDbProvider';
 
 const STATUS_LABELS: Record<DemoOrderStatus, { bn: string; en: string }> = {
@@ -222,6 +223,9 @@ export function DemoLiveOverviewPanel() {
           </div>
         ))}
       </div>
+
+      {/* Phase 15 — Live SVG Analytics Charts */}
+      <DashboardAnalyticsCharts snapshot={snapshot} locale={locale} />
 
       {/* Status distribution bar chart */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

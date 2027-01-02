@@ -21,6 +21,8 @@ export const STORAGE_KEYS = {
   pwaNotifPrefs: 'bt.pwa.notif.prefs.v1',
   demoCycleMeta: 'bt.demo.cycle.meta.v1',
   demoSyncPing: 'bt.demo.sync.ping.v1',
+  dailyWelcomeDismissedDate: 'bt.welcome.dismissed.date.v1',
+  tabletRailExpanded: 'bt.tablet.rail.expanded.v1',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

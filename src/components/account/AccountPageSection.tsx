@@ -30,6 +30,7 @@ import { CustomerCommercePanel } from '../commerce/CustomerCommercePanel';
 import { AppSettingsPanel } from '../pwa/AppSettingsPanel';
 import { MoneyReceiptModal } from './MoneyReceiptModal';
 import { OrderDetailDrawer } from './OrderDetailDrawer';
+import { RoleOverviewStrip } from '../demo/RoleOverviewStrip';
 import {
   ACCOUNT_MEASUREMENT_NOTE_BN,
   WEARER_RELATIONSHIP_OPTIONS,
@@ -367,6 +368,8 @@ export function AccountPageSection() {
                     </div>
                   </div>
                 </div>
+
+                <RoleOverviewStrip variant="customer" />
 
                 {orders.length === 0 ? (
                   <div className="border border-line rounded-[14px] bg-ivory-surface p-8 text-center space-y-4">

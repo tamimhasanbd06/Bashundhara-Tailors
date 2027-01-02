@@ -9,6 +9,8 @@ import { MobileBottomNav } from './shell/MobileBottomNav';
 import { MobileMenu } from './shell/MobileMenu';
 import { SiteFooter } from './shell/SiteFooter';
 import { SiteHeader } from './shell/SiteHeader';
+import { DailyWelcomeModal } from './shell/DailyWelcomeModal';
+import { FloatingSocialWidget } from './shell/FloatingSocialWidget';
 import { TabletNavRail } from './shell/TabletNavRail';
 import { IosInstallGuideModal, PwaInstallBanner } from './pwa/PwaInstallPrompt';
 import { PwaStatusBar } from './pwa/PwaStatusBar';
@@ -219,6 +221,15 @@ export function LayoutShell({ children }: { children: ReactNode }) {
           </button>
         </div>
       )}
+      {/* Phase 15 — Floating Social Connect Widget */}
+      <FloatingSocialWidget
+        currentPath={route.path}
+        hideOnMobile={isTransactionalRoute || bottomNavMode === 'custom_steps'}
+      />
+
+      {/* Phase 15 — Once-per-day branded welcome modal */}
+      <DailyWelcomeModal currentPath={route.path} />
+
       {/* iOS Safari ইনস্টল নির্দেশিকা মডাল */}
       <IosInstallGuideModal />
     </div>

@@ -28,6 +28,7 @@ import { InventoryFormsPanel } from '../desk/InventoryFormsPanel';
 import { getDeskPermissions } from '../desk/deskHelpers';
 import { ErpWorkspace } from '../erp/ErpWorkspace';
 import { EmployeeDemoQueuePanel } from '../demo/EmployeeDemoQueuePanel';
+import { RoleOverviewStrip } from '../demo/RoleOverviewStrip';
 
 type EmployeeTab = 'tasks' | 'measurements' | 'custody';
 
@@ -180,6 +181,8 @@ export function EmployeeDashboardSection() {
           </div>
         </div>
       )}
+
+      <RoleOverviewStrip variant="employee" />
 
       {/* ট্যাব */}
       <nav aria-label="এমপ্লয়ি বিভাগ" className="bt-mobile-scroll-x sm:flex sm:flex-wrap gap-2 border-b border-line pb-3">

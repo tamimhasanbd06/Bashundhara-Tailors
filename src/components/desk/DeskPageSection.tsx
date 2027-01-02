@@ -36,6 +36,7 @@ import { CustomInput, CustomSelect, sanitizeTextInput } from '../forms';
 import { DeskPrintModal } from './DeskPrintModal';
 import { InventoryFormsPanel } from './InventoryFormsPanel';
 import { MeasurementVerifyPanel } from './MeasurementVerifyPanel';
+import { RoleOverviewStrip } from '../demo/RoleOverviewStrip';
 import {
   DESK_ORDER_STATE_FILTERS,
   PAYMENT_METHODS,
@@ -521,6 +522,8 @@ export function DeskPageSection() {
                     </div>
                   </div>
                 </div>
+
+                <RoleOverviewStrip variant="desk" />
 
                 <div className="border border-line rounded-[14px] bg-ivory-surface p-5 text-sm text-ink-muted leading-relaxed">
                   বিক্রির মোট অঙ্ক, নগদ আদায়, ডিজিটাল আদায় ও বকেয়া সবসময় আলাদাভাবে দেখানো হয়েছে—যাতে দিনের শেষে ক্যাশবাক্স মেলানো সহজ হয়। মাপ যাচাই না হওয়া পর্যন্ত দোকানে মাপের পোশাকে কাটিং শুরু করা যাবে না।
