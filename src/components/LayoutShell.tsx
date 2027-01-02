@@ -1,3 +1,4 @@
+import dynamic from 'next/dynamic';
 import { ReactNode, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { getDictText } from '../services/i18n';
@@ -9,11 +10,22 @@ import { MobileBottomNav } from './shell/MobileBottomNav';
 import { MobileMenu } from './shell/MobileMenu';
 import { SiteFooter } from './shell/SiteFooter';
 import { SiteHeader } from './shell/SiteHeader';
-import { DailyWelcomeModal } from './shell/DailyWelcomeModal';
-import { FloatingSocialWidget } from './shell/FloatingSocialWidget';
 import { TabletNavRail } from './shell/TabletNavRail';
-import { IosInstallGuideModal, PwaInstallBanner } from './pwa/PwaInstallPrompt';
+import { PwaInstallBanner } from './pwa/PwaInstallPrompt';
 import { PwaStatusBar } from './pwa/PwaStatusBar';
+
+const DailyWelcomeModal = dynamic(
+  () => import('./shell/DailyWelcomeModal').then((m) => m.DailyWelcomeModal),
+  { ssr: false },
+);
+const FloatingSocialWidget = dynamic(
+  () => import('./shell/FloatingSocialWidget').then((m) => m.FloatingSocialWidget),
+  { ssr: false },
+);
+const IosInstallGuideModal = dynamic(
+  () => import('./pwa/PwaInstallPrompt').then((m) => m.IosInstallGuideModal),
+  { ssr: false },
+);
 
 /**
  * বসুন্ধরা টেইলার্স — ০১-সাইটের-আবরণ শেল র‍্যাপার

@@ -23,8 +23,18 @@ import {
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
 import { CustomSelect } from '../forms';
-import { DashboardAnalyticsCharts } from './DashboardAnalyticsCharts';
+import dynamic from 'next/dynamic';
 import { useDemoDb } from './DemoDbProvider';
+
+const DashboardAnalyticsCharts = dynamic(
+  () => import('./DashboardAnalyticsCharts').then((m) => m.DashboardAnalyticsCharts),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="min-h-[380px] rounded-[16px] border border-line bg-ivory-surface/70 animate-pulse" />
+    ),
+  },
+);
 
 const STATUS_LABELS: Record<DemoOrderStatus, { bn: string; en: string }> = {
   measurement_pending: { bn: 'মাপ অপেক্ষমাণ', en: 'Measurement Pending' },
@@ -345,19 +355,45 @@ export function DemoLiveOverviewPanel() {
                     <div>
                       <strong className="font-mono text-forest">{ord.order_no}</strong>
                       <span className="ml-2 px-2 py-0.5 rounded bg-forest-soft text-forest text-[11px] font-semibold">
-                        {ord.order_type}
+                        {ord.order_type === 'CUSTOM'
+                          ? t(locale, 'কাস্টম', 'Custom')
+                          : ord.order_type === 'READYMADE'
+                            ? t(locale, 'রেডিমেড', 'Readymade')
+                            : t(locale, 'মিশ্র', 'Mixed')}
                       </span>
                       <span className="ml-2 px-2 py-0.5 rounded bg-sand text-ink text-[11px] font-semibold">
                         {locale === 'en' ? STATUS_LABELS[ord.status].en : STATUS_LABELS[ord.status].bn}
                       </span>
                       <p className="text-xs text-ink-muted mt-1">
-                        {ord.customer_name} · {ord.customer_phone} · {ord.payment_method.toUpperCase()} ({ord.payment_status})
+                        {ord.customer_name} · {ord.customer_phone} ·{' '}
+                        {({
+                          bkash: t(locale, 'বিকাশ', 'bKash'),
+                          nagad: t(locale, 'নগদ', 'Nagad'),
+                          rocket: t(locale, 'রকেট', 'Rocket'),
+                          upay: t(locale, 'উপায়', 'Upay'),
+                          cod: t(locale, 'ক্যাশ অন ডেলিভারি', 'Cash on Delivery'),
+                          cash: t(locale, 'নগদ', 'Cash'),
+                        } as Record<string, string>)[ord.payment_method.toLowerCase()] ?? ord.payment_method.toUpperCase()}{' '}
+                        (
+                        {({
+                          SIMULATED_SUCCESS: t(locale, 'সিমুলেটেড পরিশোধিত', 'Simulated Paid'),
+                          PAID: t(locale, 'পরিশোধিত', 'Paid'),
+                          PENDING: t(locale, 'অপেক্ষমাণ', 'Pending'),
+                          UNPAID: t(locale, 'অপরিশোধিত', 'Unpaid'),
+                          FAILED: t(locale, 'ব্যর্থ', 'Failed'),
+                          REFUNDED: t(locale, 'ফেরত', 'Refunded'),
+                        } as Record<string, string>)[ord.payment_status.toUpperCase()] ?? ord.payment_status}
+                        )
                       </p>
                     </div>
                     <div className="text-right tabular-nums">
                       <strong className="block text-ink">{formatMoneyLocale(ord.total_bdt, locale)}</strong>
                       <span className="text-[11px] text-ink-muted">
-                        {t(locale, `পরিশোধিত ${ord.paid_bdt} · বাকি ${ord.due_bdt}`, `Paid ${ord.paid_bdt} · Due ${ord.due_bdt}`)}
+                        {t(
+                          locale,
+                          `পরিশোধিত ${formatMoneyLocale(ord.paid_bdt, locale)} · বাকি ${formatMoneyLocale(ord.due_bdt, locale)}`,
+                          `Paid ${formatMoneyLocale(ord.paid_bdt, locale)} · Due ${formatMoneyLocale(ord.due_bdt, locale)}`,
+                        )}
                       </span>
                     </div>
                   </div>

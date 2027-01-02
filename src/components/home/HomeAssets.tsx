@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { Scissors } from 'lucide-react';
-import { HERO_BANNER_SRC, PRODUCT_SPRITE_SRC, SpriteCell } from './homeHelpers';
+import {
+  HERO_BANNER_SRC,
+  HERO_BANNER_WEBP_DESKTOP,
+  HERO_BANNER_WEBP_MOBILE,
+  PRODUCT_SPRITE_SRC,
+  PRODUCT_SPRITE_WEBP_DESKTOP,
+  PRODUCT_SPRITE_WEBP_MOBILE,
+  SpriteCell,
+} from './homeHelpers';
 
 const SPRITE_POSITION: Record<SpriteCell, { left: string; top: string }> = {
   panjabi: { left: '0%', top: '0%' },
@@ -46,13 +54,24 @@ export function HeroBannerImage({
   }
 
   return (
-    <img
-      src={HERO_BANNER_SRC}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={`w-full h-full object-cover object-right select-none ${className}`}
-    />
+    <picture className="contents">
+      <source
+        type="image/webp"
+        srcSet={`${HERO_BANNER_WEBP_MOBILE} 640w, ${HERO_BANNER_WEBP_DESKTOP} 1200w`}
+        sizes="100vw"
+      />
+      <img
+        src={HERO_BANNER_SRC}
+        alt={alt}
+        width={1200}
+        height={640}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className={`w-full h-full object-cover object-right select-none ${className}`}
+      />
+    </picture>
   );
 }
 
@@ -127,20 +146,31 @@ export function ProductSpriteTile({
       aria-label={alt}
       className={`relative overflow-hidden bg-sand/60 ${className}`}
     >
-      <img
-        src={PRODUCT_SPRITE_SRC}
-        alt={alt}
-        referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
-        className="bt-img-zoom absolute max-w-none pointer-events-none select-none"
-        style={{
-          width: '200%',
-          height: '200%',
-          left: pos.left,
-          top: pos.top,
-          objectFit: 'cover',
-        }}
-      />
+      <picture className="contents">
+        <source
+          type="image/webp"
+          srcSet={`${PRODUCT_SPRITE_WEBP_MOBILE} 480w, ${PRODUCT_SPRITE_WEBP_DESKTOP} 800w`}
+          sizes="(max-width: 767px) 50vw, 400px"
+        />
+        <img
+          src={PRODUCT_SPRITE_SRC}
+          alt={alt}
+          width={800}
+          height={800}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          className="bt-img-zoom absolute max-w-none pointer-events-none select-none"
+          style={{
+            width: '200%',
+            height: '200%',
+            left: pos.left,
+            top: pos.top,
+            objectFit: 'cover',
+          }}
+        />
+      </picture>
       {showSampleTag && (
         <span className="absolute bottom-3 right-3 bg-obsidian/75 text-ivory text-xs px-2.5 py-0.5 rounded-sm">
           নমুনা

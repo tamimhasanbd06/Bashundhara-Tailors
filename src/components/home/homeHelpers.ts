@@ -6,7 +6,11 @@
 import { Fabric, FaqItem, GarmentCategory, Product, SiteInfo } from '../../domain/types';
 
 export const HERO_BANNER_SRC = '/assets/aistudio/________fa32c63b.png';
+export const HERO_BANNER_WEBP_DESKTOP = '/assets/optimized/hero-secondary-1200.webp';
+export const HERO_BANNER_WEBP_MOBILE = '/assets/optimized/hero-secondary-640.webp';
 export const PRODUCT_SPRITE_SRC = '/assets/aistudio/______-____989d9f1c.png';
+export const PRODUCT_SPRITE_WEBP_DESKTOP = '/assets/optimized/category-sprite-800.webp';
+export const PRODUCT_SPRITE_WEBP_MOBILE = '/assets/optimized/category-sprite-480.webp';
 
 export type SpriteCell = 'panjabi' | 'jubba' | 'pajama' | 'fabric';
 
@@ -132,6 +136,8 @@ export interface WhyChooseFeature {
  * হোমপেজের একক ফুল-হাইট হিরো ব্যানার ইমেজ (21:9 — 1493×640, বামে খালি ও ডানে ৪টি পোশাকের ডিসপ্লে)
  */
 export const HERO_PRIMARY_BANNER_SRC = '/assets/aistudio/image_2e2ac560.png';
+export const HERO_PRIMARY_BANNER_WEBP_DESKTOP = '/assets/optimized/hero-banner-1440.webp';
+export const HERO_PRIMARY_BANNER_WEBP_MOBILE = '/assets/optimized/hero-banner-768.webp';
 
 /**
  * আমাদের ৮টি পোশাক ও টেইলারিং সেবা — হোমপেজের ২য় সেকশন

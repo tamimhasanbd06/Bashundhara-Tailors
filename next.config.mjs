@@ -3,11 +3,26 @@ const nextConfig = {
   distDir: process.env.NEXT_BUILD_DIR || '.next',
   output: 'standalone',
   reactStrictMode: true,
+  compress: true,
+  poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ['lucide-react'],
+  },
   images: {
     unoptimized: true,
   },
   outputFileTracingIncludes: {
     '/api/**': ['./database/deployment/**/*', './database/seed/**/*'],
+  },
+  outputFileTracingExcludes: {
+    '*': [
+      './review-download/**/*',
+      './.aistudio/**/*',
+      './**/*.zip',
+      './.next-baseline/**/*',
+      './.next-prod/**/*',
+      './.next-opt/**/*',
+    ],
   },
   async headers() {
     return [
@@ -36,6 +51,30 @@ const nextConfig = {
         source: '/assets/brand/:path*',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
+        source: '/assets/optimized/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
+        source: '/assets/commerce/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' },
+        ],
+      },
+      {
+        source: '/assets/fabrics/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' },
+        ],
+      },
+      {
+        source: '/assets/tailoring/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' },
         ],
       },
       {

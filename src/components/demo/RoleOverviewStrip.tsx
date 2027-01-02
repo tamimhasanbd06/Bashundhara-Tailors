@@ -1,12 +1,25 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useApp } from '../../state/AppContext';
-import {
-  CustomerAnalyticsOverview,
-  DeskAnalyticsOverview,
-  EmployeeAnalyticsOverview,
-} from './DashboardAnalyticsCharts';
 import { useDemoDb } from './DemoDbProvider';
+
+const ChartSkeleton = () => (
+  <div className="min-h-[340px] rounded-[16px] border border-line bg-ivory-surface/70 animate-pulse" />
+);
+
+const CustomerAnalyticsOverview = dynamic(
+  () => import('./DashboardAnalyticsCharts').then((m) => m.CustomerAnalyticsOverview),
+  { ssr: false, loading: ChartSkeleton },
+);
+const EmployeeAnalyticsOverview = dynamic(
+  () => import('./DashboardAnalyticsCharts').then((m) => m.EmployeeAnalyticsOverview),
+  { ssr: false, loading: ChartSkeleton },
+);
+const DeskAnalyticsOverview = dynamic(
+  () => import('./DashboardAnalyticsCharts').then((m) => m.DeskAnalyticsOverview),
+  { ssr: false, loading: ChartSkeleton },
+);
 
 export type RoleOverviewVariant = 'customer' | 'employee' | 'desk';
 

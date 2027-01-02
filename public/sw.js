@@ -286,8 +286,8 @@ self.addEventListener('fetch', (event) => {
   // All other API routes stay strictly network-only
   if (url.pathname.startsWith('/api/')) return;
 
-  // Versioned immutable Next.js static bundles
-  if (url.pathname.startsWith('/_next/static/')) {
+  // Versioned immutable Next.js static bundles and same-origin fonts
+  if (url.pathname.startsWith('/_next/static/') || request.destination === 'font') {
     event.respondWith(handleStaticAsset(request, ASSET_CACHE, MAX_ASSET_ENTRIES));
     return;
   }

@@ -176,7 +176,7 @@ export function FabricsPageSection() {
             </button>
           </div>
         ) : loading ? (
-          <div className="border border-line rounded-[14px] bg-ivory-surface/80 py-14" aria-busy="true">
+          <div className="min-h-[680px] flex items-center justify-center border border-line rounded-[14px] bg-ivory-surface/80 py-14" aria-busy="true">
             <LuxuryLogoLoader compact labelBn="কাপড়ের তালিকা লোড হচ্ছে…" labelEn="Loading Fabrics…" />
           </div>
         ) : fabrics.length === 0 ? (

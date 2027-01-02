@@ -39,15 +39,32 @@ import {
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { CustomInput } from '../forms';
-import { DeskPrintModal } from '../desk/DeskPrintModal';
+import dynamic from 'next/dynamic';
 import {
   computeAvailableRollYards,
   computeCustodyRemainingYards,
 } from '../desk/deskHelpers';
-import { ErpWorkspace } from '../erp/ErpWorkspace';
-import { AdminCommerceTab } from '../commerce/AdminCommerceTab';
-import { DemoDataManagementPanel } from '../demo/DemoDataManagementPanel';
 import { DemoLiveOverviewPanel } from '../demo/DemoLiveOverviewPanel';
+
+const TabSkeleton = () => (
+  <div className="min-h-[300px] rounded-[14px] border border-line bg-ivory-surface/70 animate-pulse" />
+);
+const DeskPrintModal = dynamic(
+  () => import('../desk/DeskPrintModal').then((m) => m.DeskPrintModal),
+  { ssr: false },
+);
+const ErpWorkspace = dynamic(
+  () => import('../erp/ErpWorkspace').then((m) => m.ErpWorkspace),
+  { ssr: false, loading: TabSkeleton },
+);
+const AdminCommerceTab = dynamic(
+  () => import('../commerce/AdminCommerceTab').then((m) => m.AdminCommerceTab),
+  { ssr: false, loading: TabSkeleton },
+);
+const DemoDataManagementPanel = dynamic(
+  () => import('../demo/DemoDataManagementPanel').then((m) => m.DemoDataManagementPanel),
+  { ssr: false, loading: TabSkeleton },
+);
 
 type AdminTab = 'overview' | 'commerce' | 'customers' | 'employees' | 'orders' | 'inventory' | 'settings';
 

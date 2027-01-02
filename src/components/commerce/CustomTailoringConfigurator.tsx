@@ -711,8 +711,15 @@ export function CustomTailoringConfigurator() {
 
   if (loading) {
     return (
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-16">
-        <div className="h-64 rounded-[16px] bg-forest-soft/50 animate-pulse" />
+      <div className="min-h-screen bg-ivory" aria-busy="true">
+        <div className="bg-midnight-forest h-[220px] sm:h-[250px] w-full animate-pulse opacity-90" />
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-8 space-y-6">
+          <div className="h-12 w-full max-w-2xl rounded-[12px] bg-sand/60 animate-pulse" />
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <div className="md:col-span-7 xl:col-span-8 min-h-[540px] rounded-[16px] bg-sand/50 animate-pulse" />
+            <div className="md:col-span-5 xl:col-span-4 min-h-[420px] rounded-[16px] bg-sand/50 animate-pulse" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -1461,14 +1468,50 @@ export function CustomTailoringConfigurator() {
                             </p>
                           ) : (
                             <div className="mt-1.5 flex flex-wrap gap-2">
-                              {Object.entries(customSnap.measurements_in).map(([k, v]) => (
-                                <span
-                                  key={k}
-                                  className="px-2.5 py-1 rounded-[6px] bg-ivory border border-line text-xs font-medium tabular-nums"
-                                >
-                                  {k}: {formatInchesForUnit(v, unit)} {unit}
-                                </span>
-                              ))}
+                              {Object.entries(customSnap.measurements_in).map(([k, v]) => {
+                                const fieldMeta = currentTemplate?.fields.find((f) => f.key === k);
+                                const fallbackLabels: Record<string, { bn: string; en: string }> = {
+                                  length: { bn: 'দৈর্ঘ্য / ঝুল', en: 'Length' },
+                                  chest: { bn: 'বুক', en: 'Chest' },
+                                  shoulder: { bn: 'কাঁধ', en: 'Shoulder' },
+                                  sleeve: { bn: 'হাতা', en: 'Sleeve' },
+                                  collar: { bn: 'কলার', en: 'Collar' },
+                                  neck: { bn: 'গলা', en: 'Neck' },
+                                  waist: { bn: 'কোমর', en: 'Waist' },
+                                  hip: { bn: 'হিপ / নিতম্ব', en: 'Hip' },
+                                  thigh: { bn: 'থাই', en: 'Thigh' },
+                                  knee: { bn: 'হাঁটু', en: 'Knee' },
+                                  bottom: { bn: 'মুহুরি / নিচের ঘের', en: 'Bottom Opening' },
+                                  hem: { bn: 'ঘের / হেম', en: 'Hem' },
+                                  inseam: { bn: 'ইনসিম', en: 'Inseam' },
+                                  cuff: { bn: 'কাফ', en: 'Cuff' },
+                                  armhole: { bn: 'আর্মহোল', en: 'Armhole' },
+                                  wrist: { bn: 'কব্জি', en: 'Wrist' },
+                                };
+                                const fieldLabel = fieldMeta
+                                  ? locale === 'en'
+                                    ? fieldMeta.label_en
+                                    : fieldMeta.label_bn
+                                  : fallbackLabels[k]
+                                    ? locale === 'en'
+                                      ? fallbackLabels[k].en
+                                      : fallbackLabels[k].bn
+                                    : k.replace(/_/g, ' ');
+                                const formattedVal = formatInchesForUnit(v, unit);
+                                const displayVal =
+                                  locale === 'en'
+                                    ? String(formattedVal)
+                                    : String(formattedVal).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+                                const unitLabel = unit === 'cm' ? t(locale, 'সেমি', 'cm') : t(locale, 'ইঞ্চি', 'in');
+                                return (
+                                  <span
+                                    key={k}
+                                    className="px-2.5 py-1 rounded-[6px] bg-ivory border border-line text-xs font-medium tabular-nums"
+                                  >
+                                    {fieldLabel}: {displayVal} {unitLabel}
+                                  </span>
+                                );
+                              })}
                             </div>
                           )}
                         </div>

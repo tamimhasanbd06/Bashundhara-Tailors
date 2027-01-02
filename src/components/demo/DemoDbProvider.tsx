@@ -105,6 +105,19 @@ export function DemoDbProvider({ children }: { children: ReactNode }) {
     [refreshSnapshot],
   );
 
+  const isDemoConsumerPath = (p: string) =>
+    p.startsWith('/admin') ||
+    p.startsWith('/employee') ||
+    p.startsWith('/desk') ||
+    p.startsWith('/account') ||
+    p.startsWith('/checkout') ||
+    p.startsWith('/commerce-checkout') ||
+    p.startsWith('/cart') ||
+    p.startsWith('/track-order');
+
+  const routePathRef = useRef(route.path);
+  routePathRef.current = route.path;
+
   // Initial startup + cross-tab sync subscription
   useEffect(() => {
     mountedRef.current = true;
@@ -127,21 +140,44 @@ export function DemoDbProvider({ children }: { children: ReactNode }) {
           ),
         );
       }
-      void refreshSnapshot();
+      if (event.type === 'DEMO_RESET' || isDemoConsumerPath(routePathRef.current)) {
+        void refreshSnapshot();
+      }
     });
 
-    void checkCycleAndRefresh(true);
+    if (isDemoConsumerPath(routePathRef.current)) {
+      void checkCycleAndRefresh(true);
+    } else {
+      // Lightweight cycle check on public pages without blocking initial paint with full-table reads
+      void ensureDemoCycleReady()
+        .then((res) => {
+          if (!mountedRef.current) return;
+          setMeta(res.meta);
+          setReady(true);
+        })
+        .catch(() => {
+          if (mountedRef.current) setReady(true);
+        });
+    }
 
     // Expiration checks on focus, visibility change, and lightweight 60s interval
-    const onFocus = () => void checkCycleAndRefresh(true);
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') {
+    const onFocus = () => {
+      if (isDemoConsumerPath(routePathRef.current)) {
         void checkCycleAndRefresh(true);
+      } else {
+        void ensureDemoCycleReady().then((res) => {
+          if (res.wasReset && res.reason === 'expired_24h' && mountedRef.current) {
+            setMeta(res.meta);
+          }
+        });
       }
     };
-    const timer = window.setInterval(() => {
-      void checkCycleAndRefresh(true);
-    }, 60_000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        onFocus();
+      }
+    };
+    const timer = window.setInterval(onFocus, 60_000);
 
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibility);
@@ -156,9 +192,13 @@ export function DemoDbProvider({ children }: { children: ReactNode }) {
     };
   }, [checkCycleAndRefresh, refreshSnapshot]);
 
-  // Also check expiration whenever route changes
+  // Load snapshot promptly when entering a dashboard/checkout route, and check expiration on route change
   useEffect(() => {
     if (!ready) return;
+    if (isDemoConsumerPath(route.path) && !snapshot) {
+      void checkCycleAndRefresh(true);
+      return;
+    }
     void ensureDemoCycleReady().then((res) => {
       if (res.wasReset && res.reason === 'expired_24h') {
         showToastRef.current(
@@ -168,10 +208,14 @@ export function DemoDbProvider({ children }: { children: ReactNode }) {
             'Demo data automatically reset after 24 hours.',
           ),
         );
-        void refreshSnapshot();
+        if (isDemoConsumerPath(route.path)) {
+          void refreshSnapshot();
+        } else if (mountedRef.current) {
+          setMeta(res.meta);
+        }
       }
     });
-  }, [route.path, ready, refreshSnapshot]);
+  }, [route.path, ready, snapshot, checkCycleAndRefresh, refreshSnapshot]);
 
   const triggerManualReset = useCallback(async () => {
     const nextMeta = await executeDemoReset('manual_admin');

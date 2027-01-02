@@ -125,7 +125,7 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14" aria-busy="true">
+      <div className="min-h-[75vh] max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14" aria-busy="true">
         <LuxuryLogoLoader labelBn="পোশাকের বিবরণ লোড হচ্ছে…" labelEn="Loading Garment…" />
       </div>
     );

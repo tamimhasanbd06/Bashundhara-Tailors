@@ -974,19 +974,40 @@ export function DeskAnalyticsOverview({
   const completedOrders = orders.filter((o) => o.status === 'ready' || o.status === 'delivered');
 
   const garmentSegments = useMemo<DonutSegment[]>(() => {
+    const labelMap: Record<string, { bn: string; en: string }> = {
+      custom: { bn: 'কাস্টম', en: 'Custom' },
+      custom_tailoring: { bn: 'কাস্টম টেইলারিং', en: 'Custom Tailoring' },
+      readymade: { bn: 'রেডিমেড', en: 'Readymade' },
+      panjabi: { bn: 'পাঞ্জাবি', en: 'Panjabi' },
+      jubba: { bn: 'জুব্বা', en: 'Jubba' },
+      pajama: { bn: 'পায়জামা', en: 'Pajama' },
+      sherwani: { bn: 'শেরওয়ানি', en: 'Sherwani' },
+      koti: { bn: 'কোটি', en: 'Koti' },
+      suit: { bn: 'স্যুট', en: 'Suit' },
+      blazer: { bn: 'ব্লেজার', en: 'Blazer' },
+      coat: { bn: 'কোট', en: 'Coat' },
+      shirt: { bn: 'শার্ট', en: 'Shirt' },
+      pant: { bn: 'প্যান্ট', en: 'Pant' },
+      'blazer-pant': { bn: 'ব্লেজার প্যান্ট', en: 'Blazer Pant' },
+      'formal-dress': { bn: 'ফরমাল ড্রেস', en: 'Formal Dress' },
+    };
     const map = new Map<string, number>();
     for (const it of items) {
-      const label = it.category_slug || (it.item_type === 'custom_tailoring' ? 'custom' : 'readymade');
-      map.set(label, (map.get(label) ?? 0) + it.qty);
+      const rawKey = (it.category_slug || (it.item_type === 'custom_tailoring' ? 'custom' : 'readymade')).toLowerCase();
+      map.set(rawKey, (map.get(rawKey) ?? 0) + it.qty);
     }
     const palette = ['#0f3d2e', '#b8924a', '#1b5f87', '#48896f', '#7c5c20', '#9a3027'];
-    return [...map.entries()].map(([key, val], idx) => ({
-      key,
-      label: key.toUpperCase(),
-      value: val,
-      color: palette[idx % palette.length],
-    }));
-  }, [items]);
+    return [...map.entries()].map(([key, val], idx) => {
+      const localized = labelMap[key];
+      const fallback = key.replace(/[-_]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+      return {
+        key,
+        label: localized ? t(locale, localized.bn, localized.en) : fallback,
+        value: val,
+        color: palette[idx % palette.length],
+      };
+    });
+  }, [items, locale]);
 
   const pipelineStages: Array<{ key: DemoOrderStatus; bn: string; en: string; color: string }> = [
     { key: 'measurement_pending', bn: 'মাপ বাকি', en: 'Pending Meas.', color: '#b8924a' },

@@ -339,7 +339,7 @@
   }
 
   .bt .tile {
-    background-image: url("/assets/aistudio/______-____989d9f1c.png");
+    background-image: url("/assets/optimized/category-sprite-800.webp");
     aspect-ratio: 1;
     background-size: 200% 200%;
     background-repeat: no-repeat;
@@ -380,9 +380,9 @@
 
   .bt-img-zoom {
     transition: transform 520ms var(--ease-luxury);
-    will-change: transform;
   }
   .group:hover .bt-img-zoom {
+    will-change: transform;
     transform: scale(1.045);
   }
 

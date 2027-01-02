@@ -28,6 +28,8 @@ import {
   getProductSpriteCell,
   hasVerifiedShopLocation,
   HERO_PRIMARY_BANNER_SRC,
+  HERO_PRIMARY_BANNER_WEBP_DESKTOP,
+  HERO_PRIMARY_BANNER_WEBP_MOBILE,
   HomeFaqEntry,
   selectFeaturedProducts,
   WHY_CHOOSE_FEATURES,
@@ -198,17 +200,32 @@ export function HomePage() {
           {heroImgFailed ? (
             <div className="absolute inset-0 bg-[#e9dcc4]" aria-hidden="true" />
           ) : (
-            <img
-              src={HERO_PRIMARY_BANNER_SRC}
-              alt={t(
-                locale,
-                'বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — পাঞ্জাবি, জুব্বা, ব্লেজার, কোট ও কোটির সমন্বিত ডিসপ্লে',
-                'Bashundhara Fabrics & Tailors — bespoke panjabi, jubba, blazer, coat, and koti display',
-              )}
-              referrerPolicy="no-referrer"
-              onError={() => setHeroImgFailed(true)}
-              className="absolute inset-0 w-full h-full object-cover object-[86%_14%] lg:object-[78%_14%] xl:object-[72%_16%] select-none"
-            />
+            <picture className="contents">
+              <source
+                media="(min-width: 768px)"
+                type="image/webp"
+                srcSet={HERO_PRIMARY_BANNER_WEBP_DESKTOP}
+              />
+              <source
+                media="(max-width: 767px)"
+                srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+              />
+              <img
+                src={HERO_PRIMARY_BANNER_SRC}
+                alt={t(
+                  locale,
+                  'বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — পাঞ্জাবি, জুব্বা, ব্লেজার, কোট ও কোটির সমন্বিত ডিসপ্লে',
+                  'Bashundhara Fabrics & Tailors — bespoke panjabi, jubba, blazer, coat, and koti display',
+                )}
+                width={1440}
+                height={617}
+                fetchPriority="high"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setHeroImgFailed(true)}
+                className="absolute inset-0 w-full h-full object-cover object-[86%_14%] lg:object-[78%_14%] xl:object-[72%_16%] select-none"
+              />
+            </picture>
           )}
 
           {/* সূক্ষ্ম উষ্ণ স্যান্ড স্ক্রিম — ফটোগ্রাফির স্বাভাবিক আলো বজায় রেখে ≥ ৪.৫:১ কনট্রাস্ট নিশ্চিত করে */}
@@ -275,17 +292,32 @@ export function HomePage() {
             {heroImgFailed ? (
               <div className="w-full h-full bg-[#e9dcc4]" aria-hidden="true" />
             ) : (
-              <img
-                src={HERO_PRIMARY_BANNER_SRC}
-                alt={t(
-                  locale,
-                  'বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — পাঞ্জাবি, জুব্বা, ব্লেজার, কোট ও কোটির সমন্বিত ডিসপ্লে',
-                  'Bashundhara Fabrics & Tailors — bespoke panjabi, jubba, blazer, coat, and koti display',
-                )}
-                referrerPolicy="no-referrer"
-                onError={() => setHeroImgFailed(true)}
-                className="w-full h-full object-cover object-[68%_18%] select-none"
-              />
+              <picture className="contents">
+                <source
+                  media="(max-width: 767px)"
+                  type="image/webp"
+                  srcSet={HERO_PRIMARY_BANNER_WEBP_MOBILE}
+                />
+                <source
+                  media="(min-width: 768px)"
+                  srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                />
+                <img
+                  src={HERO_PRIMARY_BANNER_SRC}
+                  alt={t(
+                    locale,
+                    'বসুন্ধরা ফেব্রিক্স এন্ড টেইলার্স — পাঞ্জাবি, জুব্বা, ব্লেজার, কোট ও কোটির সমন্বিত ডিসপ্লে',
+                    'Bashundhara Fabrics & Tailors — bespoke panjabi, jubba, blazer, coat, and koti display',
+                  )}
+                  width={768}
+                  height={329}
+                  fetchPriority="high"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={() => setHeroImgFailed(true)}
+                  className="w-full h-full object-cover object-[68%_18%] select-none"
+                />
+              </picture>
             )}
             <div
               aria-hidden="true"
