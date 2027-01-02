@@ -740,7 +740,7 @@ export function ReadymadeCatalogSection({
                 key={idx}
                 className="rounded-[14px] border border-line bg-ivory-surface overflow-hidden animate-pulse"
               >
-                <div className="aspect-[3/4] bg-forest-soft/45" />
+                <div className="aspect-[4/5] bg-forest-soft/45" />
                 <div className="p-4 space-y-2.5">
                   <div className="h-3 w-20 bg-line rounded" />
                   <div className="h-5 w-3/4 bg-line rounded" />
@@ -791,7 +791,7 @@ export function ReadymadeCatalogSection({
                   data-testid="bt-compact-product-card"
                   className="group bt-compact-card flex flex-col overflow-hidden"
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-sand/30">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-sand/30">
                     <button
                       type="button"
                       onClick={() => navigate(`/readymade/${item.slug}`)}
@@ -824,14 +824,14 @@ export function ReadymadeCatalogSection({
                       onClick={() => setQuickSlug(item.slug)}
                       aria-label={t(locale, 'কুইক ভিউ দেখুন', 'Quick View')}
                       data-testid="bt-quick-view-btn"
-                      className="absolute right-2.5 bottom-2.5 min-h-[38px] px-2.5 sm:px-3 rounded-[9px] bg-ivory-surface/95 hover:bg-midnight text-ink hover:text-ivory border border-gold-border/70 text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100"
+                      className="absolute right-2 bottom-2 min-h-[34px] px-2 sm:px-2.5 rounded-[8px] bg-ivory-surface/95 hover:bg-midnight text-ink hover:text-ivory border border-gold-border/70 text-[11px] font-semibold inline-flex items-center gap-1 shadow-sm transition-all cursor-pointer opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100"
                     >
                       <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span className="hidden sm:inline">{t(locale, 'কুইক ভিউ', 'Quick View')}</span>
                     </button>
                   </div>
 
-                  <div className="p-3 sm:p-3.5 flex-1 flex flex-col">
+                  <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col">
                     <div className="flex items-center gap-1.5 text-[11px] text-ink-muted truncate">
                       <span className="truncate">{locale === 'en' ? item.category_name_en : item.category_name_bn}</span>
                       {item.badge_bn && (

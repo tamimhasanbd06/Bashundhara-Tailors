@@ -1,6 +1,7 @@
 'use client';
 
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface BaseOverlayProps {
@@ -11,6 +12,14 @@ interface BaseOverlayProps {
   closeLabel?: string;
   children: ReactNode;
   testId?: string;
+}
+
+function useIsMounted() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  return mounted;
 }
 
 function useOverlayLifecycle(open: boolean, onClose: () => void, containerRef: React.RefObject<HTMLElement | null>) {
@@ -95,9 +104,11 @@ export function LuxuryModal({
   className?: string;
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
-  useOverlayLifecycle(open, onClose, panelRef);
+  const mounted = useIsMounted();
+  const active = open && mounted;
+  useOverlayLifecycle(active, onClose, panelRef);
 
-  if (!open) return null;
+  if (!active || typeof document === 'undefined') return null;
 
   const sizeClass =
     size === 'sm'
@@ -108,7 +119,7 @@ export function LuxuryModal({
           ? 'md:max-w-4xl'
           : 'md:max-w-xl';
 
-  return (
+  return createPortal(
     <div
       className={`fixed inset-0 z-[70] flex ${
         mobileSheet ? 'items-end md:items-center md:p-6' : 'items-center p-4 sm:p-6'
@@ -154,7 +165,8 @@ export function LuxuryModal({
         )}
         <div className="flex-1 overflow-y-auto overscroll-contain">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -174,9 +186,11 @@ export function LuxuryDrawer({
   side?: 'right' | 'left' | 'bottom';
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
-  useOverlayLifecycle(open, onClose, panelRef);
+  const mounted = useIsMounted();
+  const active = open && mounted;
+  useOverlayLifecycle(active, onClose, panelRef);
 
-  if (!open) return null;
+  if (!active || typeof document === 'undefined') return null;
 
   const posClass =
     side === 'left'
@@ -192,7 +206,7 @@ export function LuxuryDrawer({
         ? 'w-full max-w-2xl max-h-[88dvh] rounded-t-[20px] bt-sheet-in pb-[env(safe-area-inset-bottom,0px)]'
         : 'w-[min(440px,94vw)] h-full rounded-l-[18px] bt-drawer-right-in';
 
-  return (
+  return createPortal(
     <div
       className={`fixed inset-0 z-[70] flex ${posClass} bg-obsidian/55 backdrop-blur-[2px] bt-backdrop-in`}
       role="dialog"
@@ -228,7 +242,8 @@ export function LuxuryDrawer({
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

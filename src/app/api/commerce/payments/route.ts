@@ -186,15 +186,18 @@ export async function POST(req: NextRequest) {
       void images;
       const prodMap = new Map(products.map((p) => [p.id, p]));
 
+      const qtyByVariant = new Map<string, number>();
       for (const reqItem of body.readymade_items) {
         const qty = Math.max(1, Math.min(20, Math.floor(Number(reqItem.qty) || 0)));
         const variant = variants.find((v) => v.id === reqItem.variant_id && v.is_active);
         if (!variant) {
           return NextResponse.json({ error: 'Selected readymade variant is unavailable' }, { status: 400 });
         }
-        if (variant.stock_qty < qty) {
+        const combinedQty = (qtyByVariant.get(variant.id) ?? 0) + qty;
+        if (variant.stock_qty < combinedQty) {
           return NextResponse.json({ error: `Insufficient stock for ${variant.sku}` }, { status: 409 });
         }
+        qtyByVariant.set(variant.id, combinedQty);
         const product = prodMap.get(variant.product_id);
         if (!product || !product.is_active) {
           return NextResponse.json({ error: 'Product information unavailable' }, { status: 400 });
@@ -218,6 +221,14 @@ export async function POST(req: NextRequest) {
               'Orders awaiting showroom measurement must be submitted as a measurement request first before payment.',
           },
           { status: 400, headers: { 'Cache-Control': 'private, no-store' } },
+        );
+      }
+      const totalYardsNeeded = Number((priced.required_yards * qty).toFixed(2));
+      const fv = ctx.fabricVariants.find((v) => v.id === priced.snapshot.fabric_variant_id);
+      if (!fv || fv.stock_yards < totalYardsNeeded) {
+        return NextResponse.json(
+          { error: `Insufficient fabric stock for ${priced.snapshot.fabric_color_en} (needed: ${totalYardsNeeded} yd)` },
+          { status: 409, headers: { 'Cache-Control': 'private, no-store' } },
         );
       }
       subtotal += priced.unit_price_bdt * qty;

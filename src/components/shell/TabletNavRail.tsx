@@ -57,21 +57,25 @@ export function TabletNavRail({
   locale: AppLocale;
   mode: BottomNavMode;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [pinnedExpanded, setPinnedExpanded] = useState(false);
+  const [hoverExpanded, setHoverExpanded] = useState(false);
 
   useEffect(() => {
     const saved = readStorageJson<boolean>(STORAGE_KEYS.tabletRailExpanded, false);
-    if (saved) setExpanded(true);
+    if (saved) setPinnedExpanded(true);
   }, []);
 
   if (mode === 'hidden') {
     return null;
   }
 
+  const expanded = pinnedExpanded || hoverExpanded;
+
   const toggleExpanded = () => {
-    setExpanded((prev) => {
+    setPinnedExpanded((prev) => {
       const next = !prev;
       writeStorageJson(STORAGE_KEYS.tabletRailExpanded, next);
+      if (!next) setHoverExpanded(false);
       return next;
     });
   };
@@ -100,6 +104,12 @@ export function TabletNavRail({
       aria-label={t(locale, 'ট্যাবলেট দ্রুত নেভিগেশন', 'Tablet primary navigation')}
       data-testid="bt-tablet-nav-rail"
       data-expanded={expanded ? 'true' : 'false'}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') setHoverExpanded(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') setHoverExpanded(false);
+      }}
       className={`hidden md:flex xl:hidden flex-col shrink-0 bg-ivory-surface/98 border-r border-gold-border/60 sticky top-[61px] h-[calc(100dvh-61px)] pt-3 pb-6 gap-1.5 z-30 no-print transition-[width] duration-200 ${
         expanded ? 'w-[228px] px-2.5' : 'w-[82px] items-center px-1.5'
       }`}

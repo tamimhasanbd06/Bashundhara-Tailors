@@ -77,6 +77,8 @@ export function CommerceCheckoutSection() {
 
   const idempotencyKeyRef = useRef<string>('');
   const paymentKeyRef = useRef<string>('');
+  const submitInFlightRef = useRef(false);
+  const paymentInFlightRef = useRef(false);
   useEffect(() => {
     const seed = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     idempotencyKeyRef.current = `chk-${seed}`;
@@ -198,7 +200,8 @@ export function CommerceCheckoutSection() {
   const canSubmitOrder = Boolean(quote && !loading && !submitting && (hasEstimate || paymentVerified));
 
   const handleStartPayment = async () => {
-    if (!payload || !quote || hasEstimate || paymentBusy) return;
+    if (!payload || !quote || hasEstimate || paymentBusy || paymentInFlightRef.current) return;
+    paymentInFlightRef.current = true;
     setError(null);
     setPaymentBusy(true);
 
@@ -254,12 +257,14 @@ export function CommerceCheckoutSection() {
     } catch {
       setError(getDictText('notifications', 'networkError', locale));
     } finally {
+      paymentInFlightRef.current = false;
       setPaymentBusy(false);
     }
   };
 
   const handleSimulateOutcome = async (outcome: 'success' | 'failed' | 'cancelled') => {
-    if (!paymentRecord || paymentBusy) return;
+    if (!paymentRecord || paymentBusy || paymentInFlightRef.current) return;
+    paymentInFlightRef.current = true;
     setError(null);
     setPaymentBusy(true);
 
@@ -297,6 +302,7 @@ export function CommerceCheckoutSection() {
     } catch {
       setError(getDictText('notifications', 'networkError', locale));
     } finally {
+      paymentInFlightRef.current = false;
       setPaymentBusy(false);
     }
   };
@@ -305,7 +311,8 @@ export function CommerceCheckoutSection() {
     submittedTxRef: string,
     outcome: 'success' | 'failed',
   ) => {
-    if (!payload || !quote || hasEstimate || paymentBusy) return;
+    if (!payload || !quote || hasEstimate || paymentBusy || paymentInFlightRef.current) return;
+    paymentInFlightRef.current = true;
     setError(null);
     setPaymentBusy(true);
 
@@ -392,19 +399,21 @@ export function CommerceCheckoutSection() {
     } catch {
       setError(getDictText('notifications', 'networkError', locale));
     } finally {
+      paymentInFlightRef.current = false;
       setPaymentBusy(false);
     }
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!payload || !quote || submitting) return;
+    if (!payload || !quote || submitting || submitInFlightRef.current) return;
 
     if (!hasEstimate && !paymentVerified) {
       setError(getDictText('payment', 'blockedHelper', locale));
       return;
     }
 
+    submitInFlightRef.current = true;
     setError(null);
     setSubmitting(true);
 
@@ -471,6 +480,7 @@ export function CommerceCheckoutSection() {
         await placeDemoOrderFromConfirmation({
           idempotency_key: idempotencyKeyRef.current,
           order_no: orderObj.order_no,
+          customer_id: session.customerId || orderObj.customer_id || undefined,
           customer_name: customerName.trim() || orderObj.customer_name,
           customer_phone: customerPhone.trim() || orderObj.customer_phone,
           customer_email: customerEmail.trim() || orderObj.customer_email || '',
@@ -546,6 +556,7 @@ export function CommerceCheckoutSection() {
     } catch {
       setError(getDictText('notifications', 'networkError', locale));
     } finally {
+      submitInFlightRef.current = false;
       setSubmitting(false);
     }
   };
@@ -915,27 +926,56 @@ export function CommerceCheckoutSection() {
                   </ul>
 
                   {/* Coupon */}
-                  <div className="flex gap-2 pt-2 border-t border-line">
-                    <div className="relative flex-1">
-                      <Tag className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
-                      <input
-                        type="text"
-                        value={discountCode}
-                        onChange={(e) => setDiscountCode(e.target.value)}
-                        placeholder={t(locale, 'কুপন কোড', 'Promo code')}
-                        className="w-full min-h-[42px] pl-9 pr-3 rounded-[10px] border border-line bg-ivory text-xs uppercase"
-                      />
+                  <div className="space-y-1.5 pt-2 border-t border-line">
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Tag className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                        <input
+                          type="text"
+                          value={discountCode}
+                          onChange={(e) => setDiscountCode(e.target.value)}
+                          placeholder={t(locale, 'কুপন কোড', 'Promo code')}
+                          className="w-full min-h-[42px] pl-9 pr-3 rounded-[10px] border border-line bg-ivory text-xs uppercase"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppliedCoupon(discountCode.trim().toUpperCase());
+                          resetPaymentIntent(true);
+                        }}
+                        className="min-h-[42px] px-4 rounded-[10px] border border-forest text-forest text-xs font-semibold cursor-pointer hover:bg-forest-soft"
+                      >
+                        {t(locale, 'প্রয়োগ', 'Apply')}
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAppliedCoupon(discountCode.trim().toUpperCase());
-                        resetPaymentIntent(true);
-                      }}
-                      className="min-h-[42px] px-4 rounded-[10px] border border-forest text-forest text-xs font-semibold cursor-pointer hover:bg-forest-soft"
-                    >
-                      {t(locale, 'প্রয়োগ', 'Apply')}
-                    </button>
+                    {appliedCoupon && !quote.discount_code && (
+                      <p role="status" className="text-xs text-danger font-medium" data-testid="bt-coupon-error">
+                        {t(
+                          locale,
+                          `“${appliedCoupon}” কুপন কোডটি অবৈধ বা ন্যূনতম অর্ডার পূরণ হয়নি।`,
+                          `Promo code “${appliedCoupon}” is invalid or minimum spend is not met.`,
+                        )}
+                      </p>
+                    )}
+                    {quote.discount_code && (
+                      <div className="flex items-center justify-between text-xs text-forest" data-testid="bt-coupon-applied">
+                        <span>
+                          {t(locale, `কুপন প্রয়োগ হয়েছে: ${quote.discount_code}`, `Coupon applied: ${quote.discount_code}`)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDiscountCode('');
+                            setAppliedCoupon('');
+                            resetPaymentIntent(true);
+                          }}
+                          className="underline cursor-pointer"
+                        >
+                          {t(locale, 'সরান', 'Remove')}
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-1.5 text-sm border-t border-line pt-3 tabular-nums">

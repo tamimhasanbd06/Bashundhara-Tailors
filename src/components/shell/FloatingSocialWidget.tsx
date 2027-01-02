@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, MessageCircle, X } from 'lucide-react';
+import { ExternalLink, X } from 'lucide-react';
 import { getSocialChannels, SocialChannelId } from '../../config/socialLinks';
 import { t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
@@ -45,7 +45,7 @@ function SocialIcon({ id }: { id: SocialChannelId }) {
  * - Uses validated HTTPS links; missing URLs gracefully display pending notice without blocking.
  */
 export function FloatingSocialWidget({ currentPath, hideOnMobile = false }: { currentPath: string; hideOnMobile?: boolean }) {
-  const { locale, showToast } = useApp();
+  const { locale } = useApp();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const channels = getSocialChannels();
@@ -92,64 +92,109 @@ export function FloatingSocialWidget({ currentPath, hideOnMobile = false }: { cu
         testId="bt-social-popover"
         className="w-[264px] max-w-[calc(100vw-2rem)]"
       >
-        <div className="p-2.5 space-y-1.5">
-          {channels.map((ch) => {
-            const label = locale === 'en' ? ch.labelEn : ch.labelBn;
-            const sub = locale === 'en' ? ch.subEn : ch.subBn;
-            if (ch.url) {
+        <div className="p-2.5 space-y-2">
+          {channels.slice(0, 1).map((primary) => {
+            const label = locale === 'en' ? primary.labelEn : primary.labelBn;
+            const sub = locale === 'en' ? primary.subEn : primary.subBn;
+            if (primary.url) {
               return (
                 <a
-                  key={ch.id}
-                  href={ch.url}
+                  key={primary.id}
+                  href={primary.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-testid="bt-social-primary-whatsapp"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 p-2.5 rounded-[11px] hover:bg-ivory border border-transparent hover:border-line transition-colors min-h-[48px]"
+                  className="flex items-center gap-3 p-3 rounded-[12px] bg-[#1d7a47] hover:bg-[#166037] text-white transition-colors min-h-[52px] shadow-sm"
+                >
+                  <span className="w-9 h-9 rounded-[10px] bg-white/15 inline-flex items-center justify-center shrink-0">
+                    <SocialIcon id={primary.id} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold truncate">
+                      {label} · {t(locale, 'প্রধান', 'Primary')}
+                    </span>
+                    <span className="block text-[11px] text-white/85 truncate">{sub}</span>
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              );
+            }
+            return (
+              <button
+                key={primary.id}
+                type="button"
+                disabled
+                data-testid="bt-social-primary-whatsapp"
+                aria-disabled="true"
+                className="w-full flex items-center gap-3 p-3 rounded-[12px] bg-forest-soft/80 border border-dashed border-forest/35 text-left min-h-[52px] opacity-85 cursor-not-allowed"
+              >
+                <span
+                  className="w-9 h-9 rounded-[10px] text-white inline-flex items-center justify-center shrink-0 opacity-80"
+                  style={{ backgroundColor: primary.accentHex }}
+                >
+                  <SocialIcon id={primary.id} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-ink truncate">
+                    {label} · {t(locale, 'প্রধান', 'Primary')}
+                  </span>
+                  <span className="block text-[11px] text-ink-muted truncate">{sub}</span>
+                </span>
+              </button>
+            );
+          })}
+
+          <div className="pt-1 border-t border-line/70 space-y-1.5">
+            {channels.slice(1).map((ch) => {
+              const label = locale === 'en' ? ch.labelEn : ch.labelBn;
+              const sub = locale === 'en' ? ch.subEn : ch.subBn;
+              if (ch.url) {
+                return (
+                  <a
+                    key={ch.id}
+                    href={ch.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-3 p-2.5 rounded-[11px] hover:bg-ivory border border-transparent hover:border-line transition-colors min-h-[46px]"
+                  >
+                    <span
+                      className="w-8 h-8 rounded-[9px] text-white inline-flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: ch.accentHex }}
+                    >
+                      <SocialIcon id={ch.id} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs sm:text-sm font-semibold text-ink truncate">{label}</span>
+                      <span className="block text-[11px] text-ink-muted truncate">{sub}</span>
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 text-ink-subtle shrink-0" aria-hidden="true" />
+                  </a>
+                );
+              }
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="w-full flex items-center gap-3 p-2.5 rounded-[11px] bg-ivory/60 border border-dashed border-line text-left min-h-[46px] opacity-75 cursor-not-allowed"
                 >
                   <span
-                    className="w-9 h-9 rounded-[10px] text-white inline-flex items-center justify-center shrink-0"
+                    className="w-8 h-8 rounded-[9px] text-white/90 inline-flex items-center justify-center shrink-0 opacity-75"
                     style={{ backgroundColor: ch.accentHex }}
                   >
                     <SocialIcon id={ch.id} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-ink truncate">{label}</span>
-                    <span className="block text-[11px] text-ink-muted truncate">{sub}</span>
+                    <span className="block text-xs sm:text-sm font-semibold text-ink-muted truncate">{label}</span>
+                    <span className="block text-[11px] text-ink-subtle truncate">{sub}</span>
                   </span>
-                  <ExternalLink className="w-3.5 h-3.5 text-ink-subtle shrink-0" aria-hidden="true" />
-                </a>
+                </button>
               );
-            }
-
-            return (
-              <button
-                key={ch.id}
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  showToast(
-                    t(
-                      locale,
-                      `${label} লিংকটি কনফিগারেশনের অপেক্ষায় আছে।`,
-                      `${label} link is configurable and not set yet.`,
-                    ),
-                  );
-                }}
-                className="w-full flex items-center gap-3 p-2.5 rounded-[11px] bg-ivory/60 hover:bg-ivory border border-dashed border-line text-left transition-colors min-h-[48px] cursor-pointer"
-              >
-                <span
-                  className="w-9 h-9 rounded-[10px] text-white/90 inline-flex items-center justify-center shrink-0 opacity-75"
-                  style={{ backgroundColor: ch.accentHex }}
-                >
-                  <SocialIcon id={ch.id} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-ink-muted truncate">{label}</span>
-                  <span className="block text-[11px] text-ink-subtle truncate">{sub}</span>
-                </span>
-              </button>
-            );
-          })}
+            })}
+          </div>
         </div>
       </LuxuryPopupCard>
 
@@ -163,7 +208,7 @@ export function FloatingSocialWidget({ currentPath, hideOnMobile = false }: { cu
         {open ? (
           <X className="w-5 h-5" aria-hidden="true" />
         ) : (
-          <MessageCircle className="w-5 h-5 text-gold-light" aria-hidden="true" />
+          <SocialIcon id="whatsapp" />
         )}
       </button>
     </div>

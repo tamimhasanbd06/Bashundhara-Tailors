@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RotateCw, Scissors, X } from 'lucide-react';
+import { Eye, RotateCw, Scissors, X } from 'lucide-react';
 import { toBnDigits } from '../../domain/format';
 import { Fabric } from '../../domain/types';
 import { tailorService } from '../../services';
@@ -8,6 +8,7 @@ import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { CustomSelect, CustomSelectOption } from '../forms';
 import { ProductSpriteTile } from '../home/HomeAssets';
 import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
+import { LuxuryModal } from '../ui/LuxuryOverlay';
 import {
   buildCustomerFabricHref,
   buildFabricQueryString,
@@ -69,6 +70,7 @@ export function FabricsPageSection() {
   const [fabrics, setFabrics] = useState<Fabric[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [previewFabric, setPreviewFabric] = useState<Fabric | null>(null);
   const requestSeq = useRef(0);
 
   // বাইরের লিংক থেকে query param বদলালে সিঙ্ক রাখা
@@ -199,59 +201,70 @@ export function FabricsPageSection() {
               return (
                 <article
                   key={fab.id}
-                  className="group bt-card-hover border border-line rounded-[14px] overflow-hidden bg-ivory-surface flex flex-col"
+                  data-testid="bt-compact-fabric-card"
+                  className="group bt-compact-card flex flex-col overflow-hidden"
                 >
-                  {fab.imageSrc ? (
-                    <FabricCardImage
-                      src={fab.imageSrc}
-                      alt={`${fab.nameBn} — ${fab.colorBn}`}
-                      swatchHex={fab.swatchHex}
-                    />
-                  ) : (
-                    <ProductSpriteTile
-                      cell={spriteCell}
-                      alt={`${fab.nameBn} — ${fab.colorBn}`}
-                      swatchHex={fab.swatchHex}
-                      showSampleTag={Boolean(spriteCell)}
-                      className="w-full aspect-[4/3]"
-                    />
-                  )}
+                  <div className="relative">
+                    {fab.imageSrc ? (
+                      <FabricCardImage
+                        src={fab.imageSrc}
+                        alt={`${fab.nameBn} — ${fab.colorBn}`}
+                        swatchHex={fab.swatchHex}
+                      />
+                    ) : (
+                      <ProductSpriteTile
+                        cell={spriteCell}
+                        alt={`${fab.nameBn} — ${fab.colorBn}`}
+                        swatchHex={fab.swatchHex}
+                        showSampleTag={Boolean(spriteCell)}
+                        className="w-full aspect-[4/3]"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setPreviewFabric(fab)}
+                      aria-label={`${fab.nameBn} প্রিভিউ`}
+                      data-testid="bt-fabric-preview-btn"
+                      className="absolute right-2 bottom-2 min-h-[34px] px-2 sm:px-2.5 rounded-[8px] bg-ivory-surface/95 hover:bg-midnight text-ink hover:text-ivory border border-gold-border/70 text-[11px] font-semibold inline-flex items-center gap-1 shadow-sm transition-all cursor-pointer opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100"
+                    >
+                      <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span className="hidden sm:inline">প্রিভিউ</span>
+                    </button>
+                  </div>
 
-                  <div className="p-4 flex flex-col flex-1">
-                    <div className="flex items-center justify-between gap-2 text-xs text-ink-muted mb-1">
-                      <span className="tabular-nums">{fab.code}</span>
-                      <span className="inline-flex items-center gap-1.5">
+                  <div className="p-2.5 sm:p-3.5 flex flex-col flex-1">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-ink-muted mb-0.5">
+                      <span className="tabular-nums truncate">{fab.code}</span>
+                      <span className="inline-flex items-center gap-1 shrink-0">
                         <span
                           aria-hidden="true"
-                          className="w-3 h-3 rounded-full border border-line-strong inline-block shrink-0"
+                          className="w-2.5 h-2.5 rounded-full border border-line-strong inline-block shrink-0"
                           style={{ backgroundColor: fab.swatchHex }}
                         />
-                        <span>{fab.colorBn}</span>
+                        <span className="truncate max-w-[70px] sm:max-w-none">{fab.colorBn}</span>
                       </span>
                     </div>
 
-                    <h2 className="font-semibold text-base text-ink mb-2">{fab.nameBn}</h2>
+                    <h2 className="font-serif font-semibold text-sm sm:text-[15px] text-ink mb-1.5 line-clamp-1">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewFabric(fab)}
+                        className="hover:text-forest transition-colors cursor-pointer text-left"
+                      >
+                        {fab.nameBn}
+                      </button>
+                    </h2>
 
-                    <dl className="text-xs text-ink-muted space-y-1 mb-4 tabular-nums">
-                      <div className="flex justify-between gap-2">
-                        <dt>ধরন</dt>
-                        <dd className="text-ink text-right">{fab.typeBn}</dd>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <dt>প্রস্থ</dt>
-                        <dd className="text-ink">{toBnDigits(fab.widthIn)} ইঞ্চি</dd>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <dt>প্রাপ্য</dt>
-                        <dd className={available ? 'text-ink font-medium' : 'text-danger font-medium'}>
-                          {available ? `${toBnDigits(fab.availableYards)} গজ` : 'স্টক শেষ'}
-                        </dd>
-                      </div>
-                    </dl>
+                    <div className="flex items-center justify-between text-[11px] text-ink-muted mb-2 tabular-nums">
+                      <span>{toBnDigits(fab.widthIn)}″ বহর</span>
+                      <span className={available ? 'text-forest font-medium' : 'text-danger font-medium'}>
+                        {available ? `${toBnDigits(fab.availableYards)} গজ` : 'স্টক শেষ'}
+                      </span>
+                    </div>
 
-                    <div className="font-bold text-base text-ink mb-3 mt-auto">
+                    <div className="font-bold text-sm sm:text-[15px] text-ink mb-2.5 mt-auto tabular-nums">
                       <MoneyText minor={fab.pricePerYardMinor} />
-                      <span className="text-xs font-normal text-ink-muted"> / গজ</span>
+                      <span className="text-[11px] font-normal text-ink-muted"> / গজ</span>
                     </div>
 
                     {available ? (
@@ -265,7 +278,7 @@ export function FabricsPageSection() {
                           }));
                           navigate('/custom-order');
                         }}
-                        className="bt-btn-lift w-full border border-forest text-forest bg-ivory-surface hover:bg-forest hover:text-white min-h-[44px] rounded-[10px] text-sm font-medium cursor-pointer transition-colors"
+                        className="bt-btn-lift w-full border border-forest text-forest bg-ivory-surface hover:bg-forest hover:text-white min-h-[40px] rounded-[9px] text-xs font-semibold cursor-pointer transition-colors"
                       >
                         এই কাপড় নেব
                       </button>
@@ -273,9 +286,9 @@ export function FabricsPageSection() {
                       <button
                         type="button"
                         disabled
-                        className="w-full border border-line bg-ivory text-ink-subtle min-h-[44px] rounded-[10px] text-sm font-medium cursor-not-allowed"
+                        className="w-full border border-line bg-ivory text-ink-subtle min-h-[40px] rounded-[9px] text-xs font-medium cursor-not-allowed"
                       >
-                        {fab.published ? 'স্টক শেষ' : 'বন্ধ — অর্ডার অযোগ্য'}
+                        {fab.published ? 'স্টক শেষ' : 'অর্ডার অযোগ্য'}
                       </button>
                     )}
                   </div>
@@ -326,6 +339,82 @@ export function FabricsPageSection() {
       </section>
 
       <DemoNotice />
+
+      <LuxuryModal
+        open={Boolean(previewFabric)}
+        onClose={() => setPreviewFabric(null)}
+        size="md"
+        mobileSheet
+        title={previewFabric?.nameBn}
+        subtitle={previewFabric ? `${previewFabric.code} · ${previewFabric.colorBn}` : undefined}
+        closeLabel="বন্ধ করুন"
+        testId="bt-fabric-preview-modal"
+      >
+        {previewFabric && (
+          <div className="p-4 sm:p-5 space-y-4">
+            <div className="rounded-[12px] overflow-hidden border border-line aspect-[16/10] bg-sand/40">
+              {previewFabric.imageSrc ? (
+                <img
+                  src={previewFabric.imageSrc}
+                  alt={`${previewFabric.nameBn} — ${previewFabric.colorBn}`}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <ProductSpriteTile
+                  cell={getCatalogFabricSpriteCell(previewFabric)}
+                  alt={previewFabric.nameBn}
+                  swatchHex={previewFabric.swatchHex}
+                  className="w-full h-full"
+                />
+              )}
+            </div>
+            <dl className="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
+              <div className="p-2.5 rounded-[10px] bg-ivory border border-line">
+                <dt className="text-ink-muted">ধরন</dt>
+                <dd className="font-semibold text-ink mt-0.5">{previewFabric.typeBn}</dd>
+              </div>
+              <div className="p-2.5 rounded-[10px] bg-ivory border border-line">
+                <dt className="text-ink-muted">বহর (প্রস্থ)</dt>
+                <dd className="font-semibold text-ink mt-0.5">{toBnDigits(previewFabric.widthIn)} ইঞ্চি</dd>
+              </div>
+              <div className="p-2.5 rounded-[10px] bg-ivory border border-line">
+                <dt className="text-ink-muted">প্রাপ্য মজুত</dt>
+                <dd className={`font-semibold mt-0.5 ${isFabricAvailable(previewFabric) ? 'text-forest' : 'text-danger'}`}>
+                  {isFabricAvailable(previewFabric) ? `${toBnDigits(previewFabric.availableYards)} গজ` : 'স্টক শেষ'}
+                </dd>
+              </div>
+              <div className="p-2.5 rounded-[10px] bg-ivory border border-line">
+                <dt className="text-ink-muted">মূল্য / গজ</dt>
+                <dd className="font-bold text-ink mt-0.5">
+                  <MoneyText minor={previewFabric.pricePerYardMinor} />
+                </dd>
+              </div>
+            </dl>
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={!isFabricAvailable(previewFabric)}
+                onClick={() => {
+                  const fab = previewFabric;
+                  setPreviewFabric(null);
+                  setDraft((prev) => ({ ...prev, fabricSource: 'shop', fabricId: fab.id }));
+                  navigate('/custom-order');
+                }}
+                className="flex-1 min-h-[46px] px-4 rounded-[10px] bg-forest hover:bg-forest-hover text-ivory text-sm font-semibold cursor-pointer disabled:opacity-50"
+              >
+                এই কাপড় দিয়ে অর্ডার করুন
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewFabric(null)}
+                className="min-h-[46px] px-4 rounded-[10px] border border-line-strong text-ink text-sm font-medium cursor-pointer hover:bg-ivory"
+              >
+                বন্ধ করুন
+              </button>
+            </div>
+          </div>
+        )}
+      </LuxuryModal>
     </div>
   );
 }

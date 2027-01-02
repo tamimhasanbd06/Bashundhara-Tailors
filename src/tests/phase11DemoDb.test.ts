@@ -240,7 +240,8 @@ async function runTests() {
 
   // TEST 05 — Order cancellation + single stock reversal + accounting adjustment
   snap = await getDemoDashboardSnapshot();
-  assert.equal(snap.variantStock.find((v) => v.id === 'VAR-001')?.stock_qty, 8);
+  // Delayed SIMULATED_SUCCESS payment on unpaidOrder (qty 1) deducted stock 8 -> 7
+  assert.equal(snap.variantStock.find((v) => v.id === 'VAR-001')?.stock_qty, 7);
   await cancelDemoOrder({
     orderId: unpaidOrder.order.id,
     actorRole: 'admin',

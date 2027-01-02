@@ -8,9 +8,24 @@ import { useApp } from '../../state/AppContext';
 import { BrandLogo } from './BrandLogo';
 
 /**
- * Computes local YYYY-MM-DD key so the branded welcome screen appears at most once per day.
+ * Computes YYYY-MM-DD key strictly in Asia/Dhaka timezone so the branded welcome screen
+ * resets cleanly at midnight Bangladesh Standard Time and appears at most once per day.
  */
 export function getLocalDateKey(now = new Date()): string {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Dhaka',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(now);
+    const y = parts.find((p) => p.type === 'year')?.value;
+    const m = parts.find((p) => p.type === 'month')?.value;
+    const d = parts.find((p) => p.type === 'day')?.value;
+    if (y && m && d) return `${y}-${m}-${d}`;
+  } catch {
+    // Fallback if Intl timezone data is unavailable
+  }
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');

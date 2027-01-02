@@ -35,9 +35,9 @@ export function SiteFooter({
               type="button"
               onClick={() => onNavigate('/')}
               aria-label={`${brandName} — ${t(locale, 'হোমপেইজ', 'Homepage')}`}
-              className="inline-block bg-ivory px-2.5 py-1.5 rounded-[9px] cursor-pointer"
+              className="inline-flex items-center py-1 cursor-pointer focus-visible:outline-gold-light rounded-[8px]"
             >
-              <BrandLogo width={96} brandName={brandName} />
+              <BrandLogo width={108} tone="light" brandName={brandName} />
             </button>
             <p className="text-[12.5px] text-ivory/80 leading-relaxed">
               {locale === 'en'
@@ -133,9 +133,9 @@ export function SiteFooter({
             type="button"
             onClick={() => onNavigate('/')}
             aria-label={`${brandName} — ${t(locale, 'হোমপেইজ', 'Homepage')}`}
-            className="inline-block bg-ivory px-3 py-2 rounded-[10px] cursor-pointer"
+            className="inline-flex items-center py-1 cursor-pointer focus-visible:outline-gold-light rounded-[8px]"
           >
-            <BrandLogo width={112} brandName={brandName} />
+            <BrandLogo width={124} tone="light" brandName={brandName} />
           </button>
           <p className="text-sm text-ivory/85 leading-relaxed">
             {locale === 'en'

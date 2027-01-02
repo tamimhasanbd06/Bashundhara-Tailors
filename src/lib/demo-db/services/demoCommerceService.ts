@@ -570,7 +570,128 @@ export async function recordSimulatedPaymentAttempt(input: {
     { storeName: DEMO_STORES.PAYMENTS, records: [record] },
   ];
 
+  let deductedStock = false;
+  let consumedFabric = false;
+
   if (input.outcome === 'SIMULATED_SUCCESS') {
+    const [allItems, allStockMoves, allVariants, allFabrics] = await Promise.all([
+      adapter.getAll<DemoOrderItem>(DEMO_STORES.ORDER_ITEMS),
+      adapter.getAll<DemoStockMovement>(DEMO_STORES.STOCK_MOVEMENTS),
+      adapter.getAll<DemoVariantStock>(DEMO_STORES.VARIANT_STOCK),
+      adapter.getAll<DemoFabricStock>(DEMO_STORES.FABRIC_STOCK),
+    ]);
+    const orderItems = allItems.filter((it) => it.order_id === order.id);
+    const alreadyDeductedVariantIds = new Set(
+      allStockMoves
+        .filter((m) => m.order_id === order.id && m.movement_type === 'sale_deduction')
+        .map((m) => m.variant_id),
+    );
+    const variantMap = new Map(allVariants.map((v) => [v.id, { ...v }]));
+    const fabricMap = new Map(allFabrics.map((f) => [f.id, { ...f }]));
+    const touchedVariantsMap = new Map<string, DemoVariantStock>();
+    const touchedFabricsMap = new Map<string, DemoFabricStock>();
+    const updatedItems: DemoOrderItem[] = [];
+    const newStockMoves: DemoStockMovement[] = [];
+    const newFabricMoves: DemoFabricMovement[] = [];
+
+    for (const item of orderItems) {
+      if (
+        item.item_type === 'readymade' &&
+        item.variant_id &&
+        !alreadyDeductedVariantIds.has(item.variant_id)
+      ) {
+        const vRec = variantMap.get(item.variant_id);
+        if (vRec) {
+          const avail = Math.max(0, vRec.stock_qty - vRec.reserved_qty);
+          if (avail < item.qty) {
+            throw new Error(
+              `পর্যাপ্ত স্টক নেই (${item.sku ?? item.title_bn}): আছে ${avail}টি, প্রয়োজন ${item.qty}টি।`,
+            );
+          }
+          const before = vRec.stock_qty;
+          vRec.stock_qty = Math.max(0, before - item.qty);
+          vRec.updated_at = nowIso;
+          touchedVariantsMap.set(vRec.id, vRec);
+          newStockMoves.push({
+            id: createDemoId('SMV'),
+            variant_id: vRec.id,
+            product_id: vRec.product_id,
+            sku: vRec.sku,
+            order_id: order.id,
+            movement_type: 'sale_deduction',
+            qty_delta: -item.qty,
+            stock_before: before,
+            stock_after: vRec.stock_qty,
+            reason: `Payment confirmed for ${order.order_no}`,
+            actor_name: order.customer_name,
+            created_at: nowIso,
+            cycle_id: meta.cycle_id,
+          });
+          deductedStock = true;
+        }
+      }
+
+      if (
+        item.item_type === 'custom_tailoring' &&
+        item.fabric_variant_id &&
+        !item.fabric_consumed &&
+        item.required_yards > 0
+      ) {
+        const totalYards = toNonNegativeYards(item.required_yards * item.qty);
+        const fRec = fabricMap.get(item.fabric_variant_id);
+        if (fRec) {
+          const avail = Math.max(0, fRec.stock_yards - fRec.reserved_yards);
+          if (avail < totalYards) {
+            throw new Error(
+              `পর্যাপ্ত কাপড় মজুত নেই (${item.title_bn}): আছে ${avail} গজ, প্রয়োজন ${totalYards} গজ।`,
+            );
+          }
+          const before = fRec.stock_yards;
+          fRec.stock_yards = toNonNegativeYards(before - totalYards);
+          fRec.updated_at = nowIso;
+          touchedFabricsMap.set(fRec.id, fRec);
+          updatedItems.push({ ...item, fabric_consumed: true });
+          newFabricMoves.push({
+            id: createDemoId('FMV'),
+            fabric_variant_id: fRec.id,
+            fabric_id: fRec.fabric_id,
+            order_id: order.id,
+            movement_type: 'consumption',
+            yards_delta: -totalYards,
+            yards_before: before,
+            yards_after: fRec.stock_yards,
+            reason: `Payment confirmed for custom order ${order.order_no}`,
+            actor_name: order.customer_name,
+            created_at: nowIso,
+            cycle_id: meta.cycle_id,
+          });
+          consumedFabric = true;
+        }
+      }
+    }
+
+    if (touchedVariantsMap.size > 0) {
+      writes.push({
+        storeName: DEMO_STORES.VARIANT_STOCK,
+        records: Array.from(touchedVariantsMap.values()),
+      });
+    }
+    if (newStockMoves.length > 0) {
+      writes.push({ storeName: DEMO_STORES.STOCK_MOVEMENTS, records: newStockMoves });
+    }
+    if (touchedFabricsMap.size > 0) {
+      writes.push({
+        storeName: DEMO_STORES.FABRIC_STOCK,
+        records: Array.from(touchedFabricsMap.values()),
+      });
+    }
+    if (newFabricMoves.length > 0) {
+      writes.push({ storeName: DEMO_STORES.FABRIC_MOVEMENTS, records: newFabricMoves });
+    }
+    if (updatedItems.length > 0) {
+      writes.push({ storeName: DEMO_STORES.ORDER_ITEMS, records: updatedItems });
+    }
+
     const orderPayments = [...existingPays.filter((p) => p.order_id === order.id), record];
     const balance = computeOrderPaymentBalance({
       orderTotalBdt: order.total_bdt,
@@ -630,6 +751,8 @@ export async function recordSimulatedPaymentAttempt(input: {
     meta.cycle_id,
     record.id,
   );
+  if (deductedStock) publishDemoEvent('STOCK_CHANGED', meta.cycle_id, order.id);
+  if (consumedFabric) publishDemoEvent('FABRIC_CONSUMED', meta.cycle_id, order.id);
   return record;
   });
 }
@@ -900,6 +1023,15 @@ export async function updateDemoProductionStage(input: {
 
     const order = await adapter.get<DemoOrder>(DEMO_STORES.ORDERS, input.orderId);
     if (!order) throw new Error('অর্ডার পাওয়া যায়নি।');
+    if (
+      order.measurement_pending &&
+      input.nextStatus !== 'cancelled' &&
+      input.nextStatus !== 'pending_payment'
+    ) {
+      throw new Error(
+        'শোরুমের মাপ অনুমোদন না হওয়া পর্যন্ত উৎপাদন বা নিশ্চিতকরণ শুরু করা যাবে না।',
+      );
+    }
     if (!isAllowedStatusTransition(order.order_type, order.status, input.nextStatus)) {
       throw new Error(`ধাপ পরিবর্তন অনুমোদিত নয়: ${order.status} → ${input.nextStatus}`);
     }
