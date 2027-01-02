@@ -11,7 +11,7 @@ assert.ok(!layout.includes('fonts.googleapis.com'), 'layout.tsx must not referen
 assert.ok(!layout.includes('fonts.gstatic.com'), 'layout.tsx must not reference fonts.gstatic.com');
 assert.ok(layout.includes('/fonts/hind-siliguri-bengali-400.woff2'), 'layout.tsx should preload primary Bengali WOFF2 font to lock CLS');
 assert.ok(!layout.includes('/fonts/hind-siliguri-latin-400.woff2'), 'layout.tsx should not preload secondary latin subset ahead of hero WebP');
-assert.ok(read('src/components/catalog/FabricDetailSection.tsx').includes('min-h-[1150px]'), 'FabricDetailSection must reserve loading height to prevent CLS');
+assert.ok(read('src/components/catalog/FabricDetailSection.tsx').includes('fabric-detail-skeleton'), 'FabricDetailSection must render a responsive layout-matched skeleton to prevent CLS');
 
 // 2. Self-hosted WOFF2 fonts & SIL OFL license exist
 const expectedFonts = [

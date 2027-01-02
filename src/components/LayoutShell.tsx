@@ -219,8 +219,8 @@ export function LayoutShell({ children }: { children: ReactNode }) {
           role="status"
           aria-live="polite"
           className={`fixed ${
-            isTransactionalRoute ? 'bottom-24' : 'bottom-20'
-          } md:bottom-6 right-4 z-50 bg-obsidian text-ivory px-4 py-3 rounded-[10px] shadow-lg flex items-center gap-3 text-sm max-w-sm border border-gold/40 no-print`}
+            isTransactionalRoute ? 'bottom-36' : 'bottom-[142px]'
+          } md:bottom-24 right-4 z-50 bg-obsidian text-ivory px-4 py-3 rounded-[10px] shadow-lg flex items-center gap-3 text-sm max-w-[calc(100vw-2rem)] sm:max-w-sm border border-gold/40 no-print`}
         >
           <span>{toast}</span>
           <button

@@ -21,6 +21,7 @@ export interface SeoReadymadeRecord {
 
 export interface SeoFabricRecord {
   id: string;
+  code?: string;
   slug: string;
   name_bn: string;
   name_en: string;
@@ -83,12 +84,14 @@ export function getPublicFabricsForSeo(): SeoFabricRecord[] {
     .filter((f) => f.active !== false && f.is_active !== false && (typeof f.slug === 'string' || typeof f.id === 'string'))
     .map((f) => {
       const id = String(f.id || '');
+      const code = typeof f.code === 'string' ? f.code.trim() : undefined;
       const slug =
         typeof f.slug === 'string' && f.slug.trim().length > 0
           ? f.slug.trim()
           : slugifyFabricFallback(id);
       return {
         id,
+        code,
         slug,
         name_bn: String(f.name_bn || f.name_en || slug),
         name_en: String(f.name_en || f.name_bn || slug),
@@ -102,15 +105,20 @@ export function getPublicFabricsForSeo(): SeoFabricRecord[] {
 }
 
 export function findReadymadeBySlugForSeo(slug: string): SeoReadymadeRecord | null {
-  const target = decodeURIComponent(slug).toLowerCase();
+  const target = decodeURIComponent(slug).trim().toLowerCase();
   return getPublicReadymadeForSeo().find((p) => p.slug.toLowerCase() === target) ?? null;
 }
 
 export function findFabricBySlugForSeo(slug: string): SeoFabricRecord | null {
-  const target = decodeURIComponent(slug).toLowerCase();
+  const target = decodeURIComponent(slug).trim().toLowerCase();
+  if (!target) return null;
   return (
     getPublicFabricsForSeo().find(
-      (f) => f.slug.toLowerCase() === target || f.id.toLowerCase() === target,
+      (f) =>
+        f.slug.toLowerCase() === target ||
+        f.id.toLowerCase() === target ||
+        (f.code ? f.code.toLowerCase() === target : false) ||
+        slugifyFabricFallback(f.name_en) === target,
     ) ?? null
   );
 }

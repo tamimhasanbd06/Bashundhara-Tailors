@@ -26,7 +26,6 @@ import { toBnDigits } from '../../domain/format';
 import { formatMoneyLocale, t } from '../../services/i18n';
 import { useApp } from '../../state/AppContext';
 import { ShareButton } from '../seo/ShareButton';
-import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
 
 interface FabricWithVariants extends CtFabric {
   variants: CtFabricVariant[];
@@ -199,18 +198,65 @@ export function FabricDetailSection({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="min-h-[1150px] max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-20 flex items-start justify-center" aria-busy="true">
-        <LuxuryLogoLoader
-          labelBn="কাপড়ের বিস্তারিত লোড হচ্ছে…"
-          labelEn="Loading fabric details…"
-        />
+      <div
+        key="fabric-skeleton"
+        className="bg-ivory min-h-screen pb-24 md:pb-16"
+        aria-busy="true"
+        aria-label={t(locale, 'কাপড়ের বিস্তারিত লোড হচ্ছে', 'Loading fabric details')}
+        data-testid="fabric-detail-skeleton"
+      >
+        <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-5">
+          {/* Breadcrumb bar skeleton */}
+          <div className="flex items-center justify-between gap-3 pb-5">
+            <div className="h-11 w-28 rounded-[10px] bg-sand/60 animate-pulse" />
+            <div className="h-11 w-24 rounded-[10px] bg-sand/50 animate-pulse" />
+          </div>
+          {/* Split 12-column gallery + details skeleton matching live layout */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-start">
+            <div className="md:col-span-5 xl:col-span-6 space-y-3">
+              <div className="aspect-[4/4] sm:aspect-[4/3] md:aspect-[4/5] xl:aspect-[4/3] w-full rounded-[16px] bg-sand/60 border border-gold-border/40 animate-pulse" />
+              <div className="flex gap-2.5 overflow-hidden">
+                <div className="w-20 h-20 rounded-[10px] bg-sand/50 shrink-0 animate-pulse" />
+                <div className="w-20 h-20 rounded-[10px] bg-sand/45 shrink-0 animate-pulse" />
+                <div className="w-20 h-20 rounded-[10px] bg-sand/40 shrink-0 animate-pulse" />
+              </div>
+              <div className="h-4 w-4/5 rounded bg-sand/45 animate-pulse" />
+            </div>
+            <div className="md:col-span-7 xl:col-span-6 space-y-5">
+              <div className="space-y-2.5">
+                <div className="h-4 w-40 rounded bg-sand/50 animate-pulse" />
+                <div className="h-9 w-3/4 rounded-[10px] bg-sand/65 animate-pulse" />
+                <div className="h-4 w-full rounded bg-sand/45 animate-pulse" />
+                <div className="h-4 w-5/6 rounded bg-sand/40 animate-pulse" />
+              </div>
+              <div className="h-24 w-full rounded-[14px] bg-sand/55 border border-gold-border/40 animate-pulse" />
+              <div className="space-y-2.5">
+                <div className="h-4 w-44 rounded bg-sand/50 animate-pulse" />
+                <div className="flex flex-wrap gap-2.5">
+                  <div className="h-11 w-24 rounded-[10px] bg-sand/50 animate-pulse" />
+                  <div className="h-11 w-24 rounded-[10px] bg-sand/45 animate-pulse" />
+                  <div className="h-11 w-24 rounded-[10px] bg-sand/45 animate-pulse" />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="h-12 rounded-[10px] bg-sand/60 animate-pulse" />
+                <div className="h-12 rounded-[10px] bg-sand/45 animate-pulse" />
+              </div>
+              <div className="h-48 w-full rounded-[14px] bg-sand/45 border border-line/60 animate-pulse" />
+              <div className="h-36 w-full rounded-[14px] bg-sand/40 border border-line/50 animate-pulse" />
+            </div>
+          </div>
+          <span className="sr-only">
+            {t(locale, 'কাপড়ের বিস্তারিত লোড হচ্ছে…', 'Loading fabric details…')}
+          </span>
+        </div>
       </div>
     );
   }
 
   if (error || !fabric) {
     return (
-      <div className="min-h-[70vh] max-w-xl mx-auto px-4 py-20 text-center space-y-4">
+      <div className="max-w-xl mx-auto px-4 py-16 sm:py-24 text-center space-y-4">
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink">
           {error
             ? t(locale, 'তথ্য লোড করা যায়নি', 'Unable to load fabric')
@@ -253,7 +299,7 @@ export function FabricDetailSection({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="bg-ivory min-h-[78vh] pb-24 md:pb-16">
+    <div key="fabric-loaded" className="bg-ivory min-h-screen pb-24 md:pb-16">
       {/* Top Breadcrumb Bar */}
       <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-5 pb-3 flex items-center justify-between gap-3">
         <button

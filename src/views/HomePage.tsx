@@ -387,6 +387,8 @@ export function HomePage() {
                 <img
                   src="/assets/tailoring/panjabi-forest-cotton.jpg"
                   alt={t(locale, 'রেডিমেড পোশাক সংগ্রহ', 'Readymade Dress Collection')}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -422,6 +424,8 @@ export function HomePage() {
                 <img
                   src="/assets/tailoring/workshop-cutting-table.jpg"
                   alt={t(locale, 'কাস্টম টেইলারিং', 'Custom Tailoring')}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -904,7 +908,7 @@ export function HomePage() {
                     href={BRAND_DIRECTORY.facebookPageUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-forest hover:underline font-medium tabular-nums break-all"
+                    className="inline-flex items-center gap-1 min-h-[28px] text-forest hover:underline font-medium tabular-nums break-all"
                   >
                     <span>facebook.com/profile.php?id={BRAND_DIRECTORY.facebookPageId}</span>
                     <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -963,7 +967,7 @@ export function HomePage() {
                             {idx > 0 ? '/ ' : ''}
                             <a
                               href={toTelHref(phone)}
-                              className="text-forest font-semibold hover:underline whitespace-nowrap"
+                              className="inline-flex items-center min-h-[28px] text-forest font-semibold hover:underline whitespace-nowrap"
                             >
                               {phone}
                             </a>

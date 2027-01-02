@@ -3,13 +3,35 @@
 import dynamic from 'next/dynamic';
 
 const SectionFallback = () => (
-  <div className="min-h-[1120px] max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-12 space-y-10">
-    <div className="h-12 w-72 rounded-[10px] bg-sand/60 animate-pulse" />
+  <div
+    aria-busy="true"
+    data-testid="catalog-section-skeleton"
+    className="min-h-screen max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-8 md:py-12 space-y-6"
+  >
+    <div className="space-y-2.5">
+      <div className="h-4 w-28 rounded bg-sand/50 animate-pulse" />
+      <div className="h-9 sm:h-10 w-64 sm:w-80 rounded-[10px] bg-sand/65 animate-pulse" />
+      <div className="h-4 w-full max-w-xl rounded bg-sand/45 animate-pulse" />
+    </div>
+    <div className="flex flex-wrap gap-2.5">
+      <div className="h-10 w-24 rounded-[10px] bg-sand/50 animate-pulse" />
+      <div className="h-10 w-28 rounded-[10px] bg-sand/45 animate-pulse" />
+      <div className="h-10 w-24 rounded-[10px] bg-sand/45 animate-pulse" />
+    </div>
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 xl:gap-6">
-      <div className="h-72 rounded-[14px] bg-sand/45 animate-pulse" />
-      <div className="h-72 rounded-[14px] bg-sand/45 animate-pulse" />
-      <div className="h-72 rounded-[14px] bg-sand/45 animate-pulse" />
-      <div className="h-72 rounded-[14px] bg-sand/45 animate-pulse" />
+      {Array.from({ length: 8 }).map((_, i) => (
+        <div
+          key={i}
+          className="rounded-[13px] border border-line/60 bg-ivory-surface/70 overflow-hidden"
+        >
+          <div className="aspect-[4/3] w-full bg-sand/55 animate-pulse" />
+          <div className="p-3 space-y-2">
+            <div className="h-4 w-3/4 rounded bg-sand/55 animate-pulse" />
+            <div className="h-3.5 w-1/2 rounded bg-sand/40 animate-pulse" />
+            <div className="h-9 w-full rounded-[9px] bg-sand/50 animate-pulse mt-2" />
+          </div>
+        </div>
+      ))}
     </div>
   </div>
 );

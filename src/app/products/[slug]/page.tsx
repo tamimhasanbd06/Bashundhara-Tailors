@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { INITIAL_DEMO_SEED } from '../../../data/seed';
 import { JsonLd } from '../../../components/seo/JsonLd';
 import { buildBreadcrumbJsonLd, buildPageMetadata, buildProductJsonLd } from '../../../lib/seo';
@@ -48,12 +49,14 @@ export default async function Page({
 }) {
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
-  const product = INITIAL_DEMO_SEED.products.find((p) => p.slug === decoded);
+  const product = INITIAL_DEMO_SEED.products.find((p) => p.slug === decoded && p.published);
+  if (!product) {
+    notFound();
+  }
 
   return (
     <>
-      {product && (
-        <JsonLd
+      <JsonLd
           data={[
             buildBreadcrumbJsonLd([
               { name: 'হোম', path: '/' },
@@ -69,7 +72,6 @@ export default async function Page({
             }),
           ]}
         />
-      )}
       <ProductDetailPage slug={decoded} />
     </>
   );

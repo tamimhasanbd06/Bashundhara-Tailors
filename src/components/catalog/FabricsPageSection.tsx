@@ -7,7 +7,6 @@ import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { CustomSelect, CustomSelectOption } from '../forms';
 import { ProductSpriteTile } from '../home/HomeAssets';
-import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
 import { LuxuryModal } from '../ui/LuxuryOverlay';
 import {
   buildCustomerFabricHref,
@@ -158,7 +157,7 @@ export function FabricsPageSection() {
       </div>
 
       {/* উপাদান ০১ • কাপড়ের কার্ড */}
-      <section aria-label="কাপড়ের তালিকা" className="min-h-[960px]">
+      <section aria-label="কাপড়ের তালিকা">
         {error ? (
           <div
             role="alert"
@@ -176,8 +175,26 @@ export function FabricsPageSection() {
             </button>
           </div>
         ) : loading ? (
-          <div className="min-h-[680px] flex items-center justify-center border border-line rounded-[14px] bg-ivory-surface/80 py-14" aria-busy="true">
-            <LuxuryLogoLoader compact labelBn="কাপড়ের তালিকা লোড হচ্ছে…" labelEn="Loading Fabrics…" />
+          <div
+            className="md:min-h-[680px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 xl:gap-6"
+            aria-busy="true"
+            data-testid="fabrics-grid-skeleton"
+          >
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={i}
+                className="rounded-[13px] border border-line/60 bg-ivory-surface/75 overflow-hidden"
+              >
+                <div className="aspect-[4/3] w-full bg-sand/55 animate-pulse" />
+                <div className="p-3.5 space-y-2.5">
+                  <div className="h-3.5 w-16 rounded bg-sand/45 animate-pulse" />
+                  <div className="h-4 w-4/5 rounded bg-sand/60 animate-pulse" />
+                  <div className="h-3.5 w-2/3 rounded bg-sand/40 animate-pulse" />
+                  <div className="h-9 w-full rounded-[9px] bg-sand/50 animate-pulse mt-1" />
+                </div>
+              </div>
+            ))}
+            <span className="sr-only">কাপড়ের তালিকা লোড হচ্ছে…</span>
           </div>
         ) : fabrics.length === 0 ? (
           <div className="py-16 px-4 text-center border border-line rounded-[14px] bg-ivory-surface space-y-3">

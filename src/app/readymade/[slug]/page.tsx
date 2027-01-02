@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { ReadymadeDetailSection } from '../../../components/commerce/ReadymadeDetailSection';
 import { JsonLd } from '../../../components/seo/JsonLd';
 import { buildBreadcrumbJsonLd, buildPageMetadata, buildProductJsonLd } from '../../../lib/seo';
@@ -49,11 +50,13 @@ export default async function ReadymadeDetailPage({
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
   const product = findReadymadeBySlugForSeo(decoded);
+  if (!product) {
+    notFound();
+  }
 
   return (
     <>
-      {product && (
-        <JsonLd
+      <JsonLd
           data={[
             buildBreadcrumbJsonLd([
               { name: 'হোম', path: '/' },
@@ -72,7 +75,6 @@ export default async function ReadymadeDetailPage({
             }),
           ]}
         />
-      )}
       <ReadymadeDetailSection slug={decoded} />
     </>
   );

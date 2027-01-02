@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { FabricDetailSection } from '../../../components/catalog/FabricDetailSection';
 import { JsonLd } from '../../../components/seo/JsonLd';
 import { buildBreadcrumbJsonLd, buildPageMetadata, buildProductJsonLd } from '../../../lib/seo';
@@ -49,11 +50,13 @@ export default async function FabricDetailPage({
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
   const fabric = findFabricBySlugForSeo(decoded);
+  if (!fabric) {
+    notFound();
+  }
 
   return (
     <>
-      {fabric && (
-        <JsonLd
+      <JsonLd
           data={[
             buildBreadcrumbJsonLd([
               { name: 'হোম', path: '/' },
@@ -70,7 +73,6 @@ export default async function FabricDetailPage({
             }),
           ]}
         />
-      )}
       <FabricDetailSection slug={decoded} />
     </>
   );

@@ -564,7 +564,7 @@ export function CommerceCheckoutSection() {
   if (confirmed) {
     const isPendingQuotation = confirmed.order.measurement_pending;
     return (
-      <div className="bg-ivory min-h-[75vh] py-10 sm:py-12">
+      <div className="bg-ivory min-h-screen py-10 sm:py-12">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
           <div className="rounded-[16px] border border-gold-border bg-ivory-surface p-6 sm:p-8 shadow-[var(--shadow-card)] text-center space-y-3 invoice">
             <div className="w-14 h-14 rounded-full bg-forest-soft text-forest mx-auto inline-flex items-center justify-center">
@@ -671,7 +671,7 @@ export function CommerceCheckoutSection() {
 
   if (!loading && !payload) {
     return (
-      <div className="bg-ivory min-h-[820px] py-20 text-center px-4">
+      <div className="bg-ivory min-h-screen flex flex-col items-center justify-center py-16 sm:py-24 text-center px-4">
         <h1 className="font-serif text-3xl font-semibold text-ink">
           {t(locale, 'চেকআউটে কোনো আইটেম নেই', 'No Items Selected for Checkout')}
         </h1>
@@ -703,7 +703,7 @@ export function CommerceCheckoutSection() {
   }
 
   return (
-    <div className="bg-ivory min-h-[820px] pb-28 lg:pb-16">
+    <div className="bg-ivory min-h-screen pb-28 lg:pb-16">
       <div className="max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 pt-5 pb-3">
         <button
           type="button"
@@ -882,8 +882,20 @@ export function CommerceCheckoutSection() {
             </div>
             <div className="p-5 space-y-4">
               {loading ? (
-                <div className="min-h-[360px] flex items-center justify-center" aria-busy="true">
-                  <p className="text-sm text-ink-muted text-center">
+                <div className="space-y-3.5 py-2" aria-busy="true" data-testid="checkout-summary-skeleton">
+                  <div className="flex justify-between gap-3 py-2 border-b border-line/60">
+                    <div className="space-y-2 flex-1">
+                      <div className="h-3.5 w-16 rounded bg-sand/50 animate-pulse" />
+                      <div className="h-4 w-3/4 rounded bg-sand/60 animate-pulse" />
+                    </div>
+                    <div className="h-4 w-16 rounded bg-sand/55 animate-pulse" />
+                  </div>
+                  <div className="space-y-2 pt-1">
+                    <div className="h-3.5 w-full rounded bg-sand/45 animate-pulse" />
+                    <div className="h-3.5 w-5/6 rounded bg-sand/40 animate-pulse" />
+                  </div>
+                  <div className="h-11 w-full rounded-[10px] bg-sand/55 animate-pulse mt-3" />
+                  <p className="text-xs text-ink-muted text-center pt-1">
                     {t(locale, 'মূল্য যাচাই হচ্ছে…', 'Verifying prices…')}
                   </p>
                 </div>

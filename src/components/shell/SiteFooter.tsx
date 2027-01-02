@@ -286,7 +286,7 @@ export function SiteFooter({
               <button
                 type="button"
                 onClick={() => onNavigate('/terms')}
-                className="hover:underline inline-flex items-center min-h-[44px] min-w-[44px] md:min-h-[34px] md:min-w-0 text-left cursor-pointer"
+                className="hover:underline inline-flex items-center min-h-[44px] min-w-[44px] md:min-h-[34px] md:min-w-[36px] text-left cursor-pointer"
               >
                 {getDictText('nav', 'terms', locale)}
               </button>
@@ -323,7 +323,7 @@ export function SiteFooter({
                 href={BRAND_DIRECTORY.facebookPageUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-gold-light hover:underline tabular-nums break-all"
+                className="text-gold-light hover:underline tabular-nums break-all inline-flex items-center min-h-[28px]"
               >
                 ID {BRAND_DIRECTORY.facebookPageId}
               </a>
@@ -345,7 +345,7 @@ export function SiteFooter({
                       {idx > 0 ? <span className="mr-1">/</span> : null}
                       <a
                         href={toTelHref(phone)}
-                        className="hover:underline text-gold-light whitespace-nowrap inline-flex items-center min-h-[36px] md:min-h-0"
+                        className="hover:underline text-gold-light whitespace-nowrap inline-flex items-center min-h-[36px] md:min-h-[28px]"
                       >
                         {phone}
                       </a>

@@ -3,6 +3,7 @@
 import {
   createContext,
   ReactNode,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -109,12 +110,20 @@ const DEFAULT_DRAFT: CustomDraft = {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function SearchParamsSync({ onSync }: { onSync: (key: string) => void }) {
+  const searchParams = useSearchParams();
+  const key = searchParams?.toString() ?? '';
+  useEffect(() => {
+    onSync(key);
+  }, [key, onSync]);
+  return null;
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname() || '/';
-  const searchParams = useSearchParams();
   const router = useRouter();
+  const [searchKey, setSearchKey] = useState<string>('');
 
-  const searchKey = searchParams?.toString() ?? '';
   const route = useMemo<RouteState>(() => {
     const params: Record<string, string> = {};
     if (searchKey) {
@@ -391,6 +400,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         toggleLocale,
       }}
     >
+      <Suspense fallback={null}>
+        <SearchParamsSync onSync={setSearchKey} />
+      </Suspense>
       {children}
     </AppContext.Provider>
   );

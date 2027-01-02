@@ -6,7 +6,6 @@ import { tailorService } from '../../services';
 import { useApp } from '../../state/AppContext';
 import { DemoNotice, MoneyText } from '../DesignPrimitives';
 import { ProductSpriteTile } from '../home/HomeAssets';
-import { LuxuryLogoLoader } from '../ui/LuxuryLogoLoader';
 import { MobilePageHeader, MobileStickyActions } from '../mobile';
 import {
   APPROVED_MEASUREMENT_METHODS,
@@ -125,8 +124,24 @@ export function ProductDetailPageSection({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="min-h-[75vh] max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-14" aria-busy="true">
-        <LuxuryLogoLoader labelBn="পোশাকের বিবরণ লোড হচ্ছে…" labelEn="Loading Garment…" />
+      <div
+        className="min-h-[75vh] max-w-[var(--container-max-width)] mx-auto px-4 sm:px-6 lg:px-10 py-8 md:py-12"
+        aria-busy="true"
+        data-testid="product-detail-skeleton"
+      >
+        <div className="h-9 w-36 rounded-[10px] bg-sand/50 animate-pulse mb-6 hidden md:block" />
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-start">
+          <div className="md:col-span-6 aspect-[4/3] w-full rounded-[16px] bg-sand/60 border border-line/60 animate-pulse" />
+          <div className="md:col-span-6 space-y-4">
+            <div className="h-4 w-28 rounded bg-sand/50 animate-pulse" />
+            <div className="h-9 w-4/5 rounded-[10px] bg-sand/65 animate-pulse" />
+            <div className="h-4 w-full rounded bg-sand/45 animate-pulse" />
+            <div className="h-4 w-5/6 rounded bg-sand/40 animate-pulse" />
+            <div className="h-24 w-full rounded-[14px] bg-sand/55 animate-pulse" />
+            <div className="h-12 w-48 rounded-[10px] bg-sand/60 animate-pulse" />
+          </div>
+        </div>
+        <span className="sr-only">পোশাকের বিবরণ লোড হচ্ছে…</span>
       </div>
     );
   }
